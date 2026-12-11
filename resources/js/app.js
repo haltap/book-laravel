@@ -70,3 +70,17 @@ window.addEventListener('pageshow', () => {
         delete boton.dataset.texto;
     });
 });
+
+// Alta de libros: se muestran solo los datos del formato elegido (el servidor vuelve a validar).
+document.querySelectorAll('select[data-formatos]').forEach(select => {
+    const formatos = JSON.parse(select.dataset.formatos);
+    const actualizar = () => {
+        select.form.querySelectorAll('[data-solo]').forEach(grupo => {
+            const visible = Boolean(formatos[select.value]?.[grupo.dataset.solo]);
+            grupo.hidden = !visible;
+            grupo.querySelectorAll('input, select, textarea').forEach(control => { control.disabled = !visible; });
+        });
+    };
+    select.addEventListener('change', actualizar);
+    actualizar();
+});

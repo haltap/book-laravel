@@ -83,6 +83,14 @@ llevan a `/carrito`. Las cantidades se validan en el servidor contra las existen
 Después de actualizar el código: `php artisan migrate`, `npm install` y `npm run build`. El lector
 usa un archivo `.mjs`; el servidor web debe entregarlo como JavaScript.
 
+### Agregar libros (administrador)
+
+En **Catálogos → Libros → Agregar**, el formulario pide datos según el formato:
+
+- **Físico:** existencias iniciales.
+- **Digital:** el archivo PDF del libro (hasta 10 MB), obligatorio.
+- **Híbrido:** ambos.
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que

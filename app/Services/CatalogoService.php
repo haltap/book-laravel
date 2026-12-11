@@ -45,9 +45,10 @@ class CatalogoService
 
     public function guardar(Catalogo $catalogo, ?Model $registro, Request $request): Model
     {
+        $entrada = $catalogo->preparar($request->all());
         $datos = Validator::make(
-            $catalogo->preparar($request->all()),
-            $catalogo->reglas($registro),
+            $entrada,
+            $catalogo->reglas($registro, $entrada), // algunos catálogos exigen según lo enviado
             ['unique' => 'Ya existe un registro con ese valor en :attribute (puede ser uno eliminado).'],
             collect($catalogo->campos($registro))->mapWithKeys(fn ($c) => [$c['nombre'] => mb_strtolower($c['etiqueta'])])->all(),
         )->validate();

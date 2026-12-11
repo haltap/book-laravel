@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Autor;
+use App\Models\Catalogos\FormatoLibro;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Libro;
@@ -11,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -139,5 +141,18 @@ class CatalogosTest extends TestCase
         $this->actingAs($cliente)->get('/proveedores')->assertForbidden();
         Sanctum::actingAs($cliente);
         $this->getJson('/api/clientes')->assertForbidden();
+    }
+
+    public function test_el_alta_de_libros_pide_datos_segun_el_formato(): void
+    {
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+        $base = Arr::except($this->casos()['libros'][1], ['existenciasFisicas', 'formatoLibroId', 'archivo']);
+        $fisico = $base + ['formatoLibroId' => FormatoLibro::idDe('FISICO')];
+        $digital = ['formatoLibroId' => FormatoLibro::idDe('DIGITAL')] + $base;
+
+        $this->post('/libros', $fisico)->assertSessionHasErrors('existenciasFisicas')->assertSessionDoesntHaveErrors('archivo');
+        $this->post('/libros', $digital)->assertSessionHasErrors('archivo')->assertSessionDoesntHaveErrors('existenciasFisicas');
+        $this->post('/libros', $digital + ['archivo' => UploadedFile::fake()->create('obra.pdf', 100, 'application/pdf')])->assertSessionHasNoErrors();
+        $this->assertNotNull(Libro::where('titulo', $base['titulo'])->firstOrFail()->rutaArchivoDigital);
     }
 }

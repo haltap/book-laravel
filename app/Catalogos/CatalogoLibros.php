@@ -128,22 +128,26 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'titulo', 'etiqueta' => 'Título', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
-            ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all()],
+            ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
+                'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
         ];
         if ($registro === null) {
-            $campos[] = ['nombre' => 'existenciasFisicas', 'etiqueta' => 'Existencias iniciales', 'tipo' => 'number', 'ayuda' => 'Después se actualizan con órdenes y reposiciones.'];
+            $campos[] = ['nombre' => 'existenciasFisicas', 'etiqueta' => 'Existencias iniciales', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true, 'ayuda' => 'Ejemplares impresos que ingresan. Después se actualizan con órdenes y reposiciones.'];
         }
 
         return [
             ...$campos,
             ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'multiple', 'requerido' => true, 'opciones' => Autor::orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Ctrl + clic para elegir varios. Si falta uno, créelo en Autores.'],
-            ['nombre' => 'archivo', 'etiqueta' => 'Archivo digital (PDF)', 'tipo' => 'file', 'ayuda' => 'Para formatos digital e híbrido; máximo 10 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
+            ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 10 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
     }
 
-    public function reglas(?Model $registro): array
+    /** Lo físico pide existencias; lo digital, el archivo del libro; el híbrido, ambos. */
+    public function reglas(?Model $registro, array $entrada = []): array
     {
+        $formato = FormatoLibro::find($entrada['formatoLibroId'] ?? null);
+
         return [
             'isbn' => ['required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
             'titulo' => ['required', 'string', 'max:200'],
@@ -151,10 +155,10 @@ class CatalogoLibros extends Catalogo
             'categoriaId' => ['required', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
-            ...($registro === null ? ['existenciasFisicas' => ['nullable', 'integer', 'min:0', 'max:100000']] : []),
+            ...($registro === null ? ['existenciasFisicas' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'min:0', 'max:100000']] : []),
             'autores' => ['required', 'array', 'min:1', 'max:10'],
             'autores.*' => ['integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
-            'archivo' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+            'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:10240'],
         ];
     }
 

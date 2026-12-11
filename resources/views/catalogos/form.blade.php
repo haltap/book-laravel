@@ -22,10 +22,10 @@
                 $tipo = $campo['tipo'];
                 $valor = old($nombre, $registro && $tipo !== 'file' ? $catalogo->valor($registro, $nombre) : null);
             @endphp
-            <div @class(['sm:col-span-2' => in_array($tipo, ['textarea', 'multiple'], true)])>
+            <div @class(['sm:col-span-2' => in_array($tipo, ['textarea', 'multiple'], true)]) @isset($campo['solo']) data-solo="{{ $campo['solo'] }}" @endisset>
                 <label for="{{ $nombre }}" class="etiqueta">{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700">*</span>@endif</label>
                 @if ($tipo === 'select')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo">
+                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset>
                         <option value="">Seleccione…</option>
                         @foreach ($campo['opciones'] as $id => $texto)
                             <option value="{{ $id }}" @selected((string) $valor === (string) $id)>{{ $texto }}</option>
