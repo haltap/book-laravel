@@ -44,6 +44,13 @@
                     @endforeach
                     <a href="{{ route('tienda.index') }}" class="rounded-md px-2 py-1.5 text-stone-500 hover:bg-stone-100">Ver tienda</a>
                 </nav>
+                <nav aria-label="Catálogos" class="-mx-1 flex w-full flex-wrap items-center gap-1 border-t border-stone-100 pt-2 text-sm">
+                    <span class="px-3 text-xs font-semibold uppercase tracking-wide text-stone-600">Catálogos</span>
+                    @foreach (['libros' => 'Libros', 'categorias' => 'Categorías', 'autores' => 'Autores', 'clientes' => 'Clientes', 'proveedores' => 'Proveedores'] as $clave => $texto)
+                        <a href="{{ route("{$clave}.index") }}" @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif
+                           class="rounded-md px-3 py-1.5 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">{{ $texto }}</a>
+                    @endforeach
+                </nav>
             </div>
         </header>
     @else

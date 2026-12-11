@@ -177,6 +177,19 @@ libro y tipo, numerada `SOL-00000001`.
   y sus 3 clientes quedaron notificados; «Centroamérica en el siglo XIX» tiene 4 clientes esperando
   y su reposición en borrador: confírmela en vivo y revise los correos en `storage/logs/laravel.log`.
 
+## Catálogos de datos maestros
+
+Libros (`/libros`), categorías (`/categorias`), autores (`/autores`), clientes (`/clientes`) y
+proveedores (`/proveedores`), con crear, mostrar, actualizar, eliminar, búsqueda, filtros y paginación.
+Solo para el personal. La API usa las mismas rutas bajo `/api` y la colección de Postman trae una
+carpeta por catálogo.
+
+- Las existencias de un libro se capturan al crearlo; después cambian con órdenes y reposiciones.
+- El PDF de un libro se guarda en disco privado (máximo 10 MB).
+- El código de cliente (`CLI-`) lo asigna el sistema.
+- No se elimina un registro en uso (con ventas, entradas, libros, etc.); márquelo como inactivo.
+- Cada catálogo se define en `app/Catalogos`; los controladores web y API son comunes.
+
 ## Modelo de datos
 
 Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.

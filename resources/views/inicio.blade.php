@@ -28,4 +28,11 @@
             <p class="mt-1 text-sm text-stone-600">Libros guardados por los clientes y aviso por correo cuando un agotado vuelve al inventario.</p>
         </a>
     </div>
+
+    <h2 class="mt-10 text-xl font-semibold">Catálogos</h2>
+    <div class="mt-3 flex flex-wrap gap-2">
+        @foreach (['libros' => 'Libros', 'categorias' => 'Categorías', 'autores' => 'Autores', 'clientes' => 'Clientes', 'proveedores' => 'Proveedores'] as $clave => $texto)
+            <a href="{{ route("{$clave}.index") }}" class="boton-secundario">{{ $texto }}</a>
+        @endforeach
+    </div>
 @endsection

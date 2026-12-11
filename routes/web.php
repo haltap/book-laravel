@@ -1,7 +1,9 @@
 <?php
 
+use App\Catalogos\Catalogo;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarritoController;
+use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\CuentaController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
@@ -59,6 +61,19 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
 // Administración: solo el personal.
 Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(function () {
     Route::view('/inicio', 'inicio')->name('inicio');
+
+    // Catálogos de datos maestros: un controlador común, definido por app/Catalogos.
+    foreach (array_keys(Catalogo::TODOS) as $c) {
+        Route::controller(CatalogoController::class)->prefix($c)->name("{$c}.")->group(function () use ($c) {
+            Route::get('/', 'index')->defaults('catalogo', $c)->name('index');
+            Route::get('/create', 'create')->defaults('catalogo', $c)->name('create');
+            Route::post('/', 'store')->defaults('catalogo', $c)->name('store');
+            Route::get('/{id}', 'show')->whereNumber('id')->defaults('catalogo', $c)->name('show');
+            Route::get('/{id}/edit', 'edit')->whereNumber('id')->defaults('catalogo', $c)->name('edit');
+            Route::put('/{id}', 'update')->whereNumber('id')->defaults('catalogo', $c)->name('update');
+            Route::delete('/{id}', 'destroy')->whereNumber('id')->defaults('catalogo', $c)->name('destroy');
+        });
+    }
 
     // Módulo 1: órdenes de venta.
     Route::resource('ordenes', OrdenVentaController::class)

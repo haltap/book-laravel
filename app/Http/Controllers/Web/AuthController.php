@@ -41,7 +41,7 @@ class AuthController extends Controller
 
         // Un cliente no debe volver a una pantalla del personal que visitó antes.
         $destino = (string) parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH);
-        if (preg_match('#/(inicio|ordenes|facturas|reposiciones|licencias|seguimientos)(/|$)#', $destino)) {
+        if (preg_match('#/(inicio|ordenes|facturas|reposiciones|licencias|seguimientos|libros|categorias|autores|clientes|proveedores)(/|$)#', $destino)) {
             $request->session()->forget('url.intended');
         }
 

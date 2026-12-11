@@ -1,6 +1,8 @@
 <?php
 
+use App\Catalogos\Catalogo;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\FacturaController;
 use App\Http\Controllers\Api\LicenciaController;
 use App\Http\Controllers\Api\OrdenVentaController;
@@ -23,6 +25,15 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
 
     // Módulos de administración: solo personal.
     Route::middleware(SoloAdmin::class)->group(function () {
+        // Catálogos de datos maestros.
+        foreach (array_keys(Catalogo::TODOS) as $c) {
+            Route::get("/{$c}", [CatalogoController::class, 'index'])->defaults('catalogo', $c)->name("api.{$c}.index");
+            Route::post("/{$c}", [CatalogoController::class, 'store'])->defaults('catalogo', $c)->name("api.{$c}.store");
+            Route::get("/{$c}/{id}", [CatalogoController::class, 'show'])->whereNumber('id')->defaults('catalogo', $c)->name("api.{$c}.show");
+            Route::match(['put', 'patch'], "/{$c}/{id}", [CatalogoController::class, 'update'])->whereNumber('id')->defaults('catalogo', $c)->name("api.{$c}.update");
+            Route::delete("/{$c}/{id}", [CatalogoController::class, 'destroy'])->whereNumber('id')->defaults('catalogo', $c)->name("api.{$c}.destroy");
+        }
+
         // Módulo 1: órdenes de venta.
         Route::apiResource('ordenes', OrdenVentaController::class)
             ->parameters(['ordenes' => 'orden'])

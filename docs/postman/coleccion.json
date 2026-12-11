@@ -49,6 +49,26 @@
             "key": "seguimientoLibroId",
             "value": "1",
             "type": "string"
+        },
+        {
+            "key": "libroId",
+            "value": ""
+        },
+        {
+            "key": "categoriaId",
+            "value": ""
+        },
+        {
+            "key": "autorId",
+            "value": ""
+        },
+        {
+            "key": "clienteId",
+            "value": ""
+        },
+        {
+            "key": "proveedorId",
+            "value": ""
         }
     ],
     "item": [
@@ -4009,6 +4029,2511 @@
                             "code": 204,
                             "header": [],
                             "body": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Catálogo: Libros",
+            "item": [
+                {
+                    "name": "Listar libros",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/libros?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "libros"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "categoria",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "formato",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "disponibilidad",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (título, ISBN o autor), categoria (id), formato (FISICO, DIGITAL, HIBRIDO), disponibilidad (DISPONIBLE, AGOTADO), page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "categoria",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "formato",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "disponibilidad",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (título, ISBN o autor), categoria (id), formato (FISICO, DIGITAL, HIBRIDO), disponibilidad (DISPONIBLE, AGOTADO), page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"libroId\": 16,\n            \"isbn\": \"9789992600016\",\n            \"titulo\": \"Antología del Golfo de Fonseca\",\n            \"categoria\": {\n                \"categoriaId\": 5,\n                \"nombre\": \"Poesía\"\n            },\n            \"formato\": {\n                \"codigo\": \"DIGITAL\",\n                \"nombre\": \"Digital\"\n            },\n            \"precioVenta\": \"150.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 14,\n                    \"nombreCompleto\": \"Luis Ordóñez Sierra\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 6,\n            \"isbn\": \"9789992600006\",\n            \"titulo\": \"Bases de datos con MySQL\",\n            \"categoria\": {\n                \"categoriaId\": 2,\n                \"nombre\": \"Tecnología\"\n            },\n            \"formato\": {\n                \"codigo\": \"DIGITAL\",\n                \"nombre\": \"Digital\"\n            },\n            \"precioVenta\": \"520.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 6,\n                    \"nombreCompleto\": \"Carlos Turcios Reyes\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 2,\n            \"isbn\": \"9789992600002\",\n            \"titulo\": \"Blanca Olmedo\",\n            \"categoria\": {\n                \"categoriaId\": 8,\n                \"nombre\": \"Literatura hondureña\"\n            },\n            \"formato\": {\n                \"codigo\": \"HIBRIDO\",\n                \"nombre\": \"Híbrido\"\n            },\n            \"precioVenta\": \"320.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"AGOTADO\",\n            \"autores\": [\n                {\n                    \"autorId\": 2,\n                    \"nombreCompleto\": \"Lucila Gamero de Medina\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 9,\n            \"isbn\": \"9789992600009\",\n            \"titulo\": \"Breve historia de Honduras\",\n            \"categoria\": {\n                \"categoriaId\": 3,\n                \"nombre\": \"Historia\"\n            },\n            \"formato\": {\n                \"codigo\": \"HIBRIDO\",\n                \"nombre\": \"Híbrido\"\n            },\n            \"precioVenta\": \"410.00\",\n            \"existenciasFisicas\": 15,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 7,\n                    \"nombreCompleto\": \"Ana Lagos Ortiz\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 30,\n            \"isbn\": \"9789992600030\",\n            \"titulo\": \"Cartas desde Amapala\",\n            \"categoria\": {\n                \"categoriaId\": 8,\n                \"nombre\": \"Literatura hondureña\"\n            },\n            \"formato\": {\n                \"codigo\": \"FISICO\",\n                \"nombre\": \"Físico\"\n            },\n            \"precioVenta\": \"310.00\",\n            \"existenciasFisicas\": 12,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 2,\n                    \"nombreCompleto\": \"Lucila Gamero de Medina\"\n                }\n            ],\n            \"tieneArchivoDigital\": false\n        },\n        {\n            \"libroId\": 10,\n            \"isbn\": \"9789992600010\",\n            \"titulo\": \"Centroamérica en el siglo XIX\",\n            \"categoria\": {\n                \"categoriaId\": 3,\n                \"nombre\": \"Historia\"\n            },\n            \"formato\": {\n                \"codigo\": \"FISICO\",\n                \"nombre\": \"Físico\"\n            },\n            \"precioVenta\": \"540.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"AGOTADO\",\n            \"autores\": [\n                {\n                    \"autorId\": 8,\n                    \"nombreCompleto\": \"Diego Fuentes Mora\"\n                }\n            ],\n            \"tieneArchivoDigital\": false\n        },\n        {\n            \"libroId\": 4,\n            \"isbn\": \"9789992600004\",\n            \"titulo\": \"Corriente lírica\",\n            \"categoria\": {\n                \"categoriaId\": 5,\n                \"nombre\": \"Poesía\"\n            },\n            \"formato\": {\n                \"codigo\": \"HIBRIDO\",\n                \"nombre\": \"Híbrido\"\n            },\n            \"precioVenta\": \"250.00\",\n            \"existenciasFisicas\": 2,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 4,\n                    \"nombreCompleto\": \"Clementina Suárez\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 11,\n            \"isbn\": \"9789992600011\",\n            \"titulo\": \"Crónicas de la Independencia\",\n            \"categoria\": {\n                \"categoriaId\": 3,\n                \"nombre\": \"Historia\"\n            },\n            \"formato\": {\n                \"codigo\": \"DIGITAL\",\n                \"nombre\": \"Digital\"\n            },\n            \"precioVenta\": \"300.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 14,\n                    \"nombreCompleto\": \"Luis Ordóñez Sierra\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 13,\n            \"isbn\": \"9789992600013\",\n            \"titulo\": \"Cuentos del río Choluteca\",\n            \"categoria\": {\n                \"categoriaId\": 4,\n                \"nombre\": \"Infantil y juvenil\"\n            },\n            \"formato\": {\n                \"codigo\": \"HIBRIDO\",\n                \"nombre\": \"Híbrido\"\n            },\n            \"precioVenta\": \"200.00\",\n            \"existenciasFisicas\": 14,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 9,\n                    \"nombreCompleto\": \"Marta Zelaya Cruz\"\n                },\n                {\n                    \"autorId\": 14,\n                    \"nombreCompleto\": \"Luis Ordóñez Sierra\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        },\n        {\n            \"libroId\": 7,\n            \"isbn\": \"9789992600007\",\n            \"titulo\": \"Diseño web accesible\",\n            \"categoria\": {\n                \"categoriaId\": 2,\n                \"nombre\": \"Tecnología\"\n            },\n            \"formato\": {\n                \"codigo\": \"DIGITAL\",\n                \"nombre\": \"Digital\"\n            },\n            \"precioVenta\": \"450.00\",\n            \"existenciasFisicas\": 0,\n            \"disponibilidad\": \"DISPONIBLE\",\n            \"autores\": [\n                {\n                    \"autorId\": 5,\n                    \"nombreCompleto\": \"Lucía Mejía Paz\"\n                }\n            ],\n            \"tieneArchivoDigital\": true\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8000/api/libros?per_page=10&page=1\",\n        \"last\": \"http://localhost:8000/api/libros?per_page=10&page=3\",\n        \"prev\": null,\n        \"next\": \"http://localhost:8000/api/libros?per_page=10&page=2\"\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 3,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/libros?per_page=10&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": \"http://localhost:8000/api/libros?per_page=10&page=2\",\n                \"label\": \"2\",\n                \"page\": 2,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/libros?per_page=10&page=3\",\n                \"label\": \"3\",\n                \"page\": 3,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/libros?per_page=10&page=2\",\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": 2,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/libros\",\n        \"per_page\": 10,\n        \"to\": 10,\n        \"total\": 30\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear libro",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('libroId', pm.response.json().data.libroId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/libros",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "libros"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Crea un registro (libro). Responde 201; 422 si la validación falla. El archivo PDF se envía aparte como form-data en el campo archivo (opcional)."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Crea un registro (libro). Responde 201; 422 si la validación falla. El archivo PDF se envía aparte como form-data en el campo archivo (opcional)."
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"libroId\": 31,\n        \"isbn\": \"9789992699999\",\n        \"titulo\": \"Libro de ejemplo\",\n        \"categoria\": {\n            \"categoriaId\": 1,\n            \"nombre\": \"Novela\"\n        },\n        \"formato\": {\n            \"codigo\": \"FISICO\",\n            \"nombre\": \"Físico\"\n        },\n        \"precioVenta\": \"150.50\",\n        \"existenciasFisicas\": 4,\n        \"disponibilidad\": \"DISPONIBLE\",\n        \"autores\": [\n            {\n                \"autorId\": 1,\n                \"nombreCompleto\": \"Ramón Amaya Amador\"\n            }\n        ],\n        \"tieneArchivoDigital\": false\n    }\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo isbn es obligatorio. (y 5 errores más)\",\n    \"errors\": {\n        \"isbn\": [\n            \"El campo isbn es obligatorio.\"\n        ],\n        \"titulo\": [\n            \"El campo título es obligatorio.\"\n        ],\n        \"categoriaId\": [\n            \"El campo categoría es obligatorio.\"\n        ],\n        \"formatoLibroId\": [\n            \"El campo formato es obligatorio.\"\n        ],\n        \"precioVenta\": [\n            \"El campo precio de venta (l) es obligatorio.\"\n        ],\n        \"autores\": [\n            \"El campo autores es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver libro",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/libros/{{libroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "libros",
+                                "{{libroId}}"
+                            ]
+                        },
+                        "description": "Detalle. 404 si no existe o fue eliminado."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros/{{libroId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros",
+                                        "{{libroId}}"
+                                    ]
+                                },
+                                "description": "Detalle. 404 si no existe o fue eliminado."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"libroId\": 31,\n        \"isbn\": \"9789992699999\",\n        \"titulo\": \"Libro de ejemplo\",\n        \"categoria\": {\n            \"categoriaId\": 1,\n            \"nombre\": \"Novela\"\n        },\n        \"formato\": {\n            \"codigo\": \"FISICO\",\n            \"nombre\": \"Físico\"\n        },\n        \"precioVenta\": \"150.50\",\n        \"existenciasFisicas\": 4,\n        \"disponibilidad\": \"DISPONIBLE\",\n        \"autores\": [\n            {\n                \"autorId\": 1,\n                \"nombreCompleto\": \"Ramón Amaya Amador\"\n            }\n        ],\n        \"tieneArchivoDigital\": false\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrado",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Libro] 999999\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar libro",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/libros/{{libroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "libros",
+                                "{{libroId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla. Las existencias no se cambian aquí."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros/{{libroId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros",
+                                        "{{libroId}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla. Las existencias no se cambian aquí."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"libroId\": 31,\n        \"isbn\": \"9789992699999\",\n        \"titulo\": \"Libro de ejemplo\",\n        \"categoria\": {\n            \"categoriaId\": 1,\n            \"nombre\": \"Novela\"\n        },\n        \"formato\": {\n            \"codigo\": \"FISICO\",\n            \"nombre\": \"Físico\"\n        },\n        \"precioVenta\": \"150.50\",\n        \"existenciasFisicas\": 4,\n        \"disponibilidad\": \"DISPONIBLE\",\n        \"autores\": [\n            {\n                \"autorId\": 1,\n                \"nombreCompleto\": \"Ramón Amaya Amador\"\n            }\n        ],\n        \"tieneArchivoDigital\": false\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar libro",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/libros/{{libroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "libros",
+                                "{{libroId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminado",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros/{{libroId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros",
+                                        "{{libroId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 En uso",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/libros/{{libroId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "libros",
+                                        "{{libroId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No se puede eliminar: el libro tiene ventas, entradas, licencias o solicitudes.\",\n    \"errors\": {\n        \"estado\": [\n            \"No se puede eliminar: el libro tiene ventas, entradas, licencias o solicitudes.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Catálogo: Categorías",
+            "item": [
+                {
+                    "name": "Listar categorias",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categorias?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categorias"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (nombre o código), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (nombre o código), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"categoriaId\": 6,\n            \"codigo\": \"CAT-CIE\",\n            \"nombre\": \"Ciencia\",\n            \"descripcion\": \"Divulgación científica\",\n            \"seccionTienda\": \"Pasillo E\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 3\n        },\n        {\n            \"categoriaId\": 7,\n            \"codigo\": \"CAT-DES\",\n            \"nombre\": \"Desarrollo personal\",\n            \"descripcion\": \"Hábitos, finanzas y liderazgo\",\n            \"seccionTienda\": \"Pasillo E\",\n            \"estado\": {\n                \"codigo\": \"INACTIVO\",\n                \"nombre\": \"Inactivo\"\n            },\n            \"libros\": 2\n        },\n        {\n            \"categoriaId\": 3,\n            \"codigo\": \"CAT-HIS\",\n            \"nombre\": \"Historia\",\n            \"descripcion\": \"Historia universal y de Honduras\",\n            \"seccionTienda\": \"Pasillo C\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 3\n        },\n        {\n            \"categoriaId\": 4,\n            \"codigo\": \"CAT-INF\",\n            \"nombre\": \"Infantil y juvenil\",\n            \"descripcion\": \"Lecturas para niños y jóvenes\",\n            \"seccionTienda\": \"Pasillo D\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 3\n        },\n        {\n            \"categoriaId\": 8,\n            \"codigo\": \"CAT-HON\",\n            \"nombre\": \"Literatura hondureña\",\n            \"descripcion\": \"Autores nacionales\",\n            \"seccionTienda\": \"Pasillo F\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 5\n        },\n        {\n            \"categoriaId\": 1,\n            \"codigo\": \"CAT-NOV\",\n            \"nombre\": \"Novela\",\n            \"descripcion\": \"Narrativa de ficción\",\n            \"seccionTienda\": \"Pasillo A\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 5\n        },\n        {\n            \"categoriaId\": 5,\n            \"codigo\": \"CAT-POE\",\n            \"nombre\": \"Poesía\",\n            \"descripcion\": \"Antologías y poemarios\",\n            \"seccionTienda\": \"Pasillo A\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 3\n        },\n        {\n            \"categoriaId\": 2,\n            \"codigo\": \"CAT-TEC\",\n            \"nombre\": \"Tecnología\",\n            \"descripcion\": \"Programación, redes y sistemas\",\n            \"seccionTienda\": \"Pasillo B\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            },\n            \"libros\": 6\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8000/api/categorias?per_page=10&page=1\",\n        \"last\": \"http://localhost:8000/api/categorias?per_page=10&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/categorias?per_page=10&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/categorias\",\n        \"per_page\": 10,\n        \"to\": 8,\n        \"total\": 8\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear categoría",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('categoriaId', pm.response.json().data.categoriaId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categorias",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categorias"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo\": \"COC\",\n    \"nombre\": \"Cocina\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Crea un registro (categoría). Responde 201; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"codigo\": \"COC\",\n    \"nombre\": \"Cocina\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Crea un registro (categoría). Responde 201; 422 si la validación falla."
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"categoriaId\": 9,\n        \"codigo\": \"COC\",\n        \"nombre\": \"Cocina\",\n        \"descripcion\": null,\n        \"seccionTienda\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        },\n        \"libros\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo código es obligatorio. (y 2 errores más)\",\n    \"errors\": {\n        \"codigo\": [\n            \"El campo código es obligatorio.\"\n        ],\n        \"nombre\": [\n            \"El campo nombre es obligatorio.\"\n        ],\n        \"estadoRegistroId\": [\n            \"El campo estado es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver categoría",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categorias",
+                                "{{categoriaId}}"
+                            ]
+                        },
+                        "description": "Detalle. 404 si no existe o fue eliminado."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias",
+                                        "{{categoriaId}}"
+                                    ]
+                                },
+                                "description": "Detalle. 404 si no existe o fue eliminado."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"categoriaId\": 9,\n        \"codigo\": \"COC\",\n        \"nombre\": \"Cocina\",\n        \"descripcion\": null,\n        \"seccionTienda\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        },\n        \"libros\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrado",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Categoria] 999999\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar categoría",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categorias",
+                                "{{categoriaId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo\": \"COC\",\n    \"nombre\": \"Cocina\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias",
+                                        "{{categoriaId}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"codigo\": \"COC\",\n    \"nombre\": \"Cocina\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"categoriaId\": 9,\n        \"codigo\": \"COC\",\n        \"nombre\": \"Cocina\",\n        \"descripcion\": null,\n        \"seccionTienda\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        },\n        \"libros\": 0\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar categoría",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categorias",
+                                "{{categoriaId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminado",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias",
+                                        "{{categoriaId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 En uso",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/categorias/{{categoriaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "categorias",
+                                        "{{categoriaId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No se puede eliminar: tiene libros. Márquela como inactiva.\",\n    \"errors\": {\n        \"estado\": [\n            \"No se puede eliminar: tiene libros. Márquela como inactiva.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Catálogo: Autores",
+            "item": [
+                {
+                    "name": "Listar autores",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/autores?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "autores"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "nacionalidad",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (nombre), nacionalidad, page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "nacionalidad",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (nombre), nacionalidad, page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"autorId\": 7,\n            \"nombreCompleto\": \"Ana Lagos Ortiz\",\n            \"nacionalidad\": \"Salvadoreña\",\n            \"libros\": 3\n        },\n        {\n            \"autorId\": 6,\n            \"nombreCompleto\": \"Carlos Turcios Reyes\",\n            \"nacionalidad\": \"Hondureña\",\n            \"libros\": 3\n        },\n        {\n            \"autorId\": 4,\n            \"nombreCompleto\": \"Clementina Suárez\",\n            \"nacionalidad\": \"Hondureña\",\n            \"libros\": 2\n        },\n        {\n            \"autorId\": 8,\n            \"nombreCompleto\": \"Diego Fuentes Mora\",\n            \"nacionalidad\": \"Guatemalteca\",\n            \"libros\": 3\n        },\n        {\n            \"autorId\": 13,\n            \"nombreCompleto\": \"Elena Castro Vidal\",\n            \"nacionalidad\": \"Española\",\n            \"libros\": 2\n        },\n        {\n            \"autorId\": 3,\n            \"nombreCompleto\": \"Froylán Turcios\",\n            \"nacionalidad\": \"Hondureña\",\n            \"libros\": 1\n        },\n        {\n            \"autorId\": 12,\n            \"nombreCompleto\": \"Héctor Medina Lara\",\n            \"nacionalidad\": \"Mexicana\",\n            \"libros\": 2\n        },\n        {\n            \"autorId\": 10,\n            \"nombreCompleto\": \"Jorge Andino Ríos\",\n            \"nacionalidad\": \"Nicaragüense\",\n            \"libros\": 3\n        },\n        {\n            \"autorId\": 2,\n            \"nombreCompleto\": \"Lucila Gamero de Medina\",\n            \"nacionalidad\": \"Hondureña\",\n            \"libros\": 2\n        },\n        {\n            \"autorId\": 5,\n            \"nombreCompleto\": \"Lucía Mejía Paz\",\n            \"nacionalidad\": \"Hondureña\",\n            \"libros\": 3\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8000/api/autores?per_page=10&page=1\",\n        \"last\": \"http://localhost:8000/api/autores?per_page=10&page=2\",\n        \"prev\": null,\n        \"next\": \"http://localhost:8000/api/autores?per_page=10&page=2\"\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 2,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/autores?per_page=10&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": \"http://localhost:8000/api/autores?per_page=10&page=2\",\n                \"label\": \"2\",\n                \"page\": 2,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/autores?per_page=10&page=2\",\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": 2,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/autores\",\n        \"per_page\": 10,\n        \"to\": 10,\n        \"total\": 14\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear autor",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('autorId', pm.response.json().data.autorId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/autores",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "autores"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Crea un registro (autor). Responde 201; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Crea un registro (autor). Responde 201; 422 si la validación falla."
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"autorId\": 15,\n        \"nombreCompleto\": \"Autora de Ejemplo\",\n        \"nacionalidad\": \"Hondureña\",\n        \"libros\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo nombre completo es obligatorio.\",\n    \"errors\": {\n        \"nombreCompleto\": [\n            \"El campo nombre completo es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver autor",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/autores/{{autorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "autores",
+                                "{{autorId}}"
+                            ]
+                        },
+                        "description": "Detalle. 404 si no existe o fue eliminado."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores/{{autorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores",
+                                        "{{autorId}}"
+                                    ]
+                                },
+                                "description": "Detalle. 404 si no existe o fue eliminado."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"autorId\": 15,\n        \"nombreCompleto\": \"Autora de Ejemplo\",\n        \"nacionalidad\": \"Hondureña\",\n        \"libros\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrado",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Autor] 999999\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar autor",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/autores/{{autorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "autores",
+                                "{{autorId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores/{{autorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores",
+                                        "{{autorId}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"autorId\": 15,\n        \"nombreCompleto\": \"Autora de Ejemplo\",\n        \"nacionalidad\": \"Hondureña\",\n        \"libros\": 0\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar autor",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/autores/{{autorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "autores",
+                                "{{autorId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminado",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores/{{autorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores",
+                                        "{{autorId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 En uso",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/autores/{{autorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "autores",
+                                        "{{autorId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No se puede eliminar: tiene libros registrados.\",\n    \"errors\": {\n        \"estado\": [\n            \"No se puede eliminar: tiene libros registrados.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Catálogo: Clientes",
+            "item": [
+                {
+                    "name": "Listar clientes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/clientes?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "clientes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (nombre, código, correo o identidad), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (nombre, código, correo o identidad), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"clienteId\": 23,\n            \"codigo\": \"CLI-000023\",\n            \"nombreCompleto\": \"Alejandra Funes Hernández\",\n            \"correo\": \"alejandra.funes23@correo.test\",\n            \"rtnIdentidad\": \"0601200200023\",\n            \"telefono\": \"9386-1814\",\n            \"direccionEnvio\": \"Barrio Hernández, Tegucigalpa\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 18,\n            \"codigo\": \"CLI-000018\",\n            \"nombreCompleto\": \"Allan Ponce Andino\",\n            \"correo\": \"allan.ponce18@correo.test\",\n            \"rtnIdentidad\": \"0601199700018\",\n            \"telefono\": \"9321-1629\",\n            \"direccionEnvio\": \"Barrio Andino, La Ceiba\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 5,\n            \"codigo\": \"CLI-000005\",\n            \"nombreCompleto\": \"Andrea Hernández Pineda\",\n            \"correo\": \"andrea.hernandez5@correo.test\",\n            \"rtnIdentidad\": null,\n            \"telefono\": \"9152-1148\",\n            \"direccionEnvio\": \"Barrio Pineda, Comayagua\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\",\n            \"correo\": \"carla.rivera1@correo.test\",\n            \"rtnIdentidad\": \"0601198000001\",\n            \"telefono\": \"9100-1000\",\n            \"direccionEnvio\": \"Barrio Reyes, Choluteca\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 26,\n            \"codigo\": \"CLI-000026\",\n            \"nombreCompleto\": \"Cliente de Prueba\",\n            \"correo\": \"cliente@book.test\",\n            \"rtnIdentidad\": null,\n            \"telefono\": null,\n            \"direccionEnvio\": null,\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 7,\n            \"codigo\": \"CLI-000007\",\n            \"nombreCompleto\": \"Daniela Flores Matute\",\n            \"correo\": \"daniela.flores7@correo.test\",\n            \"rtnIdentidad\": \"0601198600007\",\n            \"telefono\": \"9178-1222\",\n            \"direccionEnvio\": \"Barrio Matute, San Lorenzo\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 20,\n            \"codigo\": \"CLI-000020\",\n            \"nombreCompleto\": \"Erick Ordóñez Cruz\",\n            \"correo\": \"erick.ordonez20@correo.test\",\n            \"rtnIdentidad\": null,\n            \"telefono\": \"9347-1703\",\n            \"direccionEnvio\": \"Barrio Cruz, Danlí\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 12,\n            \"codigo\": \"CLI-000012\",\n            \"nombreCompleto\": \"Fernando Pineda Valladares\",\n            \"correo\": \"fernando.pineda12@correo.test\",\n            \"rtnIdentidad\": \"0601199100012\",\n            \"telefono\": \"9243-1407\",\n            \"direccionEnvio\": \"Barrio Valladares, Comayagua\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 25,\n            \"codigo\": \"CLI-000025\",\n            \"nombreCompleto\": \"Fátima Andino Flores\",\n            \"correo\": \"fatima.andino25@correo.test\",\n            \"rtnIdentidad\": null,\n            \"telefono\": \"9412-1888\",\n            \"direccionEnvio\": \"Barrio Flores, La Ceiba\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"clienteId\": 9,\n            \"codigo\": \"CLI-000009\",\n            \"nombreCompleto\": \"Gabriela Zelaya Banegas\",\n            \"correo\": \"gabriela.zelaya9@correo.test\",\n            \"rtnIdentidad\": \"0601198800009\",\n            \"telefono\": \"9204-1296\",\n            \"direccionEnvio\": \"Barrio Banegas, Tegucigalpa\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8000/api/clientes?per_page=10&page=1\",\n        \"last\": \"http://localhost:8000/api/clientes?per_page=10&page=3\",\n        \"prev\": null,\n        \"next\": \"http://localhost:8000/api/clientes?per_page=10&page=2\"\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 3,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/clientes?per_page=10&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": \"http://localhost:8000/api/clientes?per_page=10&page=2\",\n                \"label\": \"2\",\n                \"page\": 2,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/clientes?per_page=10&page=3\",\n                \"label\": \"3\",\n                \"page\": 3,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/clientes?per_page=10&page=2\",\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": 2,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/clientes\",\n        \"per_page\": 10,\n        \"to\": 10,\n        \"total\": 26\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear cliente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('clienteId', pm.response.json().data.clienteId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/clientes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "clientes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombreCompleto\": \"Cliente de Ejemplo\",\n    \"correo\": \"ejemplo@correo.test\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Crea un registro (cliente). Responde 201; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombreCompleto\": \"Cliente de Ejemplo\",\n    \"correo\": \"ejemplo@correo.test\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Crea un registro (cliente). Responde 201; 422 si la validación falla."
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"clienteId\": 27,\n        \"codigo\": \"CLI-000027\",\n        \"nombreCompleto\": \"Cliente de Ejemplo\",\n        \"correo\": \"ejemplo@correo.test\",\n        \"rtnIdentidad\": null,\n        \"telefono\": null,\n        \"direccionEnvio\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo nombre completo es obligatorio. (y 2 errores más)\",\n    \"errors\": {\n        \"nombreCompleto\": [\n            \"El campo nombre completo es obligatorio.\"\n        ],\n        \"correo\": [\n            \"El campo correo electrónico es obligatorio.\"\n        ],\n        \"estadoRegistroId\": [\n            \"El campo estado es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver cliente",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/clientes/{{clienteId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "clientes",
+                                "{{clienteId}}"
+                            ]
+                        },
+                        "description": "Detalle. 404 si no existe o fue eliminado."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes/{{clienteId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes",
+                                        "{{clienteId}}"
+                                    ]
+                                },
+                                "description": "Detalle. 404 si no existe o fue eliminado."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"clienteId\": 27,\n        \"codigo\": \"CLI-000027\",\n        \"nombreCompleto\": \"Cliente de Ejemplo\",\n        \"correo\": \"ejemplo@correo.test\",\n        \"rtnIdentidad\": null,\n        \"telefono\": null,\n        \"direccionEnvio\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrado",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Cliente] 999999\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar cliente",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/clientes/{{clienteId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "clientes",
+                                "{{clienteId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombreCompleto\": \"Cliente de Ejemplo\",\n    \"correo\": \"ejemplo@correo.test\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes/{{clienteId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes",
+                                        "{{clienteId}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombreCompleto\": \"Cliente de Ejemplo\",\n    \"correo\": \"ejemplo@correo.test\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"clienteId\": 27,\n        \"codigo\": \"CLI-000027\",\n        \"nombreCompleto\": \"Cliente de Ejemplo\",\n        \"correo\": \"ejemplo@correo.test\",\n        \"rtnIdentidad\": null,\n        \"telefono\": null,\n        \"direccionEnvio\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar cliente",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/clientes/{{clienteId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "clientes",
+                                "{{clienteId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminado",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes/{{clienteId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes",
+                                        "{{clienteId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 En uso",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/clientes/{{clienteId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "clientes",
+                                        "{{clienteId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No se puede eliminar: tiene órdenes, licencias o solicitudes. Márquelo como inactivo.\",\n    \"errors\": {\n        \"estado\": [\n            \"No se puede eliminar: tiene órdenes, licencias o solicitudes. Márquelo como inactivo.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Catálogo: Proveedores",
+            "item": [
+                {
+                    "name": "Listar proveedores",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proveedores?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proveedores"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (nombre, código o RTN), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (nombre, código o RTN), estado (ACTIVO, INACTIVO), page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\",\n            \"rtn\": \"08019001234567\",\n            \"nombreContacto\": \"María Zelaya\",\n            \"telefono\": \"2234-5678\",\n            \"correo\": \"ventas@dec.test\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"proveedorId\": 3,\n            \"codigo\": \"PRV-003\",\n            \"razonSocial\": \"Ediciones Guaymuras Distribución\",\n            \"rtn\": \"08019005550101\",\n            \"nombreContacto\": \"Karla Pineda\",\n            \"telefono\": \"2236-0001\",\n            \"correo\": \"contacto@edg.test\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"proveedorId\": 6,\n            \"codigo\": \"PRV-006\",\n            \"razonSocial\": \"Editorial Universitaria Regional\",\n            \"rtn\": \"08019002220404\",\n            \"nombreContacto\": \"Hugo Ramos\",\n            \"telefono\": \"2232-8080\",\n            \"correo\": \"editorial@eur.test\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"proveedorId\": 4,\n            \"codigo\": \"PRV-004\",\n            \"razonSocial\": \"Importadora de Libros del Caribe\",\n            \"rtn\": \"01019004440202\",\n            \"nombreContacto\": \"Allan Castillo\",\n            \"telefono\": \"2443-2200\",\n            \"correo\": \"compras@ilc.test\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"proveedorId\": 2,\n            \"codigo\": \"PRV-002\",\n            \"razonSocial\": \"Librería Mayorista del Sur\",\n            \"rtn\": \"06019009876543\",\n            \"nombreContacto\": \"José Andino\",\n            \"telefono\": \"2780-1122\",\n            \"correo\": \"pedidos@lms.test\",\n            \"estado\": {\n                \"codigo\": \"ACTIVO\",\n                \"nombre\": \"Activo\"\n            }\n        },\n        {\n            \"proveedorId\": 5,\n            \"codigo\": \"PRV-005\",\n            \"razonSocial\": \"Papelería y Libros Pacífico\",\n            \"rtn\": \"06019003330303\",\n            \"nombreContacto\": \"Rosa Matute\",\n            \"telefono\": \"2782-4500\",\n            \"correo\": \"info@plp.test\",\n            \"estado\": {\n                \"codigo\": \"INACTIVO\",\n                \"nombre\": \"Inactivo\"\n            }\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8000/api/proveedores?per_page=10&page=1\",\n        \"last\": \"http://localhost:8000/api/proveedores?per_page=10&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8000/api/proveedores?per_page=10&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/proveedores\",\n        \"per_page\": 10,\n        \"to\": 6,\n        \"total\": 6\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear proveedor",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('proveedorId', pm.response.json().data.proveedorId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proveedores",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proveedores"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo\": \"PRV-EJ\",\n    \"razonSocial\": \"Editorial de Ejemplo\",\n    \"rtn\": \"08019999999999\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Crea un registro (proveedor). Responde 201; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"codigo\": \"PRV-EJ\",\n    \"razonSocial\": \"Editorial de Ejemplo\",\n    \"rtn\": \"08019999999999\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Crea un registro (proveedor). Responde 201; 422 si la validación falla."
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"proveedorId\": 7,\n        \"codigo\": \"PRV-EJ\",\n        \"razonSocial\": \"Editorial de Ejemplo\",\n        \"rtn\": \"08019999999999\",\n        \"nombreContacto\": null,\n        \"telefono\": null,\n        \"correo\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo código es obligatorio. (y 3 errores más)\",\n    \"errors\": {\n        \"codigo\": [\n            \"El campo código es obligatorio.\"\n        ],\n        \"razonSocial\": [\n            \"El campo nombre o razón social es obligatorio.\"\n        ],\n        \"rtn\": [\n            \"El campo rtn es obligatorio.\"\n        ],\n        \"estadoRegistroId\": [\n            \"El campo estado es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver proveedor",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proveedores",
+                                "{{proveedorId}}"
+                            ]
+                        },
+                        "description": "Detalle. 404 si no existe o fue eliminado."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores",
+                                        "{{proveedorId}}"
+                                    ]
+                                },
+                                "description": "Detalle. 404 si no existe o fue eliminado."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"proveedorId\": 7,\n        \"codigo\": \"PRV-EJ\",\n        \"razonSocial\": \"Editorial de Ejemplo\",\n        \"rtn\": \"08019999999999\",\n        \"nombreContacto\": null,\n        \"telefono\": null,\n        \"correo\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrado",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Proveedor] 999999\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar proveedor",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proveedores",
+                                "{{proveedorId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"codigo\": \"PRV-EJ\",\n    \"razonSocial\": \"Editorial de Ejemplo\",\n    \"rtn\": \"08019999999999\",\n    \"estadoRegistroId\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores",
+                                        "{{proveedorId}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"codigo\": \"PRV-EJ\",\n    \"razonSocial\": \"Editorial de Ejemplo\",\n    \"rtn\": \"08019999999999\",\n    \"estadoRegistroId\": 1\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Actualiza todos los campos. 404 si no existe; 422 si la validación falla."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"proveedorId\": 7,\n        \"codigo\": \"PRV-EJ\",\n        \"razonSocial\": \"Editorial de Ejemplo\",\n        \"rtn\": \"08019999999999\",\n        \"nombreContacto\": null,\n        \"telefono\": null,\n        \"correo\": null,\n        \"estado\": {\n            \"codigo\": \"ACTIVO\",\n            \"nombre\": \"Activo\"\n        }\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar proveedor",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proveedores",
+                                "{{proveedorId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminado",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores",
+                                        "{{proveedorId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 En uso",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/proveedores/{{proveedorId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "proveedores",
+                                        "{{proveedorId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. Responde 204; 422 si el registro está en uso."
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No se puede eliminar: tiene entradas de inventario. Márquelo como inactivo.\",\n    \"errors\": {\n        \"estado\": [\n            \"No se puede eliminar: tiene entradas de inventario. Márquelo como inactivo.\"\n        ]\n    }\n}"
                         }
                     ]
                 }

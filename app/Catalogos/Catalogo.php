@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Catalogos;
+
+use App\Models\Catalogos\EstadoRegistro;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Definición de un catálogo de datos maestros. Los controladores web y API son
+ * comunes; cada subclase describe sus datos, reglas, filtros y cuándo se puede
+ * eliminar un registro.
+ */
+abstract class Catalogo
+{
+    /** Segmento de la URL => definición. De aquí salen las rutas web y API. */
+    public const TODOS = [
+        'libros' => CatalogoLibros::class,
+        'categorias' => CatalogoCategorias::class,
+        'autores' => CatalogoAutores::class,
+        'clientes' => CatalogoClientes::class,
+        'proveedores' => CatalogoProveedores::class,
+    ];
+
+    public static function de(string $clave): self
+    {
+        $clase = self::TODOS[$clave] ?? abort(404);
+
+        return app($clase);
+    }
+
+    abstract public function clave(): string;
+
+    abstract public function titulo(): string;
+
+    abstract public function singular(): string;
+
+    /** Nombre que identifica a un registro en pantallas y mensajes. */
+    abstract public function nombre(Model $registro): string;
+
+    /** Consulta base con las relaciones que se muestran. */
+    abstract public function consulta(): Builder;
+
+    abstract public function buscar(Builder $consulta, string $texto): void;
+
+    abstract public function ayudaBusqueda(): string;
+
+    abstract public function orden(): string;
+
+    /** @return array<string, array{etiqueta: string, opciones: array<int|string, string>, aplicar: callable}> */
+    abstract public function filtros(): array;
+
+    /** @return array<string, string|int|null> columna => valor visible en la tabla */
+    abstract public function columnas(Model $registro): array;
+
+    /** @return array<int, array<string, mixed>> campos del formulario */
+    abstract public function campos(?Model $registro): array;
+
+    /** @return array<string, array<int, mixed>> */
+    abstract public function reglas(?Model $registro): array;
+
+    /** @return array<string, mixed> representación JSON */
+    abstract public function recurso(Model $registro): array;
+
+    /** Motivo que impide eliminar, o null si se puede. */
+    abstract public function motivoNoEliminar(Model $registro): ?string;
+
+    /** Normaliza la entrada antes de validar. @return array<string, mixed> */
+    public function preparar(array $entrada): array
+    {
+        return $entrada;
+    }
+
+    /** Detalle de la ficha; por defecto, las mismas columnas de la tabla. */
+    public function detalle(Model $registro): array
+    {
+        return $this->columnas($registro);
+    }
+
+    /** Valor actual de un campo en el formulario de edición. */
+    public function valor(Model $registro, string $campo): mixed
+    {
+        return $registro->getAttribute($campo);
+    }
+
+    public function guardar(?Model $registro, array $datos): Model
+    {
+        return DB::transaction(function () use ($registro, $datos) {
+            $registro ??= $this->consulta()->getModel()->newInstance();
+            $registro->fill($datos)->save();
+
+            return $registro;
+        });
+    }
+
+    public function eliminar(Model $registro): void
+    {
+        DB::transaction(function () use ($registro) {
+            $motivo = $this->motivoNoEliminar($registro);
+            if ($motivo !== null) {
+                throw ValidationException::withMessages(['estado' => $motivo]);
+            }
+            $registro->delete();
+        });
+    }
+
+    protected function unico(string $columna, ?Model $registro): Unique
+    {
+        $modelo = $this->consulta()->getModel();
+
+        return Rule::unique($modelo->getTable(), $columna)->ignore($registro?->getKey(), $modelo->getKeyName());
+    }
+
+    /** @return array<int, string> id => nombre */
+    protected function estados(): array
+    {
+        return EstadoRegistro::activos()->pluck('nombre', 'estadoRegistroId')->all();
+    }
+
+    /** Filtro Activo/Inactivo de los catálogos con estado. */
+    protected function filtroEstado(): array
+    {
+        return [
+            'etiqueta' => 'Estado',
+            'opciones' => EstadoRegistro::activos()->pluck('nombre', 'codigo')->all(),
+            'aplicar' => fn (Builder $q, string $codigo) => $q->where('estadoRegistroId', EstadoRegistro::idDe($codigo)),
+        ];
+    }
+
+    protected function campoEstado(): array
+    {
+        return ['nombre' => 'estadoRegistroId', 'etiqueta' => 'Estado', 'tipo' => 'select', 'requerido' => true, 'opciones' => $this->estados()];
+    }
+
+    protected function reglaEstado(): array
+    {
+        return ['required', 'integer', Rule::exists('estadosRegistro', 'estadoRegistroId')];
+    }
+}
