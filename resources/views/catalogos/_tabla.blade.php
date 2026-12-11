@@ -19,8 +19,17 @@
             <tbody class="divide-y divide-stone-100">
                 @foreach ($registros as $registro)
                     <tr class="hover:bg-stone-50">
-                        @foreach ($catalogo->columnas($registro) as $valor)
-                            <td class="px-4 py-3">{{ $valor === null || $valor === '' ? '—' : $valor }}</td>
+                        @foreach ($catalogo->columnas($registro) as $columna => $valor)
+                            <td @class(['px-4 py-3', 'whitespace-nowrap' => in_array($columna, ['ISBN', 'Precio', 'Existencias', 'Formato'], true)])>
+                                @if ($registro instanceof \App\Models\Libro && $columna === 'Título')
+                                    <span class="flex items-center gap-3">
+                                        <x-portada :libro="$registro" mini class="w-9 shrink-0" />
+                                        <span class="font-medium text-tinta">{{ $valor }}</span>
+                                    </span>
+                                @else
+                                    {{ $valor === null || $valor === '' ? '—' : $valor }}
+                                @endif
+                            </td>
                         @endforeach
                         <td class="whitespace-nowrap px-4 py-3 text-right">
                             <a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="font-medium text-bosque-800 hover:underline">Ver<span class="sr-only"> {{ $catalogo->nombre($registro) }}</span></a>
