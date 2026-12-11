@@ -97,6 +97,15 @@ class DatosMaestrosSeeder extends Seeder
             ['Mitos y leyendas hondureñas', 'HON', 'HIBRIDO', 270, 14, [3]],
             ['Cartas desde Amapala', 'HON', 'FISICO', 310, 5, [1]],
         ];
+        // Sagas de demostración: nombre de la saga y número de tomo por título.
+        $sagas = [
+            'Cuentos del río Choluteca' => ['Aventuras del trópico', 1],
+            'El jaguar que no rugía' => ['Aventuras del trópico', 2],
+            'La niña y el volcán' => ['Aventuras del trópico', 3],
+            'Programación en PHP moderno' => ['Desarrollo web con PHP', 1],
+            'Laravel paso a paso' => ['Desarrollo web con PHP', 2],
+            'Bases de datos con MySQL' => ['Desarrollo web con PHP', 3],
+        ];
         foreach ($libros as $i => [$titulo, $categoria, $formato, $precio, $existencias, $indicesAutores]) {
             $formatoId = FormatoLibro::idDe($formato);
             $libro = Libro::create([
@@ -111,6 +120,8 @@ class DatosMaestrosSeeder extends Seeder
                 'editorial' => $formato === 'DIGITAL' ? null : ['Ediciones Universitarias', 'Editorial Guaymuras', 'Casasola Editores', 'Ediciones Baktun'][$i % 4],
                 'anioPublicacion' => $formato === 'DIGITAL' ? null : 1990 + ($i * 7) % 35,
                 'paginas' => $formato === 'DIGITAL' ? null : 120 + ($i * 37) % 360,
+                'saga' => $sagas[$titulo][0] ?? null,
+                'numeroTomo' => $sagas[$titulo][1] ?? null,
                 'rutaArchivoDigital' => $formato === 'FISICO' ? null : 'libros/'.Str::slug($titulo).'.pdf',
             ]);
             foreach ($indicesAutores as $orden => $indice) {

@@ -10,6 +10,7 @@ use App\Services\ComprasDigitales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** Catálogo público: se ve sin iniciar sesión. */
@@ -61,12 +62,55 @@ class TiendaController extends Controller
         ]);
     }
 
-    public function show(int $libro): View
+    public function show(Request $request, int $libro): View
     {
+        $libro = Libro::with(['formato', 'categoria', 'autores'])->findOrFail($libro);
+        $descendente = $request->query('orden') === 'final';
+
         return view('tienda.show', [
-            'libro' => Libro::with(['formato', 'categoria', 'autores'])->findOrFail($libro),
+            'libro' => $libro,
             'digitales' => $this->digitales->de(auth()->user()),
+            'tomos' => $this->tomos($libro, $descendente),
+            'ordenTomos' => $descendente ? 'final' : 'inicio',
+            'recomendados' => $this->recomendados($libro),
         ]);
+    }
+
+    /** Todos los tomos de la saga del libro (incluido él), o vacío si es obra única. */
+    private function tomos(Libro $libro, bool $descendente): Collection
+    {
+        if (blank($libro->saga)) {
+            return collect();
+        }
+
+        return Libro::with(['formato', 'autores'])->where('saga', $libro->saga)
+            ->orderBy('numeroTomo', $descendente ? 'desc' : 'asc')->orderBy('titulo')->get();
+    }
+
+    /** Hasta 6 libros distintos al actual: primero del mismo autor, luego de la categoría y, si faltan, los más recientes. */
+    private function recomendados(Libro $libro, int $limite = 6): Collection
+    {
+        $con = ['formato', 'autores'];
+        $autores = $libro->autores->pluck('autorId');
+        $elegidos = collect();
+
+        $consultas = [
+            fn () => Libro::whereHas('autores', fn ($q) => $q->whereIn('autores.autorId', $autores)),
+            fn () => Libro::where('categoriaId', $libro->categoriaId),
+            fn () => Libro::query(),
+        ];
+        foreach ($consultas as $consulta) {
+            if ($elegidos->count() >= $limite) {
+                break;
+            }
+            $elegidos = $elegidos->concat(
+                $consulta()->with($con)->where('libroId', '!=', $libro->libroId)->whereNotIn('libroId', $elegidos->pluck('libroId'))
+                    ->when(filled($libro->saga), fn ($q) => $q->where(fn ($w) => $w->whereNull('saga')->orWhere('saga', '!=', $libro->saga)))
+                    ->orderByDesc('libroId')->limit($limite - $elegidos->count())->get()
+            );
+        }
+
+        return $elegidos;
     }
 
     /** Todos los filtros trabajan juntos (Y lógico) y conviven con el orden y la paginación. */

@@ -117,6 +117,7 @@ class CatalogoLibros extends Catalogo
             'Editorial' => $registro->editorial ?: '—',
             'Año de publicación' => $registro->anioPublicacion ?: '—',
             'Páginas' => $registro->paginas ?: '—',
+            'Saga' => $registro->saga ? $registro->saga.' · tomo '.$registro->numeroTomo : '—',
             'Sinopsis' => $registro->sinopsis ?: 'Sin sinopsis',
             'Archivo digital' => $registro->rutaArchivoDigital ? basename($registro->rutaArchivoDigital) : 'Sin archivo',
         ];
@@ -144,6 +145,8 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
             ['nombre' => 'categoriaNueva', 'etiqueta' => '¿No está la categoría? Escriba una nueva', 'tipo' => 'text', 'max' => 60, 'ayuda' => 'Opcional. Se crea al guardar el libro y reemplaza a la categoría elegida arriba.'],
+            ['nombre' => 'saga', 'etiqueta' => 'Saga o serie', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Use el mismo nombre en todos los tomos.'],
+            ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'ayuda' => 'Obligatorio si indica una saga.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
                 'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
@@ -175,6 +178,10 @@ class CatalogoLibros extends Catalogo
             'sinopsis' => ['nullable', 'string', 'max:2000'],
             'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
             'categoriaNueva' => ['nullable', 'string', 'max:60'],
+            'saga' => ['nullable', 'string', 'max:120', 'required_with:numeroTomo'],
+            'numeroTomo' => ['nullable', 'integer', 'between:1,99', 'required_with:saga',
+                Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', trim((string) request('saga'))))
+                    ->ignore($registro?->getKey(), 'libroId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             // Datos de la edición impresa: se exigen cuando el formato incluye lo físico.
@@ -286,6 +293,8 @@ class CatalogoLibros extends Catalogo
             'editorial' => $registro->editorial,
             'anioPublicacion' => $registro->anioPublicacion,
             'paginas' => $registro->paginas,
+            'saga' => $registro->saga,
+            'numeroTomo' => $registro->numeroTomo,
             'categoria' => ['categoriaId' => $registro->categoria->categoriaId, 'nombre' => $registro->categoria->nombre],
             'formato' => ['codigo' => $registro->formato->codigo, 'nombre' => $registro->formato->nombre],
             'precioVenta' => $registro->precioVenta,

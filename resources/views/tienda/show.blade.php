@@ -10,80 +10,177 @@
         'FISICA' => $libro->formato->permiteFisico && $libro->existenciasFisicas > 0 ? 'Agregar libro físico' : null,
         'DIGITAL' => $libro->formato->permiteDigital && ! $licenciaId && ! $pedido && ! $enCarrito ? 'Agregar versión digital' : null,
     ]);
+    $comprador = auth()->user() && ! auth()->user()->esAdmin() && auth()->user()->hasVerifiedEmail();
+    $agotado = $libro->formato->permiteFisico && ! $libro->formato->permiteDigital && $libro->existenciasFisicas === 0;
 @endphp
 
 @section('content')
-    @php $comprador = auth()->user() && ! auth()->user()->esAdmin() && auth()->user()->hasVerifiedEmail(); @endphp
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('tienda') }}" class="inline-flex min-h-10 items-center gap-1 hover:underline"><x-heroicon-o-arrow-left class="size-4" aria-hidden="true" />Volver al catálogo</a></nav>
 
     @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
 
-    <article class="tarjeta mt-3 grid max-w-4xl gap-8 p-6 sm:grid-cols-[16rem_1fr] sm:p-8">
-        <div class="group mx-auto w-48 self-start sm:w-full"><x-portada :libro="$libro" detalle /></div>
-        <div>
-        <p class="text-xs uppercase tracking-wide text-stone-500">{{ $libro->categoria->nombre }}</p>
-        <h1 class="mt-1 text-3xl font-semibold">{{ $libro->titulo }}</h1>
-        <p class="text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
-        <p class="mt-3 text-sm text-stone-500">ISBN {{ $libro->isbn }} · {{ $libro->formato->nombre }} · {{ $libro->textoExistencias }}</p>
-        <p class="mt-3 text-2xl font-semibold tabular-nums text-tierra-oscura">L {{ number_format($libro->precioVenta, 2) }}</p>
-        <p class="text-xs text-stone-500">El ISV se calcula en la factura.</p>
-
-        @if ($libro->sinopsis)
-            <p class="mt-4 max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis }}</p>
-        @endif
-
-        @if (auth()->user()?->esAdmin())
-            <p class="mt-4 text-sm text-stone-600">Está en una cuenta del personal: las compras se hacen con una cuenta de cliente.</p>
-        @else
-            @if ($licenciaId)
-                <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-bosque-100 p-3">
-                    <p class="flex items-center gap-2 font-semibold text-bosque-800"><x-heroicon-o-check-circle class="size-5" aria-hidden="true" />Ya en su biblioteca</p>
-                    <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario">Leer ahora</a>
-                </div>
-            @elseif ($pedido)
-                <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">Ya pidió la edición digital (pedido {{ $pedido->numeroOrden }}). Se activará al registrar el pago.</p>
-            @elseif ($enCarrito)
-                <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">La edición digital ya está en su <a href="{{ route('carrito.index') }}" class="underline">carrito</a>.</p>
-            @elseif ($libro->formato->permiteDigital)
-                <p class="mt-4 text-sm font-semibold text-tierra-oscura">Edición digital · 1 licencia</p>
+    {{-- Cabecera: portada enmarcada sobre fondo difuminado + datos principales --}}
+    <article class="mt-3 grid max-w-5xl gap-6 sm:grid-cols-[19rem_1fr] sm:gap-10">
+        <div class="group relative isolate grid place-items-center self-start overflow-hidden rounded-2xl bg-gradient-to-br from-bosque-200 via-bosque-100 to-[#EADBC9] px-6 py-8">
+            @if ($libro->rutaPortada)
+                <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt="" aria-hidden="true"
+                     class="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-70 blur-2xl">
             @endif
-            <div class="mt-4 flex flex-wrap gap-2">
-                @forelse ($opciones as $modalidad => $texto)
-                    {{-- Sin sesión, el servidor pide iniciarla y luego regresa a este libro. --}}
-                    <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif>
-                        @csrf
-                        <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                        <input type="hidden" name="modalidad" value="{{ $modalidad }}">
-                        <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}"><x-heroicon-o-shopping-bag class="size-5" aria-hidden="true" />{{ $texto }}</button>
-                    </form>
-                @empty
-                    @if (! $libro->formato->permiteDigital)
-                        <p class="text-sm text-stone-600">Este libro está agotado.</p>
-                    @endif
-                @endforelse
+            <div class="w-48 rounded-md ring-4 ring-white/90 shadow-xl"><x-portada :libro="$libro" detalle /></div>
+        </div>
+
+        <div class="min-w-0">
+            <h1 class="text-3xl font-semibold leading-tight sm:text-4xl">{{ $libro->titulo }}</h1>
+            <p class="mt-1 text-lg font-semibold text-stone-600">
+                @foreach ($libro->autores as $autor){{ $autor->nombreCompleto }}@if (! $loop->last), @endif @endforeach
+            </p>
+
+            <ul class="mt-3 flex flex-wrap gap-2 text-sm" aria-label="Etiquetas del libro">
+                <li class="insignia border border-bosque-300 bg-bosque-100 text-bosque-900"><x-heroicon-o-tag class="size-3.5" aria-hidden="true" />{{ $libro->categoria->nombre }}</li>
+                <li class="insignia border border-bosque-300 bg-white text-bosque-900">{{ $libro->formato->nombre }}</li>
+                @if ($libro->saga)<li class="insignia border border-tierra bg-[#F3E9DF] text-tierra-oscura"><x-heroicon-o-rectangle-stack class="size-3.5" aria-hidden="true" />Tomo {{ $libro->numeroTomo }} · {{ $libro->saga }}</li>@endif
+                @if ($libro->editorial)<li class="insignia border border-stone-300 bg-white text-stone-700">{{ $libro->editorial }}@if ($libro->anioPublicacion) · {{ $libro->anioPublicacion }}@endif</li>@endif
+            </ul>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <span @class(['inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-bold uppercase tracking-wide', 'bg-bosque-700 text-white' => ! $agotado, 'bg-red-800 text-white' => $agotado])>
+                    <x-dynamic-component :component="$agotado ? 'heroicon-o-x-circle' : 'heroicon-o-check-circle'" class="size-4" aria-hidden="true" />{{ $agotado ? 'Agotado' : ($libro->formato->permiteFisico && $libro->existenciasFisicas > 0 ? 'Disponible' : 'Edición digital') }}
+                </span>
+                <span class="text-sm text-stone-600">ISBN {{ $libro->isbn }}@if ($libro->paginas) · {{ $libro->paginas }} páginas @endif · {{ $libro->textoExistencias }}</span>
             </div>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <form method="POST" action="{{ route('estanteria.guardar') }}">
-                    @csrf
-                    <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                    <input type="hidden" name="tipo" value="FAVORITO">
-                    <button type="submit" class="boton-secundario"><x-heroicon-o-heart class="size-5" aria-hidden="true" />Guardar en favoritos</button>
-                </form>
-                @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
+
+            <p class="mt-4 text-3xl font-semibold tabular-nums text-tierra-oscura">L {{ number_format($libro->precioVenta, 2) }}</p>
+            <p class="text-xs text-stone-600">El ISV se calcula en la factura.</p>
+
+            @if (auth()->user()?->esAdmin())
+                <p class="mt-4 text-sm text-stone-600">Está en una cuenta del personal: las compras se hacen con una cuenta de cliente.</p>
+            @else
+                @if ($licenciaId)
+                    <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-bosque-300 bg-bosque-100 p-3">
+                        <p class="flex items-center gap-2 font-semibold text-bosque-800"><x-heroicon-o-check-circle class="size-5" aria-hidden="true" />Ya en su biblioteca</p>
+                        <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario"><x-heroicon-o-book-open class="size-5" aria-hidden="true" />Leer ahora</a>
+                    </div>
+                @elseif ($pedido)
+                    <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">Ya pidió la edición digital (pedido {{ $pedido->numeroOrden }}). Se activará al registrar el pago.</p>
+                @elseif ($enCarrito)
+                    <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">La edición digital ya está en su <a href="{{ route('carrito.index') }}" class="underline">carrito</a>.</p>
+                @elseif ($libro->formato->permiteDigital)
+                    <p class="mt-4 text-sm font-semibold text-tierra-oscura">Edición digital · 1 licencia por cliente</p>
+                @endif
+
+                <div class="mt-4 flex flex-wrap items-end gap-3">
+                    @forelse ($opciones as $modalidad => $texto)
+                        {{-- Sin sesión, el servidor pide iniciarla y luego regresa a este libro. --}}
+                        <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif class="flex items-end gap-2">
+                            @csrf
+                            <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                            <input type="hidden" name="modalidad" value="{{ $modalidad }}">
+                            @if ($modalidad === 'FISICA')
+                                <div>
+                                    <label for="cantidad" class="etiqueta">Cantidad</label>
+                                    <input id="cantidad" name="cantidad" type="number" min="1" max="{{ min(99, $libro->existenciasFisicas) }}" value="1" class="campo w-20">
+                                </div>
+                            @endif
+                            <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}"><x-heroicon-o-shopping-bag class="size-5" aria-hidden="true" />{{ $texto }}</button>
+                        </form>
+                    @empty
+                        @if (! $libro->formato->permiteDigital)
+                            <p class="text-sm text-stone-600">Este libro está agotado.</p>
+                        @endif
+                    @endforelse
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('estanteria.guardar') }}">
                         @csrf
                         <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                        <input type="hidden" name="tipo" value="EN_ESPERA">
-                        <button type="submit" class="boton-secundario"><x-heroicon-o-bell class="size-5" aria-hidden="true" />Avisarme cuando haya existencias</button>
+                        <input type="hidden" name="tipo" value="FAVORITO">
+                        <button type="submit" class="boton-secundario"><x-heroicon-o-heart class="size-5" aria-hidden="true" />Guardar en favoritos</button>
                     </form>
-                @endif
-            </div>
-            @error('tipo')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
-            @error('libroId')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
-            @guest
-                <p class="mt-2 text-xs text-stone-500">Para comprar necesita <a href="{{ route('login') }}" class="underline">iniciar sesión</a> o <a href="{{ route('registro') }}" class="underline">registrarse</a>.</p>
-            @endguest
-        @endif
+                    @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
+                        <form method="POST" action="{{ route('estanteria.guardar') }}">
+                            @csrf
+                            <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                            <input type="hidden" name="tipo" value="EN_ESPERA">
+                            <button type="submit" class="boton-secundario"><x-heroicon-o-bell class="size-5" aria-hidden="true" />Avisarme cuando haya existencias</button>
+                        </form>
+                    @endif
+                </div>
+                @error('tipo')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+                @error('libroId')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+                @error('cantidad')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+                @guest
+                    <p class="mt-2 text-xs text-stone-600">Para comprar necesita <a href="{{ route('login') }}" class="underline">iniciar sesión</a> o <a href="{{ route('registro') }}" class="underline">registrarse</a>.</p>
+                @endguest
+            @endif
         </div>
     </article>
+
+    {{-- Resumen --}}
+    <section class="mt-8 max-w-5xl" aria-labelledby="t-resumen">
+        <h2 id="t-resumen" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-document-magnifying-glass class="size-7 text-bosque-500" aria-hidden="true" />Resumen</h2>
+        <div class="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem]">
+            <p class="max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis ?: 'Este libro todavía no tiene una sinopsis.' }}</p>
+            <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm">
+                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
+                @if ($libro->editorial)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Editorial</dt><dd class="font-medium">{{ $libro->editorial }}</dd></div>@endif
+                @if ($libro->anioPublicacion)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Año</dt><dd class="font-medium">{{ $libro->anioPublicacion }}</dd></div>@endif
+                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Formato</dt><dd class="font-medium">{{ $libro->formato->nombre }}</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    {{-- Saga: los demás tomos (o aviso de obra única) --}}
+    <section id="saga" class="mt-8 max-w-5xl scroll-mt-24 rounded-2xl bg-bosque-50 p-4 sm:p-6" aria-labelledby="t-saga">
+        @if ($tomos->count() > 1)
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="t-saga" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-rectangle-stack class="size-7 text-bosque-500" aria-hidden="true" />Saga «{{ $libro->saga }}»</h2>
+                <nav aria-label="Orden de los tomos" class="inline-flex rounded-full border-2 border-bosque-700 bg-white p-0.5 text-sm font-semibold">
+                    @foreach (['inicio' => 'Desde el principio', 'final' => 'Desde el final'] as $clave => $texto)
+                        <a href="{{ route('tienda.show', ['libro' => $libro->libroId, 'orden' => $clave]) }}#saga" @if ($ordenTomos === $clave) aria-current="true" @endif
+                           @class(['rounded-full px-4 py-1.5', 'bg-bosque-700 text-white' => $ordenTomos === $clave, 'text-stone-600 hover:bg-bosque-100' => $ordenTomos !== $clave])>{{ $texto }}</a>
+                    @endforeach
+                </nav>
+            </div>
+            <p class="mt-2 text-sm text-stone-600">{{ $tomos->count() }} {{ $tomos->count() === 1 ? 'tomo' : 'tomos' }} · estás viendo el tomo {{ $libro->numeroTomo }}.</p>
+            <ul class="mt-4 grid gap-3">
+                @foreach ($tomos as $tomo)
+                    @php $actual = $tomo->libroId === $libro->libroId; @endphp
+                    <li @class(['flex items-center gap-4 rounded-xl border bg-white p-3 transition-colors hover:bg-bosque-100', 'border-bosque-300 ring-2 ring-bosque-300' => $actual, 'border-stone-200' => ! $actual])>
+                        <a href="{{ route('tienda.show', $tomo->libroId) }}" tabindex="-1" aria-hidden="true" class="block w-16 shrink-0"><x-portada :libro="$tomo" mini /></a>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-bold text-tierra-oscura">Tomo {{ $tomo->numeroTomo }}@if ($actual) <span class="ml-1 rounded bg-bosque-300 px-1.5 py-0.5 text-xs text-bosque-950">Estás aquí</span>@endif</p>
+                            <p class="font-semibold leading-snug"><a href="{{ route('tienda.show', $tomo->libroId) }}" class="hover:underline" @if ($actual) aria-current="page" @endif>{{ $tomo->titulo }}</a></p>
+                            <p class="truncate text-sm text-stone-600">{{ $tomo->autores->pluck('nombreCompleto')->join(', ') }} · {{ $tomo->formato->nombre }} · L {{ number_format($tomo->precioVenta, 2) }}</p>
+                        </div>
+                        @unless ($actual)
+                            <a href="{{ route('tienda.show', $tomo->libroId) }}" class="grid size-10 shrink-0 place-items-center rounded-lg bg-bosque-700 text-white transition-colors hover:bg-bosque-500 focus-visible:outline-offset-2"><x-heroicon-o-arrow-right class="size-5" aria-hidden="true" /><span class="sr-only">Ver el tomo {{ $tomo->numeroTomo }}: {{ $tomo->titulo }}</span></a>
+                        @endunless
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <h2 id="t-saga" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-rectangle-stack class="size-6 text-bosque-500" aria-hidden="true" />{{ $libro->saga ? 'Saga «'.$libro->saga.'»' : 'Obra única' }}</h2>
+            <p class="mt-1 text-sm text-stone-700">{{ $libro->saga ? 'Es el único tomo de esta saga por ahora.' : 'Este libro no forma parte de una saga: se lee de forma independiente.' }}</p>
+        @endif
+    </section>
+
+    {{-- Libros recomendados --}}
+    @if ($recomendados->isNotEmpty())
+        <section class="mt-8 max-w-5xl" aria-labelledby="t-rec">
+            <h2 id="t-rec" class="text-2xl font-semibold">Libros recomendados</h2>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($recomendados as $rec)
+                    <li class="group relative flex gap-3 rounded-xl border border-stone-200 bg-white p-2.5 transition-colors hover:bg-bosque-50">
+                        <div class="w-20 shrink-0"><x-portada :libro="$rec" mini /></div>
+                        <div class="flex min-w-0 flex-1 flex-col">
+                            <h3 class="line-clamp-2 text-base font-semibold leading-snug"><a href="{{ route('tienda.show', $rec->libroId) }}" class="after:absolute after:inset-0 hover:underline">{{ $rec->titulo }}</a></h3>
+                            <p class="truncate text-sm text-stone-600">{{ $rec->autores->pluck('nombreCompleto')->join(', ') }}</p>
+                            <p class="mt-auto pt-2 text-sm font-semibold tabular-nums text-tierra-oscura">L {{ number_format($rec->precioVenta, 2) }} <span class="font-normal text-stone-600">· {{ $rec->formato->nombre }}</span></p>
+                        </div>
+                        <span aria-hidden="true" class="grid size-9 shrink-0 place-self-end place-items-center rounded-lg bg-bosque-700 text-white transition-colors group-hover:bg-bosque-500"><x-heroicon-o-arrow-right class="size-5" /></span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 @endsection

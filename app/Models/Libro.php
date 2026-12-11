@@ -23,7 +23,7 @@ class Libro extends ModelBase
 
     protected $fillable = [
         'isbn', 'titulo', 'sinopsis', 'categoriaId', 'formatoLibroId',
-        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas',
+        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo',
     ];
 
     protected function casts(): array
