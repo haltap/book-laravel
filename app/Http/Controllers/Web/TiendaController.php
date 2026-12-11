@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Tienda\CatalogoRequest;
 use App\Models\Categoria;
 use App\Models\Libro;
+use App\Services\ComprasDigitales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 /** Catálogo público: se ve sin iniciar sesión. */
 class TiendaController extends Controller
 {
+    public function __construct(private ComprasDigitales $digitales) {}
+
     public function index(CatalogoRequest $request): View
     {
         $filtros = $request->validated();
@@ -41,12 +44,13 @@ class TiendaController extends Controller
             ->orderByDesc('libroId')->limit(4)->pluck('libroId')->all();
 
         if ($request->ajax()) {
-            return view('tienda._lista', compact('libros', 'nuevos'));
+            return view('tienda._lista', compact('libros', 'nuevos') + ['digitales' => $this->digitales->de($request->user())]);
         }
 
         return view('tienda.index', [
             'libros' => $libros,
             'nuevos' => $nuevos,
+            'digitales' => $this->digitales->de($request->user()),
             'filtros' => $filtros,
             'categorias' => Categoria::whereHas('libros')->orderBy('nombre')->get(['categoriaId', 'nombre']),
             'ordenes' => CatalogoRequest::ORDENES,
@@ -58,6 +62,7 @@ class TiendaController extends Controller
     {
         return view('tienda.show', [
             'libro' => Libro::with(['formato', 'categoria', 'autores'])->findOrFail($libro),
+            'digitales' => $this->digitales->de(auth()->user()),
         ]);
     }
 }

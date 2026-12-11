@@ -27,3 +27,6 @@ Reglas: contraste de texto 4.5:1, foco visible, controles de al menos 40 px, tra
 - **Insignias:** Nuevo (hasta 4 libros del último mes), Disponible, Digital, Agotado.
 - **Panel del carrito:** `<dialog class="cajon">` desde la derecha; se cierra con Escape, la X o el
   fondo. El contenido lo dibuja el servidor (`tienda/_minicarrito`) y `js/minicarrito.js` lo refresca.
+- **Formato:** insignia salvia «Físico» y con borde tierra «Digital».
+- **Lector** (`.lector`): barra superior, hoja centrada y pie con anterior y siguiente; tema claro
+  (crema) u oscuro (bosque).

@@ -76,6 +76,8 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     // Estantería: libros digitales, facturas, favoritos y lista de espera propios.
     Route::controller(EstanteriaController::class)->group(function () {
         Route::get('/mi-estanteria', 'index')->name('estanteria.index');
+        Route::get('/mi-biblioteca', 'biblioteca')->name('estanteria.biblioteca');
+        Route::get('/mi-biblioteca/{licencia}', 'titulo')->whereNumber('licencia')->name('estanteria.titulo');
         Route::get('/mi-estanteria/leer/{licencia}', 'leer')->whereNumber('licencia')->name('estanteria.leer');
         Route::get('/mi-estanteria/archivo/{licencia}', 'archivo')->whereNumber('licencia')->name('estanteria.archivo');
         Route::put('/mi-estanteria/avance/{licencia}', 'avance')->whereNumber('licencia')->name('estanteria.avance');

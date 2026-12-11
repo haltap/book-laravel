@@ -3,9 +3,12 @@
 @section('title', $libro->titulo)
 
 @php
+    $licenciaId = $digitales['propias']->get($libro->libroId);
+    $pedido = $digitales['enCurso']->get($libro->libroId);
+    $enCarrito = array_key_exists("{$libro->libroId}-DIGITAL", session('carrito', []));
     $opciones = array_filter([
         'FISICA' => $libro->formato->permiteFisico && $libro->existenciasFisicas > 0 ? 'Agregar libro físico' : null,
-        'DIGITAL' => $libro->formato->permiteDigital ? 'Agregar versión digital' : null,
+        'DIGITAL' => $libro->formato->permiteDigital && ! $licenciaId && ! $pedido && ! $enCarrito ? 'Agregar versión digital' : null,
     ]);
 @endphp
 
@@ -25,9 +28,25 @@
         <p class="mt-3 text-2xl font-semibold tabular-nums text-tierra-oscura">L {{ number_format($libro->precioVenta, 2) }}</p>
         <p class="text-xs text-stone-500">El ISV se calcula en la factura.</p>
 
+        @if ($libro->sinopsis)
+            <p class="mt-4 max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis }}</p>
+        @endif
+
         @if (auth()->user()?->esAdmin())
             <p class="mt-4 text-sm text-stone-600">Está en una cuenta del personal: las compras se hacen con una cuenta de cliente.</p>
         @else
+            @if ($licenciaId)
+                <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-bosque-100 p-3">
+                    <p class="flex items-center gap-2 font-semibold text-bosque-800"><x-heroicon-o-check-circle class="size-5" aria-hidden="true" />Ya en su biblioteca</p>
+                    <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario">Leer ahora</a>
+                </div>
+            @elseif ($pedido)
+                <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">Ya pidió la edición digital (pedido {{ $pedido->numeroOrden }}). Se activará al registrar el pago.</p>
+            @elseif ($enCarrito)
+                <p class="mt-4 rounded-lg bg-bosque-100 p-3 text-sm">La edición digital ya está en su <a href="{{ route('carrito.index') }}" class="underline">carrito</a>.</p>
+            @elseif ($libro->formato->permiteDigital)
+                <p class="mt-4 text-sm font-semibold text-tierra-oscura">Edición digital · 1 licencia</p>
+            @endif
             <div class="mt-4 flex flex-wrap gap-2">
                 @forelse ($opciones as $modalidad => $texto)
                     {{-- Sin sesión, el servidor pide iniciarla y luego regresa a este libro. --}}
@@ -38,7 +57,9 @@
                         <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}"><x-heroicon-o-shopping-bag class="size-5" aria-hidden="true" />{{ $texto }}</button>
                     </form>
                 @empty
-                    <p class="text-sm text-stone-600">Este libro está agotado.</p>
+                    @if (! $libro->formato->permiteDigital)
+                        <p class="text-sm text-stone-600">Este libro está agotado.</p>
+                    @endif
                 @endforelse
             </div>
             <div class="mt-3 flex flex-wrap gap-2">

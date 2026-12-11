@@ -14,8 +14,12 @@
             @php
                 $hayFisico = $libro->formato->permiteFisico && $libro->existenciasFisicas > 0;
                 $digital = $libro->formato->permiteDigital;
+                $licenciaId = $digitales['propias']->get($libro->libroId);
+                $esperandoPago = $digitales['enCurso']->has($libro->libroId);
+                $enCarrito = array_key_exists("{$libro->libroId}-DIGITAL", session('carrito', []));
+                $vendeDigital = $digital && ! $licenciaId && ! $esperandoPago && ! $enCarrito;
                 // Solo se agrega directo si hay una única forma de comprarlo.
-                $rapida = $hayFisico && ! $digital ? 'FISICA' : (! $hayFisico && $digital ? 'DIGITAL' : null);
+                $rapida = $hayFisico && ! $vendeDigital ? 'FISICA' : (! $hayFisico && $vendeDigital ? 'DIGITAL' : null);
             @endphp
             <li class="group tarjeta flex flex-col p-3 transition duration-200 hover:-translate-y-1 hover:border-bosque-300 hover:shadow-lg sm:p-4">
                 <div class="relative mb-3">
@@ -24,12 +28,11 @@
                         @if (in_array($libro->libroId, $nuevos, true))
                             <span class="insignia bg-tierra-oscura text-white"><x-heroicon-o-sparkles class="size-3" aria-hidden="true" />Nuevo</span>
                         @endif
-                        @if ($hayFisico)
-                            <span class="insignia bg-bosque-100 text-bosque-700">Disponible</span>
-                        @elseif ($digital)
-                            <span class="insignia border border-bosque-500 bg-white text-bosque-800">Digital</span>
-                        @else
-                            <span class="insignia bg-stone-200 text-stone-800">Agotado</span>
+                        @if ($libro->formato->permiteFisico)
+                            <span @class(['insignia', 'bg-bosque-100 text-bosque-700' => $hayFisico, 'bg-stone-200 text-stone-800' => ! $hayFisico])>{{ $hayFisico ? 'Físico' : 'Agotado' }}</span>
+                        @endif
+                        @if ($digital)
+                            <span class="insignia border border-tierra bg-white text-tierra-oscura">Digital</span>
                         @endif
                     </div>
                 </div>
@@ -37,12 +40,22 @@
                 <h2 class="mt-1 text-lg font-semibold leading-snug"><a href="{{ route('tienda.show', $libro->libroId) }}" class="hover:underline">{{ $libro->titulo }}</a></h2>
                 <p class="text-sm text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
                 <p class="mt-2 text-xs text-stone-600">{{ $libro->formato->nombre }} · {{ $libro->textoExistencias }}</p>
+                @if ($licenciaId)
+                    <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-bosque-700"><x-heroicon-o-check-circle class="size-4" aria-hidden="true" />Ya en su biblioteca</p>
+                @elseif ($esperandoPago)
+                    <p class="mt-1 text-xs font-semibold text-tierra-oscura">Digital pedido · esperando pago</p>
+                @elseif ($enCarrito)
+                    <p class="mt-1 text-xs font-semibold text-bosque-700">Digital en su carrito</p>
+                @endif
                 <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                     <span class="text-lg font-semibold tabular-nums text-tierra-oscura">L {{ number_format($libro->precioVenta, 2) }}</span>
                     <div class="flex items-center gap-1">
                         <a href="{{ route('tienda.show', $libro->libroId) }}" class="boton-icono border border-stone-300" title="Ver libro">
                             <x-heroicon-o-eye class="size-5" aria-hidden="true" /><span class="sr-only">Ver libro {{ $libro->titulo }}</span>
                         </a>
+                        @if ($licenciaId)
+                            <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario">Leer ahora<span class="sr-only"> {{ $libro->titulo }}</span></a>
+                        @endif
                         @if ($rapida && ! $usuario?->esAdmin())
                             <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif>
                                 @csrf

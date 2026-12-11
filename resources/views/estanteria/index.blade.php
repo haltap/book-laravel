@@ -8,7 +8,7 @@
     <h1 class="text-2xl font-semibold tracking-tight">Mi estantería</h1>
 
     <section class="mt-6">
-        <h2 class="text-xl font-semibold">Mis libros digitales</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-xl font-semibold">Mis libros digitales</h2><a href="{{ route('estanteria.biblioteca') }}" class="text-sm text-bosque-800 underline">Ver mi biblioteca</a></div>
         @forelse ($libros as $licencia)
             <article class="tarjeta mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <div>
@@ -16,7 +16,7 @@
                     <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" class="mt-1 w-48" />
                 </div>
                 @if ($licencia->estado->codigo === EstadoLicencia::ACTIVA && $licencia->factura?->estado->codigo === EstadoFactura::PAGADA)
-                    <a href="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" class="boton-primario">Leer<span class="sr-only"> {{ $licencia->libro->titulo }}</span></a>
+                    <a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" class="boton-primario">Leer<span class="sr-only"> {{ $licencia->libro->titulo }}</span></a>
                 @else
                     <span class="text-stone-600">Acceso no disponible</span>
                 @endif

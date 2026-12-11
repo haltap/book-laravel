@@ -10,6 +10,9 @@
         <p class="font-medium leading-snug"><a href="{{ route('tienda.show', $libro->libroId) }}" class="hover:underline">{{ $libro->titulo }}</a></p>
         <p class="text-stone-600">{{ $digital ? 'Digital' : 'Físico' }} · L {{ number_format($libro->precioVenta, 2) }}</p>
         <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            @if ($digital)
+                <span class="insignia border border-tierra bg-white text-tierra-oscura">Edición digital · 1 licencia</span>
+            @else
             <form method="POST" action="{{ route('carrito.cambiar', $linea['clave']) }}" class="flex items-center rounded-lg border border-stone-300 bg-white" @if ($ajax) data-carrito @endif>
                 @csrf
                 @method('PATCH')
@@ -21,6 +24,7 @@
                     <x-heroicon-o-plus class="size-4" aria-hidden="true" /><span class="sr-only">Agregar una unidad de {{ $libro->titulo }}</span>
                 </button>
             </form>
+            @endif
             <span class="font-semibold tabular-nums text-tierra-oscura">L {{ number_format($linea['subtotal'], 2) }}</span>
             <form method="POST" action="{{ route('carrito.quitar', $linea['clave']) }}" @if ($ajax) data-carrito @endif>
                 @csrf

@@ -10,10 +10,12 @@ use App\Models\Factura;
 use App\Models\LicenciaLectura;
 use App\Models\SeguimientoLibro;
 use App\Services\CarritoService;
+use App\Services\ComprasDigitales;
 use App\Services\LicenciaService;
 use App\Services\SeguimientoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -29,6 +31,7 @@ class EstanteriaController extends Controller
         private CarritoService $cuentas,
         private LicenciaService $licencias,
         private SeguimientoService $seguimientos,
+        private ComprasDigitales $digitales,
     ) {}
 
     public function index(Request $request): View
@@ -46,6 +49,30 @@ class EstanteriaController extends Controller
         ]);
     }
 
+    /** Biblioteca digital: lo que ya puede leer y lo que espera pago. */
+    public function biblioteca(Request $request): View
+    {
+        $clienteId = $this->cliente($request)->clienteId;
+        $propias = $this->digitales->propias($clienteId);
+
+        return view('estanteria.biblioteca', [
+            'licencias' => LicenciaLectura::with(['libro.autores', 'libro.categoria'])
+                ->whereIn('licenciaLecturaId', $propias->values())
+                ->orderByDesc('fechaUltimoAcceso')->orderByDesc('licenciaLecturaId')->get(),
+            'enCurso' => $this->digitales->enCurso($clienteId),
+        ]);
+    }
+
+    /** Ficha del título digital, con sus capítulos o páginas. */
+    public function titulo(Request $request, int $licencia): View
+    {
+        $registro = $this->licenciaPropia($request, $licencia);
+        abort_unless($this->licencias->puedeLeer($registro), 403, 'La licencia no permite leer este libro.');
+        $registro->libro->load(['autores', 'categoria', 'formato']);
+
+        return view('estanteria.titulo', ['licencia' => $registro, 'hayArchivo' => $this->hayArchivo($registro)]);
+    }
+
     public function leer(Request $request, int $licencia): View
     {
         $this->licenciaPropia($request, $licencia);
@@ -53,8 +80,7 @@ class EstanteriaController extends Controller
 
         return view('estanteria.leer', [
             'licencia' => $registro,
-            'hayArchivo' => $registro->libro->rutaArchivoDigital !== null
-                && Storage::disk('local')->exists($registro->libro->rutaArchivoDigital),
+            'hayArchivo' => $this->hayArchivo($registro),
         ]);
     }
 
@@ -72,10 +98,13 @@ class EstanteriaController extends Controller
         ]);
     }
 
-    public function avance(AvanceLicenciaRequest $request, int $licencia): RedirectResponse
+    public function avance(AvanceLicenciaRequest $request, int $licencia): RedirectResponse|Response
     {
         $this->licenciaPropia($request, $licencia);
         $this->licencias->actualizarAvance($licencia, $request->validated());
+        if ($request->expectsJson()) {
+            return response()->noContent(); // el lector guarda solo, sin recargar
+        }
 
         return redirect()->route('estanteria.leer', $licencia)->with('status', 'Avance guardado.');
     }
@@ -110,6 +139,13 @@ class EstanteriaController extends Controller
         $this->seguimientos->eliminar($guardado);
 
         return redirect()->route('estanteria.index')->with('status', 'Se quitó de su estantería.');
+    }
+
+    private function hayArchivo(LicenciaLectura $licencia): bool
+    {
+        $ruta = $licencia->libro->rutaArchivoDigital;
+
+        return $ruta !== null && Storage::disk('local')->exists($ruta);
     }
 
     private function cliente(Request $request): Cliente

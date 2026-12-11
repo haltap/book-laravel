@@ -302,3 +302,27 @@ html:has(.cajon[open]) { overflow: hidden; }
 }
 
 button[aria-busy='true'] { cursor: progress; opacity: 0.7; }
+
+/* Lector digital: barra discreta, hoja centrada y dos temas cómodos. */
+.lector {
+    --lector-fondo: #FAF8F2;
+    --lector-barra: #ffffff;
+    --lector-texto: #1F3A26;
+    --lector-borde: #DCE8B4;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--lector-fondo);
+    color: var(--lector-texto);
+}
+.lector[data-tema='oscuro'] { --lector-fondo: #142619; --lector-barra: #1F3A26; --lector-texto: #F4F7E7; --lector-borde: #386641; }
+.lector[data-tema='oscuro'] [data-hoja] { filter: brightness(0.86) sepia(0.12); }
+.lector[data-tema='oscuro'] .boton-secundario { background: transparent; color: var(--lector-texto); }
+.lector h1 { color: var(--lector-texto); }
+.lector-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.35rem 0.5rem; background: var(--lector-barra); border-bottom: 1px solid var(--lector-borde); }
+.lector-pie { background: var(--lector-barra); border-top: 1px solid var(--lector-borde); }
+.lector-area { flex: 1; overflow: auto; padding: 0.75rem; }
+.lector-boton { display: inline-flex; width: 2.5rem; height: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 0.5rem; }
+.lector-boton:hover { background: rgb(106 153 78 / 0.2); }
+.lector-boton:focus-visible, .lector-selector:focus-visible { outline: 2px solid #6A994E; outline-offset: 1px; }
+.lector-selector { min-width: 0; max-width: 11rem; height: 2.5rem; border: 1px solid var(--lector-borde); border-radius: 0.5rem; background: var(--lector-barra); padding: 0 0.5rem; font-size: 0.875rem; }

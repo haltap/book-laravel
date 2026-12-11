@@ -1,0 +1,177 @@
+// Ficha del título digital (lista de capítulos o páginas) y lector. PDF.js dibuja
+// el PDF protegido: llega por la misma ruta con sesión que ya verifica la licencia.
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+
+pdfjs.GlobalWorkerOptions.workerSrc = worker;
+
+/** Capítulos de los marcadores del PDF; sin ellos, sus páginas (en bloques si es largo). */
+async function partes(doc) {
+    const marcadores = [];
+    for (const item of (await doc.getOutline()) ?? []) {
+        const destino = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest;
+        if (destino) marcadores.push({ titulo: item.title, inicio: (await doc.getPageIndex(destino[0])) + 1 });
+    }
+    marcadores.sort((a, b) => a.inicio - b.inicio);
+    if (marcadores.length) {
+        if (marcadores[0].inicio > 1) marcadores.unshift({ titulo: 'Preliminares', inicio: 1 });
+        return marcadores.map((p, i) => ({ ...p, fin: (marcadores[i + 1]?.inicio ?? doc.numPages + 1) - 1 }));
+    }
+    const bloque = doc.numPages > 30 ? 10 : 1;
+    return Array.from({ length: Math.ceil(doc.numPages / bloque) }, (_, i) => {
+        const inicio = i * bloque + 1;
+        const fin = Math.min(doc.numPages, inicio + bloque - 1);
+        return { titulo: inicio === fin ? `Página ${inicio}` : `Páginas ${inicio} a ${fin}`, inicio, fin };
+    });
+}
+
+/** Inicia el dibujo y devuelve la tarea (envuelta, para poder cancelarla). */
+function dibujar(pagina, canvas, ancho) {
+    const escala = ancho / pagina.getViewport({ scale: 1 }).width;
+    const nitidez = window.devicePixelRatio || 1;
+    const vista = pagina.getViewport({ scale: escala * nitidez });
+    canvas.width = vista.width;
+    canvas.height = vista.height;
+    canvas.style.width = `${vista.width / nitidez}px`;
+    return pagina.render({ canvas, canvasContext: canvas.getContext('2d'), viewport: vista });
+}
+
+async function ficha(raiz) {
+    const lista = raiz.querySelector('[data-partes]');
+    const plantilla = raiz.querySelector('template');
+    const doc = await pdfjs.getDocument({ url: raiz.dataset.archivo }).promise;
+    const actual = Number(raiz.dataset.pagina) || 0;
+    const leidas = Math.round((Number(raiz.dataset.porcentaje) / 100) * doc.numPages);
+
+    const miniaturas = new IntersectionObserver((entradas) => entradas.forEach(async ({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        miniaturas.unobserve(target);
+        dibujar(await doc.getPage(Number(target.dataset.paginaMiniatura)), target, 64);
+    }), { rootMargin: '200px' });
+
+    const secciones = await partes(doc);
+    secciones.forEach((parte, i) => {
+        const fila = plantilla.content.firstElementChild.cloneNode(true);
+        fila.querySelector('[data-numero]').textContent = `#${String(i + 1).padStart(3, '0')}`;
+        fila.querySelector('[data-titulo]').textContent = parte.titulo;
+        const marca = fila.querySelector('[data-marca]');
+        const aqui = actual >= parte.inicio && actual <= parte.fin;
+        const leida = !aqui && parte.fin <= leidas;
+        marca.textContent = aqui ? 'Va por aquí' : leida ? 'Leída' : 'Disponible';
+        marca.classList.add(...(aqui ? ['bg-bosque-300', 'text-tinta'] : leida ? ['bg-bosque-100', 'text-bosque-700'] : ['border', 'border-bosque-200', 'text-stone-700']));
+        fila.querySelector('a').href = `${raiz.dataset.leer}?pagina=${parte.inicio}`;
+        const canvas = fila.querySelector('canvas');
+        canvas.dataset.paginaMiniatura = parte.inicio;
+        lista.append(fila);
+        miniaturas.observe(canvas);
+    });
+    raiz.querySelector('[data-partes-estado]').textContent =
+        `${secciones.length} ${secciones.length === 1 ? 'parte' : 'partes'} · ${doc.numPages} ${doc.numPages === 1 ? 'página' : 'páginas'}`;
+
+    raiz.querySelectorAll('[data-orden]').forEach((boton) => boton.addEventListener('click', () => {
+        if (boton.getAttribute('aria-pressed') === 'true') return;
+        raiz.querySelectorAll('[data-orden]').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+        lista.append(...[...lista.children].reverse());
+    }));
+}
+
+async function lector(raiz) {
+    const $ = (nombre) => raiz.querySelector(`[data-${nombre}]`);
+    const canvas = $('hoja');
+    const selector = $('selector');
+    const doc = await pdfjs.getDocument({ url: raiz.dataset.archivo }).promise;
+    const secciones = await partes(doc);
+    const pedida = Number(new URLSearchParams(window.location.search).get('pagina')) || Number(raiz.dataset.pagina) || 1;
+    let numero = Math.min(doc.numPages, Math.max(1, pedida));
+    let maximo = Number(raiz.dataset.porcentaje) || 0;
+    let zoom = Number(localStorage.getItem('lector-zoom')) || 1;
+    let tarea;
+    let turno = 0;
+    let espera;
+    let pendiente = false;
+
+    secciones.forEach((parte) => selector.add(new Option(parte.titulo, parte.inicio)));
+
+    function guardar() {
+        if (!pendiente) return;
+        pendiente = false;
+        fetch(raiz.dataset.avance, {
+            method: 'POST',
+            keepalive: true,
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+            body: JSON.stringify({ _method: 'PUT', paginaActual: numero, porcentajeAvance: maximo.toFixed(2) }),
+        }).then((r) => { $('guardado').textContent = r.ok ? 'Avance guardado' : 'No se pudo guardar el avance'; })
+            .catch(() => { $('guardado').textContent = 'Sin conexión: el avance no se guardó'; });
+    }
+
+    async function mostrar() {
+        const actual = ++turno;
+        tarea?.cancel();
+        const pagina = await doc.getPage(numero);
+        if (actual !== turno) return;
+        tarea = dibujar(pagina, canvas, Math.min(760, $('area').clientWidth - 24) * zoom);
+        tarea.promise.catch(() => {}); // se cancela al pasar de página deprisa
+    }
+
+    function ir(destino) {
+        numero = Math.min(doc.numPages, Math.max(1, destino));
+        selector.value = [...secciones].reverse().find((p) => p.inicio <= numero).inicio;
+        $('contador').textContent = `Página ${numero} de ${doc.numPages}`;
+        canvas.setAttribute('aria-label', `Página ${numero} de ${doc.numPages}`);
+        maximo = Math.max(maximo, (numero / doc.numPages) * 100);
+        $('barra').style.width = `${(numero / doc.numPages) * 100}%`;
+        $('anterior').disabled = numero === 1;
+        $('siguiente').disabled = numero === doc.numPages;
+        history.replaceState(null, '', `?pagina=${numero}`);
+        $('area').scrollTo(0, 0);
+        mostrar();
+        pendiente = true;
+        clearTimeout(espera);
+        espera = setTimeout(guardar, 800);
+    }
+
+    function acercar(paso) {
+        zoom = Math.min(2.4, Math.max(0.6, Math.round((zoom + paso) * 10) / 10));
+        localStorage.setItem('lector-zoom', zoom);
+        $('zoom').textContent = `${Math.round(zoom * 100)} %`;
+        mostrar();
+    }
+
+    function tema(nombre) {
+        raiz.dataset.tema = nombre;
+        localStorage.setItem('lector-tema', nombre);
+        $('cambiar-tema').setAttribute('aria-pressed', String(nombre === 'oscuro'));
+    }
+
+    $('anterior').addEventListener('click', () => ir(numero - 1));
+    $('siguiente').addEventListener('click', () => ir(numero + 1));
+    selector.addEventListener('change', () => ir(Number(selector.value)));
+    $('menos').addEventListener('click', () => acercar(-0.2));
+    $('mas').addEventListener('click', () => acercar(0.2));
+    $('cambiar-tema').addEventListener('click', () => tema(raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'));
+    document.addEventListener('keydown', (event) => {
+        if (event.target.matches('select, input') || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'ArrowRight') ir(numero + 1);
+        if (event.key === 'ArrowLeft') ir(numero - 1);
+    });
+    let redimension;
+    window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(mostrar, 200); });
+    window.addEventListener('pagehide', guardar);
+
+    tema(localStorage.getItem('lector-tema') || 'claro');
+    $('zoom').textContent = `${Math.round(zoom * 100)} %`;
+    $('cargando').remove();
+    ir(numero);
+}
+
+for (const [selector, iniciar] of [['[data-ficha]', ficha], ['[data-lector]', lector]]) {
+    const raiz = document.querySelector(selector);
+    if (raiz) {
+        iniciar(raiz).catch((error) => {
+            console.error(error);
+            raiz.querySelector('[data-error]').hidden = false;
+            raiz.querySelector('[data-cargando]')?.remove();
+        });
+    }
+}

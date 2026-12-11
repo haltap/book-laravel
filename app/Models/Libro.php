@@ -22,7 +22,7 @@ class Libro extends ModelBase
     protected $primaryKey = 'libroId';
 
     protected $fillable = [
-        'isbn', 'titulo', 'categoriaId', 'formatoLibroId',
+        'isbn', 'titulo', 'sinopsis', 'categoriaId', 'formatoLibroId',
         'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital',
     ];
 

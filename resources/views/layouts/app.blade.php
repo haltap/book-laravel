@@ -59,8 +59,9 @@
             $enCarrito = $usuario ? app(\App\Services\CarritoService::class)->cantidad() : 0;
             $secciones = [['tienda.index', 'tienda.*', 'Catálogo', 'book-open']];
             if ($usuario) {
-                $secciones[] = ['pedidos.index', 'pedidos.*', 'Mis pedidos', 'clipboard-document-list'];
-                $secciones[] = ['estanteria.index', 'estanteria.*', 'Mi estantería', 'bookmark'];
+                $secciones[] = ['estanteria.biblioteca', ['estanteria.biblioteca', 'estanteria.titulo'], 'Biblioteca', 'building-library'];
+                $secciones[] = ['pedidos.index', 'pedidos.*', 'Pedidos', 'clipboard-document-list'];
+                $secciones[] = ['estanteria.index', ['estanteria.index', 'estanteria.factura'], 'Estantería', 'bookmark'];
             }
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
@@ -70,7 +71,7 @@
                 {{-- En el teléfono las secciones bajan a su propia fila, deslizable. --}}
                 <nav aria-label="Tienda" class="order-last -mx-1 flex w-full justify-between gap-1 overflow-x-auto p-1 text-xs [scrollbar-width:none] sm:order-none sm:justify-start sm:text-sm sm:mr-auto sm:w-auto">
                     @foreach ($secciones as [$ruta, $patron, $texto, $icono])
-                        <a href="{{ route($ruta) }}" @if (request()->routeIs($patron)) aria-current="page" @endif class="enlace-nav max-sm:px-2">
+                        <a href="{{ route($ruta) }}" @if (request()->routeIs(...(array) $patron)) aria-current="page" @endif class="enlace-nav max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-1">
                             <x-dynamic-component :component="'heroicon-o-'.$icono" class="size-5" aria-hidden="true" />{{ $texto }}
                         </a>
                     @endforeach

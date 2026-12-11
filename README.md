@@ -70,6 +70,19 @@ El icono de la bolsa abre un panel lateral sin salir de la página: cantidades, 
 subtotal, «Finalizar compra» e «Ir al carrito completo». Sin JavaScript, los mismos botones
 llevan a `/carrito`. Las cantidades se validan en el servidor contra las existencias.
 
+### Biblioteca digital y lector
+
+- **Biblioteca** (`/mi-biblioteca`): los libros digitales pagados y, aparte, los pedidos que esperan pago.
+- **Ficha del título:** portada, sinopsis, avance y contenido (marcadores del PDF o, si no tiene,
+  sus páginas).
+- **Lector:** PDF.js con páginas, zoom, tema claro u oscuro y avance que se guarda solo.
+- **Una licencia por libro:** lo digital se compra de a uno, y no se puede pedir dos veces ni
+  volver a comprar lo que ya está en la biblioteca.
+- La sinopsis se escribe en Catálogos → Libros.
+
+Después de actualizar el código: `php artisan migrate`, `npm install` y `npm run build`. El lector
+usa un archivo `.mjs`; el servidor web debe entregarlo como JavaScript.
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que

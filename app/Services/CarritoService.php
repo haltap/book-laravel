@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\Catalogos\EstadoLicencia;
 use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Cliente;
 use App\Models\Libro;
-use App\Models\LicenciaLectura;
 use App\Models\OrdenVenta;
 use App\Models\SecuenciaDocumento;
 use App\Models\User;
@@ -27,6 +25,7 @@ class CarritoService
     public function __construct(
         private OrdenVentaService $ordenes,
         private NumeracionService $numeracion,
+        private ComprasDigitales $digitales,
     ) {}
 
     /**
@@ -157,10 +156,11 @@ class CarritoService
             if (! $libro->formato->permiteDigital) {
                 $error("«{$libro->titulo}» no se vende en formato digital.");
             }
-            $loTiene = LicenciaLectura::where('clienteId', $cliente->clienteId)->where('libroId', $libro->libroId)
-                ->where('estadoLicenciaId', EstadoLicencia::idDe(EstadoLicencia::ACTIVA))->exists();
-            if ($loTiene) {
-                $error("Ya tiene «{$libro->titulo}» en formato digital.");
+            if ($this->digitales->propias($cliente->clienteId)->has($libro->libroId)) {
+                $error("Ya tiene «{$libro->titulo}» en su biblioteca.");
+            }
+            if ($pedido = $this->digitales->enCurso($cliente->clienteId)->get($libro->libroId)) {
+                $error("Ya pidió «{$libro->titulo}» en digital (pedido {$pedido->numeroOrden}). Se activará al registrar el pago.");
             }
 
             return;

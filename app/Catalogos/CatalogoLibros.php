@@ -102,6 +102,7 @@ class CatalogoLibros extends Catalogo
     {
         return $this->columnas($registro) + [
             'Autores' => $registro->autores->pluck('nombreCompleto')->join(', '),
+            'Sinopsis' => $registro->sinopsis ?: 'Sin sinopsis',
             'Archivo digital' => $registro->rutaArchivoDigital ? basename($registro->rutaArchivoDigital) : 'Sin archivo',
         ];
     }
@@ -125,6 +126,7 @@ class CatalogoLibros extends Catalogo
         $campos = [
             ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '10 o 13 caracteres; se aceptan guiones.'],
             ['nombre' => 'titulo', 'etiqueta' => 'Título', 'tipo' => 'text', 'requerido' => true],
+            ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all()],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
@@ -145,6 +147,7 @@ class CatalogoLibros extends Catalogo
         return [
             'isbn' => ['required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
             'titulo' => ['required', 'string', 'max:200'],
+            'sinopsis' => ['nullable', 'string', 'max:2000'],
             'categoriaId' => ['required', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
@@ -182,6 +185,7 @@ class CatalogoLibros extends Catalogo
             'libroId' => $registro->libroId,
             'isbn' => $registro->isbn,
             'titulo' => $registro->titulo,
+            'sinopsis' => $registro->sinopsis,
             'categoria' => ['categoriaId' => $registro->categoria->categoriaId, 'nombre' => $registro->categoria->nombre],
             'formato' => ['codigo' => $registro->formato->codigo, 'nombre' => $registro->formato->nombre],
             'precioVenta' => $registro->precioVenta,
