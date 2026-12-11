@@ -20,7 +20,7 @@
                 ['ruta' => 'seguimientos.index', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],
             ];
         @endphp
-        <header class="border-b border-stone-200 bg-white">
+        <header class="border-b border-stone-200 bg-white print:hidden">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
                 <div class="flex items-center gap-3 text-sm">
@@ -54,7 +54,7 @@
             </div>
         </header>
     @else
-        <header class="border-b border-stone-200 bg-white">
+        <header class="border-b border-stone-200 bg-white print:hidden">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <a href="{{ route('tienda.index') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
                 <nav aria-label="Tienda" class="flex flex-wrap items-center gap-2 text-sm">
@@ -62,6 +62,7 @@
                     @auth
                         <a href="{{ route('carrito.index') }}" @if (request()->routeIs('carrito.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Carrito ({{ app(\App\Services\CarritoService::class)->cantidad() }})</a>
                         <a href="{{ route('pedidos.index') }}" @if (request()->routeIs('pedidos.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mis pedidos</a>
+                        <a href="{{ route('estanteria.index') }}" @if (request()->routeIs('estanteria.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mi estantería</a>
                         @if (auth()->user()->foto)
                             <img src="{{ route('perfil.foto') }}" alt="" class="size-8 rounded-full object-cover">
                         @endif

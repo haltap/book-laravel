@@ -8,6 +8,11 @@ document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
 const splash = document.getElementById('splash');
 if (splash) iniciarSplash(splash);
 
+// Facturas del cliente: imprimir o guardar como PDF desde el navegador.
+document.addEventListener('click', event => {
+    if (event.target.closest('[data-imprimir]')) window.print();
+});
+
 // Confirmación antes de acciones destructivas (eliminar, cancelar).
 document.addEventListener('submit', event => {
     const mensaje = event.target.dataset?.confirmar;

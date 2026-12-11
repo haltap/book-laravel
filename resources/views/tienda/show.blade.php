@@ -40,6 +40,24 @@
                     <p class="text-sm text-stone-600">Este libro está agotado.</p>
                 @endforelse
             </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('estanteria.guardar') }}">
+                    @csrf
+                    <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                    <input type="hidden" name="tipo" value="FAVORITO">
+                    <button type="submit" class="boton-secundario">Guardar en favoritos</button>
+                </form>
+                @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
+                    <form method="POST" action="{{ route('estanteria.guardar') }}">
+                        @csrf
+                        <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                        <input type="hidden" name="tipo" value="EN_ESPERA">
+                        <button type="submit" class="boton-secundario">Avisarme cuando haya existencias</button>
+                    </form>
+                @endif
+            </div>
+            @error('tipo')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+            @error('libroId')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
             @guest
                 <p class="mt-2 text-xs text-stone-500">Para comprar necesita <a href="{{ route('login') }}" class="underline">iniciar sesión</a> o <a href="{{ route('registro') }}" class="underline">registrarse</a>.</p>
             @endguest

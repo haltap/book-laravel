@@ -48,6 +48,15 @@ Solo se crean fuera de producción (`UsuarioDemoSeeder`, `ClienteDemoSeeder`).
 - **Roles** (`users.rol`): `ADMIN` entra a los módulos y a la API; `CLIENTE` solo a la tienda (recibe 403
   en lo demás). El registro siempre crea clientes.
 
+### Mi estantería (`/mi-estanteria`)
+
+Cada cliente con el correo confirmado ve solo lo suyo:
+
+- **Libros digitales** pagados, con lector protegido y avance de lectura.
+- **Facturas**, que puede imprimir o guardar como PDF desde el navegador.
+- **Favoritos y lista de espera:** se agregan desde la ficha del libro («Avisarme cuando haya
+  existencias» aparece si está agotado).
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que

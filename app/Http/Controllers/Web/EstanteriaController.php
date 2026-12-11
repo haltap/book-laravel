@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Licencia\AvanceLicenciaRequest;
+use App\Models\Catalogos\TipoSeguimiento;
+use App\Models\Cliente;
+use App\Models\Factura;
+use App\Models\LicenciaLectura;
+use App\Models\SeguimientoLibro;
+use App\Services\CarritoService;
+use App\Services\LicenciaService;
+use App\Services\SeguimientoService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Estantería del cliente: sus libros digitales, facturas y libros guardados.
+ * Cada consulta se limita a su ficha; lo ajeno responde 404.
+ */
+class EstanteriaController extends Controller
+{
+    public function __construct(
+        private CarritoService $cuentas,
+        private LicenciaService $licencias,
+        private SeguimientoService $seguimientos,
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $clienteId = $this->cliente($request)->clienteId;
+
+        return view('estanteria.index', [
+            'libros' => LicenciaLectura::with(['libro', 'estado', 'factura.estado'])
+                ->where('clienteId', $clienteId)->orderByDesc('licenciaLecturaId')->get(),
+            'facturas' => Factura::with('estado')
+                ->whereHas('orden', fn ($q) => $q->where('clienteId', $clienteId))
+                ->orderByDesc('facturaId')->get(),
+            'guardados' => SeguimientoLibro::with(['libro.formato', 'tipo', 'estadoNotificacion'])
+                ->where('clienteId', $clienteId)->whereHas('libro')->orderByDesc('seguimientoLibroId')->get(),
+        ]);
+    }
+
+    public function leer(Request $request, int $licencia): View
+    {
+        $this->licenciaPropia($request, $licencia);
+        $registro = $this->licencias->registrarAcceso($licencia);
+
+        return view('estanteria.leer', [
+            'licencia' => $registro,
+            'hayArchivo' => $registro->libro->rutaArchivoDigital !== null
+                && Storage::disk('local')->exists($registro->libro->rutaArchivoDigital),
+        ]);
+    }
+
+    public function archivo(Request $request, int $licencia): StreamedResponse
+    {
+        $registro = $this->licenciaPropia($request, $licencia);
+        abort_unless($this->licencias->puedeLeer($registro), 403, 'La licencia no permite leer este libro.');
+        $ruta = $registro->libro->rutaArchivoDigital;
+        abort_unless($ruta !== null && Storage::disk('local')->exists($ruta), 404);
+
+        return Storage::disk('local')->response($ruta, basename($ruta), [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.basename($ruta).'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function avance(AvanceLicenciaRequest $request, int $licencia): RedirectResponse
+    {
+        $this->licenciaPropia($request, $licencia);
+        $this->licencias->actualizarAvance($licencia, $request->validated());
+
+        return redirect()->route('estanteria.leer', $licencia)->with('status', 'Avance guardado.');
+    }
+
+    public function factura(Request $request, int $factura): View
+    {
+        $clienteId = $this->cliente($request)->clienteId;
+
+        return view('estanteria.factura', [
+            'factura' => Factura::with(['orden', 'estado', 'metodoPago', 'detalles.modalidad'])
+                ->whereHas('orden', fn ($q) => $q->where('clienteId', $clienteId))
+                ->findOrFail($factura),
+        ]);
+    }
+
+    public function guardar(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'libroId' => ['required', 'integer', Rule::exists('libros', 'libroId')->whereNull('fechaEliminacion')],
+            'tipo' => ['required', Rule::in([TipoSeguimiento::FAVORITO, TipoSeguimiento::EN_ESPERA])],
+        ]);
+        $this->seguimientos->crear($datos + ['clienteId' => $this->cliente($request)->clienteId]);
+
+        return redirect()->route('tienda.show', $datos['libroId'])->with('status', $datos['tipo'] === TipoSeguimiento::FAVORITO
+            ? 'Guardado en sus favoritos.'
+            : 'Le avisaremos por correo cuando vuelva a haber existencias.');
+    }
+
+    public function quitar(Request $request, int $guardado): RedirectResponse
+    {
+        SeguimientoLibro::where('clienteId', $this->cliente($request)->clienteId)->findOrFail($guardado);
+        $this->seguimientos->eliminar($guardado);
+
+        return redirect()->route('estanteria.index')->with('status', 'Se quitó de su estantería.');
+    }
+
+    private function cliente(Request $request): Cliente
+    {
+        return $this->cuentas->fichaCliente($request->user());
+    }
+
+    private function licenciaPropia(Request $request, int $licencia): LicenciaLectura
+    {
+        return LicenciaLectura::with(['estado', 'factura.estado', 'libro'])
+            ->where('clienteId', $this->cliente($request)->clienteId)->findOrFail($licencia);
+    }
+}

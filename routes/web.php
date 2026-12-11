@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarritoController;
 use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\CuentaController;
+use App\Http\Controllers\Web\EstanteriaController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
@@ -56,6 +57,17 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     Route::delete('/carrito/{linea}', [CarritoController::class, 'quitar'])->name('carrito.quitar');
     Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
     Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
+
+    // Estantería: libros digitales, facturas, favoritos y lista de espera propios.
+    Route::controller(EstanteriaController::class)->group(function () {
+        Route::get('/mi-estanteria', 'index')->name('estanteria.index');
+        Route::get('/mi-estanteria/leer/{licencia}', 'leer')->whereNumber('licencia')->name('estanteria.leer');
+        Route::get('/mi-estanteria/archivo/{licencia}', 'archivo')->whereNumber('licencia')->name('estanteria.archivo');
+        Route::put('/mi-estanteria/avance/{licencia}', 'avance')->whereNumber('licencia')->name('estanteria.avance');
+        Route::get('/mis-facturas/{factura}', 'factura')->whereNumber('factura')->name('estanteria.factura');
+        Route::post('/guardados', 'guardar')->name('estanteria.guardar');
+        Route::delete('/guardados/{guardado}', 'quitar')->whereNumber('guardado')->name('estanteria.quitar');
+    });
 });
 
 // Administración: solo el personal.
