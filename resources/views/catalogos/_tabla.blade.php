@@ -23,7 +23,7 @@
                             <td class="px-4 py-3">{{ $valor === null || $valor === '' ? '—' : $valor }}</td>
                         @endforeach
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="font-medium text-amber-800 hover:underline">Ver<span class="sr-only"> {{ $catalogo->nombre($registro) }}</span></a>
+                            <a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="font-medium text-bosque-800 hover:underline">Ver<span class="sr-only"> {{ $catalogo->nombre($registro) }}</span></a>
                         </td>
                     </tr>
                 @endforeach

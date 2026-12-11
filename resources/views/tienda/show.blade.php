@@ -22,7 +22,7 @@
         <h1 class="mt-1 text-3xl font-semibold">{{ $libro->titulo }}</h1>
         <p class="text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
         <p class="mt-3 text-sm text-stone-500">ISBN {{ $libro->isbn }} · {{ $libro->formato->nombre }} · {{ $libro->textoExistencias }}</p>
-        <p class="mt-3 text-2xl font-semibold tabular-nums">L {{ number_format($libro->precioVenta, 2) }}</p>
+        <p class="mt-3 text-2xl font-semibold tabular-nums text-tierra-oscura">L {{ number_format($libro->precioVenta, 2) }}</p>
         <p class="text-xs text-stone-500">El ISV se calcula en la factura.</p>
 
         @if (auth()->user()?->esAdmin())

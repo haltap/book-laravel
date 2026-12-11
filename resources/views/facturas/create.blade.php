@@ -16,7 +16,7 @@
     @if ($ordenes->isEmpty())
         <div class="tarjeta mt-6 px-4 py-10 text-center text-stone-600">
             <p class="font-medium">No hay órdenes confirmadas pendientes de facturar.</p>
-            <p class="mt-1 text-sm">Confirme una orden en <a href="{{ route('ordenes.index') }}" class="text-amber-800 underline">Órdenes de venta</a>.</p>
+            <p class="mt-1 text-sm">Confirme una orden en <a href="{{ route('ordenes.index') }}" class="text-bosque-800 underline">Órdenes de venta</a>.</p>
         </div>
     @else
         <form method="POST" action="{{ route('facturas.store') }}" class="tarjeta mt-6 grid gap-4 p-5 sm:grid-cols-2" novalidate>

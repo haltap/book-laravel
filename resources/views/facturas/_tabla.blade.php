@@ -31,7 +31,7 @@
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">L {{ number_format($factura->total, 2) }}</td>
                         <td class="px-4 py-3"><x-estado-factura :estado="$factura->estado" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('facturas.show', $factura->facturaId) }}" class="font-medium text-amber-800 hover:underline">
+                            <a href="{{ route('facturas.show', $factura->facturaId) }}" class="font-medium text-bosque-800 hover:underline">
                                 Ver<span class="sr-only"> {{ $factura->numeroFactura }}</span>
                             </a>
                         </td>

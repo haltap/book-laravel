@@ -31,7 +31,7 @@
                         <td class="hidden whitespace-nowrap px-4 py-3 text-right tabular-nums sm:table-cell">L {{ number_format($entrada->costoTotal, 2) }}</td>
                         <td class="px-4 py-3"><x-estado-reposicion :estado="$entrada->estado" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('reposiciones.show', $entrada->reposicionInventarioId) }}" class="font-medium text-amber-800 hover:underline">
+                            <a href="{{ route('reposiciones.show', $entrada->reposicionInventarioId) }}" class="font-medium text-bosque-800 hover:underline">
                                 Ver<span class="sr-only"> {{ $entrada->numeroEntrada }}</span>
                             </a>
                         </td>

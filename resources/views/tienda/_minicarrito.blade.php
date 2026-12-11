@@ -8,7 +8,7 @@
 <div class="flex min-h-0 flex-1 flex-col" data-cantidad="{{ $comprador ? $carrito->cantidad() : 0 }}">
     @if ($lineas->isEmpty())
         <div class="grid flex-1 place-content-center justify-items-center gap-3 p-6 text-center">
-            <span class="grid size-20 place-items-center rounded-full bg-amber-100 text-amber-800"><x-heroicon-o-shopping-bag class="size-10" aria-hidden="true" /></span>
+            <span class="grid size-20 place-items-center rounded-full bg-bosque-100 text-bosque-800"><x-heroicon-o-shopping-bag class="size-10" aria-hidden="true" /></span>
             @if (! $usuario)
                 <p class="font-medium">Inicie sesión para usar su carrito.</p>
                 <a href="{{ route('login') }}" class="boton-primario">Iniciar sesión</a>

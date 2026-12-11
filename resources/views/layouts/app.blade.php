@@ -22,7 +22,7 @@
         @endphp
         <header class="border-b border-stone-200 bg-white print:hidden">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+                <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
                 <div class="flex items-center gap-3 text-sm">
                     <span class="hidden text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
@@ -34,8 +34,8 @@
                     @foreach ($menu as $item)
                         <a href="{{ route($item['ruta']) }}"
                            @class([
-                               'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 font-medium',
-                               'bg-amber-100 text-amber-900' => request()->routeIs($item['patron']),
+                               'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 font-medium [&>svg]:text-bosque-600',
+                               'bg-bosque-100 text-bosque-900' => request()->routeIs($item['patron']),
                                'text-stone-700 hover:bg-stone-100' => ! request()->routeIs($item['patron']),
                            ])
                            @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
@@ -48,7 +48,7 @@
                     <span class="px-3 text-xs font-semibold uppercase tracking-wide text-stone-600">Catálogos</span>
                     @foreach (['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']] as $clave => [$texto, $icono])
                         <a href="{{ route("{$clave}.index") }}" @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif
-                           class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}</a>
+                           class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 [&>svg]:text-bosque-600 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-bosque-100 aria-[current=page]:text-bosque-900"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}</a>
                     @endforeach
                 </nav>
             </div>
@@ -65,7 +65,7 @@
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-2">
-                <a href="{{ route('tienda.index') }}" class="mr-auto py-1 font-display text-2xl font-bold text-tinta sm:mr-4"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+                <a href="{{ route('tienda.index') }}" class="mr-auto py-1 font-display text-2xl font-bold text-tinta sm:mr-4"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 {{-- En el teléfono las secciones bajan a su propia fila, deslizable. --}}
                 <nav aria-label="Tienda" class="order-last -mx-1 flex w-full justify-between gap-1 overflow-x-auto p-1 text-xs [scrollbar-width:none] sm:order-none sm:justify-start sm:text-sm sm:mr-auto sm:w-auto">
@@ -78,7 +78,7 @@
 
                 <div class="flex items-center gap-1">
                     @auth
-                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono aria-[current=page]:bg-amber-100" title="Mi cuenta">
+                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono aria-[current=page]:bg-bosque-100" title="Mi cuenta">
                             @if ($usuario->foto)
                                 <img src="{{ route('perfil.foto') }}" alt="" class="size-7 rounded-full object-cover">
                             @else
@@ -93,7 +93,7 @@
                     <a href="{{ $usuario ? route('carrito.index') : route('login') }}" data-abrir-carrito aria-haspopup="dialog" class="boton-icono relative" title="Carrito">
                         <x-heroicon-o-shopping-bag class="size-6" aria-hidden="true" />
                         <span class="sr-only">Abrir carrito, artículos:</span>
-                        <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs font-bold text-tinta">{{ $enCarrito }}</span>
+                        <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-bosque-300 px-1 text-xs font-bold text-tinta ring-2 ring-white">{{ $enCarrito }}</span>
                     </a>
 
                     @auth
@@ -109,9 +109,9 @@
         </header>
 
         <dialog id="minicarrito" class="cajon" aria-labelledby="minicarrito-titulo">
-            <div class="flex items-center justify-between border-b border-stone-200 px-4 py-2">
-                <h2 id="minicarrito-titulo" class="text-xl font-semibold">Su carrito</h2>
-                <button type="button" class="boton-icono" data-cerrar-carrito><x-heroicon-o-x-mark class="size-6" aria-hidden="true" /><span class="sr-only">Cerrar carrito</span></button>
+            <div class="flex items-center justify-between bg-bosque-700 px-4 py-2 text-white">
+                <h2 id="minicarrito-titulo" class="text-xl font-semibold text-white">Su carrito</h2>
+                <button type="button" class="boton-icono text-white hover:bg-white/15 hover:text-white focus-visible:ring-white" data-cerrar-carrito><x-heroicon-o-x-mark class="size-6" aria-hidden="true" /><span class="sr-only">Cerrar carrito</span></button>
             </div>
             <p data-carrito-aviso role="status" hidden class="border-b border-stone-200 bg-papel px-4 py-2 text-sm"></p>
             <div class="flex min-h-0 flex-1 flex-col" data-carrito-cuerpo>@include('tienda._minicarrito')</div>
@@ -120,7 +120,7 @@
 
     <main id="contenido" class="mx-auto max-w-6xl px-4 py-8">
         @if (session('status'))
-            <div role="status" class="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div role="status" class="mb-6 rounded-md border border-bosque-200 bg-bosque-50 px-4 py-3 text-sm text-bosque-800">
                 {{ session('status') }}
             </div>
         @endif

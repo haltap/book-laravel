@@ -3,23 +3,28 @@
 @section('title', 'Catálogo')
 
 @section('content')
-    <header class="relative overflow-hidden rounded-2xl bg-tinta px-6 py-8 sm:px-10 sm:py-12">
-        <p class="text-sm font-medium uppercase tracking-widest text-amber-300">Librería y kiosco digital</p>
-        <h1 class="mt-2 max-w-xl text-3xl font-semibold text-white sm:text-5xl">Encuentre su próxima lectura</h1>
-        <p class="mt-3 max-w-lg text-stone-200">Libros físicos y digitales. Explore sin cuenta; inicie sesión cuando quiera llevarse uno.</p>
-        {{-- Ilustración: libros sobre un estante, con la misma paleta. --}}
-        <svg aria-hidden="true" viewBox="0 0 220 160" class="absolute bottom-6 right-8 hidden w-64 lg:block">
-            <circle cx="150" cy="60" r="52" fill="#e4572e" opacity=".18"/>
-            <g stroke="#2b1a2e" stroke-width="2">
-                <rect x="30" y="52" width="24" height="94" rx="3" fill="#f2b84b"/>
-                <rect x="56" y="34" width="30" height="112" rx="3" fill="#e4572e"/>
-                <rect x="88" y="64" width="20" height="82" rx="3" fill="#fbf6ec"/>
-                <rect x="110" y="44" width="28" height="102" rx="3" fill="#3f7d6a"/>
-                <rect x="156" y="52" width="24" height="96" rx="3" fill="#b45309" transform="rotate(-16 168 146)"/>
-            </g>
-            <path d="M34 66h16M60 50h22M60 128h22M114 60h20" stroke="#2b1a2e" stroke-width="3" stroke-linecap="round"/>
-            <rect x="12" y="146" width="196" height="7" rx="3.5" fill="#fbf6ec" opacity=".7"/>
-        </svg>
+    <header class="grid overflow-hidden rounded-2xl border border-bosque-200 bg-linear-to-br from-bosque-100 via-bosque-50 to-white lg:grid-cols-[1fr_24rem]">
+        <div class="px-6 py-8 sm:px-10 sm:py-12">
+            <p class="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-tierra-oscura"><x-heroicon-o-book-open class="size-5" aria-hidden="true" />Librería y kiosco digital</p>
+            <h1 class="mt-3 max-w-xl text-3xl font-semibold sm:text-5xl">Encuentre su próxima lectura</h1>
+            <p class="mt-3 max-w-lg text-tinta">Libros físicos y digitales. Explore sin cuenta; inicie sesión cuando quiera llevarse uno.</p>
+            <a href="#catalogo-region" class="boton-primario mt-5">Explorar el catálogo<x-heroicon-o-arrow-down class="size-4" aria-hidden="true" /></a>
+        </div>
+        {{-- Composición: libros sobre un estante, con la misma paleta. --}}
+        <div aria-hidden="true" class="hidden items-end justify-center bg-bosque-700 px-6 pt-8 lg:flex">
+            <svg viewBox="0 0 220 160" class="w-full max-w-xs">
+                <circle cx="146" cy="58" r="54" fill="#DCE8B4" opacity=".22"/>
+                <g stroke="#1F3A26" stroke-width="2">
+                    <rect x="30" y="52" width="24" height="94" rx="3" fill="#A7C957"/>
+                    <rect x="56" y="34" width="30" height="112" rx="3" fill="#B08968"/>
+                    <rect x="88" y="64" width="20" height="82" rx="3" fill="#FAF8F2"/>
+                    <rect x="110" y="44" width="28" height="102" rx="3" fill="#6A994E"/>
+                    <rect x="156" y="52" width="24" height="96" rx="3" fill="#DCE8B4" transform="rotate(-16 168 146)"/>
+                </g>
+                <path d="M34 66h16M60 50h22M60 128h22M114 60h20" stroke="#1F3A26" stroke-width="3" stroke-linecap="round"/>
+                <rect x="10" y="146" width="200" height="8" rx="4" fill="#B08968"/>
+            </svg>
+        </div>
     </header>
 
     @php
@@ -31,7 +36,7 @@
             @php $activa = $elegida === (string) $categoria->categoriaId; @endphp
             <a href="{{ route('tienda.index', $activa ? [] : ['categoria' => $categoria->categoriaId]) }}" @if ($activa) aria-current="page" @endif
                class="enlace-nav border border-stone-200 bg-white">
-                <x-dynamic-component :component="'heroicon-o-'.($iconos[$categoria->nombre] ?? 'tag')" class="size-4" aria-hidden="true" />{{ $categoria->nombre }}
+                <x-dynamic-component :component="'heroicon-o-'.($iconos[$categoria->nombre] ?? 'tag')" class="size-4 !text-tierra" aria-hidden="true" />{{ $categoria->nombre }}
             </a>
         @endforeach
     </nav>

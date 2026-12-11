@@ -29,7 +29,7 @@
                         <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">L {{ number_format($orden->montoTotal, 2) }}</td>
                         <td class="px-4 py-3"><x-estado-orden :estado="$orden->estado" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('ordenes.show', $orden->ordenVentaId) }}" class="font-medium text-amber-800 hover:underline">
+                            <a href="{{ route('ordenes.show', $orden->ordenVentaId) }}" class="font-medium text-bosque-800 hover:underline">
                                 Ver<span class="sr-only"> {{ $orden->numeroOrden }}</span>
                             </a>
                         </td>

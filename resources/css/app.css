@@ -7,10 +7,22 @@
     --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Libre Bodoni', Georgia, 'Times New Roman', serif;
-    /* Identidad compartida con la bienvenida (design-system/book/MASTER.md). */
-    --color-papel: #fbf6ec;
-    --color-tinta: #2b1a2e;
-    --color-coral: #e4572e;
+    /* Paleta orgánica (design-system/book/MASTER.md). Contrastes medidos sobre crema/blanco. */
+    --color-papel: #FAF8F2;      /* crema de fondo */
+    --color-tinta: #1F3A26;      /* títulos: 11.7:1 */
+    --color-tierra: #B08968;     /* solo decorativo (3.2:1) */
+    --color-tierra-oscura: #7D5A3C; /* precios y texto cálido: 6.2:1 */
+    --color-bosque-50: #F4F7E7;
+    --color-bosque-100: #DCE8B4; /* salvia: fondos suaves e insignias */
+    --color-bosque-200: #CCDD94;
+    --color-bosque-300: #A7C957; /* lima: acentos activos */
+    --color-bosque-400: #8BB352;
+    --color-bosque-500: #6A994E; /* medio: iconos, bordes y foco (no texto pequeño) */
+    --color-bosque-600: #6A994E;
+    --color-bosque-700: #386641; /* principal: blanco encima 6.7:1 */
+    --color-bosque-800: #2C5134;
+    --color-bosque-900: #1F3A26;
+    --color-bosque-950: #142619;
 }
 
 @layer base {
@@ -23,16 +35,16 @@
 }
 
 /* Componentes reutilizados por todos los módulos (Tailwind 4: @utility admite @apply entre ellas). */
-@utility campo { @apply mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/30; }
+@utility campo { @apply mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-bosque-600 focus:outline-none focus:ring-2 focus:ring-bosque-600/30; }
 @utility etiqueta { @apply block text-sm font-medium text-stone-700; }
-@utility boton { @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-lg transition-colors duration-200 px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2; }
-@utility boton-primario { @apply boton bg-amber-700 text-white hover:bg-amber-800; }
-@utility boton-secundario { @apply boton border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
+@utility boton { @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-lg transition-colors duration-200 px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-bosque-600 focus-visible:ring-offset-2; }
+@utility boton-primario { @apply boton bg-bosque-700 text-white hover:bg-bosque-800; }
+@utility boton-secundario { @apply boton border border-bosque-500 bg-white text-bosque-800 hover:bg-bosque-50; }
 @utility boton-peligro { @apply boton border border-red-300 bg-white text-red-700 hover:bg-red-50; }
-@utility boton-icono { @apply inline-flex size-10 items-center justify-center rounded-lg text-stone-700 transition-colors duration-200 hover:bg-amber-50 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-35; }
-@utility enlace-nav { @apply inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors duration-200 hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900; }
+@utility boton-icono { @apply inline-flex size-10 items-center justify-center rounded-lg text-bosque-700 transition-colors duration-200 hover:bg-bosque-50 hover:text-bosque-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-bosque-600 disabled:cursor-not-allowed disabled:opacity-35; }
+@utility enlace-nav { @apply inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-medium text-stone-700 [&>svg]:text-bosque-600 transition-colors duration-200 hover:bg-bosque-50 aria-[current=page]:bg-bosque-100 aria-[current=page]:text-bosque-900; }
 @utility insignia { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm; }
-@utility tarjeta { @apply rounded-xl border border-stone-200 bg-white shadow-sm; }
+@utility tarjeta { @apply rounded-xl border border-bosque-100 bg-white shadow-sm; }
 
 /* Panel lateral del carrito: <dialog> que entra desde la derecha. */
 .cajon {
@@ -69,17 +81,17 @@ html:has(.cajon[open]) { overflow: hidden; }
 }
 
 .splash {
-    --tinta: #2b1a2e;
-    --coral: #e4572e;
-    --miel: #f2b84b;
-    --papel: #fbf5ec;
+    --tinta: #1F3A26;
+    --coral: #B08968;
+    --miel: #A7C957;
+    --papel: #FAF8F2;
     position: fixed;
     inset: 0;
     z-index: 50;
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: linear-gradient(180deg, #fffaf3 0%, var(--papel) 55%, #f3e6d6 100%);
+    background: linear-gradient(180deg, #FFFEFA 0%, var(--papel) 55%, #EEF3DA 100%);
     cursor: pointer;
     animation: splash-salida 0.6s cubic-bezier(0.65, 0, 0.35, 1) 6s forwards;
 }
@@ -154,7 +166,7 @@ html:has(.cajon[open]) { overflow: hidden; }
     position: absolute;
     inset: 0.09em;
     border-radius: 9999px;
-    background: conic-gradient(var(--coral) calc(var(--llenado) * 1%), rgb(228 87 46 / 0.08) 0);
+    background: conic-gradient(var(--coral) calc(var(--llenado) * 1%), rgb(176 137 104 / 0.08) 0);
     animation: splash-llenar 1s cubic-bezier(0.65, 0, 0.35, 1) var(--retraso-llenado) forwards;
 }
 

@@ -21,7 +21,7 @@
                     <x-heroicon-o-plus class="size-4" aria-hidden="true" /><span class="sr-only">Agregar una unidad de {{ $libro->titulo }}</span>
                 </button>
             </form>
-            <span class="font-semibold tabular-nums">L {{ number_format($linea['subtotal'], 2) }}</span>
+            <span class="font-semibold tabular-nums text-tierra-oscura">L {{ number_format($linea['subtotal'], 2) }}</span>
             <form method="POST" action="{{ route('carrito.quitar', $linea['clave']) }}" @if ($ajax) data-carrito @endif>
                 @csrf
                 @method('DELETE')

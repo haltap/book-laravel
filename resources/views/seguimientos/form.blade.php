@@ -54,8 +54,8 @@
             <legend class="etiqueta">Tipo de solicitud <span class="text-red-700">*</span></legend>
             <div class="mt-1 flex flex-wrap gap-3">
                 @foreach (['FAVORITO' => 'Favorito', 'EN_ESPERA' => 'Lista de espera (avisar por correo)'] as $codigo => $texto)
-                    <label class="flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 px-3 py-2 text-sm has-checked:border-amber-600 has-checked:bg-amber-50">
-                        <input type="radio" name="tipo" value="{{ $codigo }}" @checked($tipoActual === $codigo) class="accent-amber-700">
+                    <label class="flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 px-3 py-2 text-sm has-checked:border-bosque-600 has-checked:bg-bosque-50">
+                        <input type="radio" name="tipo" value="{{ $codigo }}" @checked($tipoActual === $codigo) class="accent-bosque-700">
                         {{ $texto }}
                     </label>
                 @endforeach

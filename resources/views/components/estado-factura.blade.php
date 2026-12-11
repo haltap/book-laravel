@@ -2,7 +2,7 @@
 @php
     $colores = [
         'EMITIDA' => 'bg-sky-50 text-sky-800 ring-sky-200',
-        'PAGADA' => 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+        'PAGADA' => 'bg-bosque-50 text-bosque-800 ring-bosque-200',
         'ANULADA' => 'bg-red-50 text-red-800 ring-red-200',
     ];
 @endphp

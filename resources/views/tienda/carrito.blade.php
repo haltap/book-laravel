@@ -10,7 +10,7 @@
     <div data-pagina-carrito>
     @if ($lineas->isEmpty())
         <div class="tarjeta mt-6 grid justify-items-center gap-3 px-4 py-12 text-center">
-            <span class="grid size-20 place-items-center rounded-full bg-amber-100 text-amber-800"><x-heroicon-o-shopping-bag class="size-10" aria-hidden="true" /></span>
+            <span class="grid size-20 place-items-center rounded-full bg-bosque-100 text-bosque-800"><x-heroicon-o-shopping-bag class="size-10" aria-hidden="true" /></span>
             <p class="font-medium">Su carrito está vacío.</p>
             <a href="{{ \App\Support\Listado::url('tienda') }}" class="boton-primario"><x-heroicon-o-book-open class="size-4" aria-hidden="true" />Explorar el catálogo</a>
         </div>

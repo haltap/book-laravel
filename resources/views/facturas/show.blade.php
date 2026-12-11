@@ -33,7 +33,7 @@
     <dl class="tarjeta mt-6 grid gap-4 p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div><dt class="text-stone-500">Cliente</dt><dd class="font-medium">{{ $factura->nombreCliente }}</dd></div>
         <div><dt class="text-stone-500">RTN / identidad</dt><dd class="font-medium">{{ $factura->rtnIdentidadCliente ?: 'Consumidor final' }}</dd></div>
-        <div><dt class="text-stone-500">Orden</dt><dd class="font-medium"><a href="{{ route('ordenes.show', $factura->ordenVentaId) }}" class="text-amber-800 hover:underline">{{ $factura->orden->numeroOrden }}</a></dd></div>
+        <div><dt class="text-stone-500">Orden</dt><dd class="font-medium"><a href="{{ route('ordenes.show', $factura->ordenVentaId) }}" class="text-bosque-800 hover:underline">{{ $factura->orden->numeroOrden }}</a></dd></div>
         <div><dt class="text-stone-500">Método de pago</dt><dd class="font-medium">{{ $factura->metodoPago->nombre }}</dd></div>
         <div><dt class="text-stone-500">Emisión</dt><dd class="font-medium">{{ $factura->fechaEmision->format('d/m/Y H:i') }}</dd></div>
         <div><dt class="text-stone-500">Pago</dt><dd class="font-medium">{{ $factura->fechaPago?->format('d/m/Y H:i') ?? '—' }}</dd></div>

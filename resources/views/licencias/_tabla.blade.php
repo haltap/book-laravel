@@ -29,7 +29,7 @@
                         <td class="hidden px-4 py-3 sm:table-cell"><x-avance-lectura :porcentaje="$licencia->porcentajeAvance" /></td>
                         <td class="px-4 py-3"><x-estado-licencia :estado="$licencia->estado" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="font-medium text-amber-800 hover:underline">
+                            <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="font-medium text-bosque-800 hover:underline">
                                 Ver<span class="sr-only"> {{ $licencia->codigoLicencia }}</span>
                             </a>
                         </td>

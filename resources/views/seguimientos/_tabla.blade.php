@@ -29,7 +29,7 @@
                         <td class="hidden whitespace-nowrap px-4 py-3 lg:table-cell">{{ $seguimiento->fechaRegistro->format('d/m/Y') }}</td>
                         <td class="hidden px-4 py-3 sm:table-cell"><x-estado-notificacion :estado="$seguimiento->estadoNotificacion" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('seguimientos.show', $seguimiento->seguimientoLibroId) }}" class="font-medium text-amber-800 hover:underline">
+                            <a href="{{ route('seguimientos.show', $seguimiento->seguimientoLibroId) }}" class="font-medium text-bosque-800 hover:underline">
                                 Ver<span class="sr-only"> {{ $seguimiento->codigoSolicitud }}</span>
                             </a>
                         </td>

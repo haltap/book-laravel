@@ -27,6 +27,6 @@
             <button type="submit" class="boton-primario w-full">Registrarme</button>
         </form>
 
-        <p class="mt-4 text-center text-sm">¿Ya tiene cuenta? <a href="{{ route('login') }}" class="font-medium text-amber-800 underline">Inicie sesión</a></p>
+        <p class="mt-4 text-center text-sm">¿Ya tiene cuenta? <a href="{{ route('login') }}" class="font-medium text-bosque-800 underline">Inicie sesión</a></p>
     </div>
 @endsection

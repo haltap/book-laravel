@@ -1,18 +1,20 @@
 # Sistema de diseño de B.O.O.K.
 
-Basado en las búsquedas de `ui-ux-pro-max` (paleta «Book & Reading Tracker» y tipografía
-«Magazine Style»), ajustado a la identidad que ya tenía la animación de bienvenida. Se descartó la
-propuesta automática verde y «Vibrant & Block-based» por no corresponder a una librería.
+Identidad orgánica, cálida y editorial. La paleta la definió el autor del proyecto; los tonos
+oscuros se agregaron para cumplir contraste. Los valores viven en `resources/css/app.css`.
 
-| Uso | Valor |
-|---|---|
-| Fondo papel | `#fbf6ec` (`papel`) |
-| Tinta (títulos) | `#2b1a2e` (`tinta`) |
-| Acción principal | `amber-700` / `amber-800` |
-| Acento decorativo (no para texto pequeño) | `#e4572e` (`coral`) |
-| Neutros | escala `stone` |
-| Títulos | Libre Bodoni (`font-display`) |
-| Texto e interfaz | Public Sans (`font-sans`) |
+| Uso | Valor | Clase | Contraste |
+|---|---|---|---|
+| Fondo crema | `#FAF8F2` | `papel` | — |
+| Títulos y texto fuerte | `#1F3A26` | `tinta` / `bosque-900` | 11.7:1 (AAA) |
+| Botón principal y enlaces | `#386641` (hover `#2C5134`) | `bosque-700` | 6.3–6.7:1 (AA) |
+| Iconos, bordes, foco | `#6A994E` | `bosque-500` | 3.2:1, **no usar en texto pequeño** |
+| Acento activo, contador | `#A7C957` (texto `#1F3A26`) | `bosque-300` | 6.6:1 |
+| Fondos suaves e insignias | `#DCE8B4` (texto `#386641`) | `bosque-100` | 5.2:1 |
+| Detalles decorativos | `#B08968` | `tierra` | 3.2:1, **no usar en texto** |
+| Precios y texto cálido | `#7D5A3C` | `tierra-oscura` | 6.2:1 |
+
+Títulos en Libre Bodoni (`font-display`) y texto en Public Sans (`font-sans`).
 
 Reglas: contraste de texto 4.5:1, foco visible, controles de al menos 40 px, transiciones de
 150–300 ms que se anulan con «reducir movimiento», sin emojis como iconos.

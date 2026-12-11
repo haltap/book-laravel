@@ -79,7 +79,7 @@
             <ul class="mt-2 divide-y divide-stone-100 text-sm">
                 @foreach ($orden->facturas as $factura)
                     <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <a href="{{ route('facturas.show', $factura->facturaId) }}" class="font-mono text-xs text-amber-800 hover:underline">{{ $factura->numeroFactura }}</a>
+                        <a href="{{ route('facturas.show', $factura->facturaId) }}" class="font-mono text-xs text-bosque-800 hover:underline">{{ $factura->numeroFactura }}</a>
                         <span class="tabular-nums">L {{ number_format($factura->total, 2) }}</span>
                         <x-estado-factura :estado="$factura->estado" />
                     </li>

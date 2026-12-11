@@ -41,7 +41,7 @@
         <div class="sm:col-span-2"><dt class="text-stone-500">Cliente</dt><dd class="font-medium">{{ $licencia->cliente->nombreCompleto }} <span class="font-mono text-xs text-stone-500">{{ $licencia->cliente->codigo }}</span></dd></div>
         <div>
             <dt class="text-stone-500">Factura</dt>
-            <dd class="font-medium"><a href="{{ route('facturas.show', $licencia->facturaId) }}" class="text-amber-800 hover:underline">{{ $licencia->factura->numeroFactura }}</a> <span class="text-xs text-stone-500">({{ $licencia->factura->estado->nombre }})</span></dd>
+            <dd class="font-medium"><a href="{{ route('facturas.show', $licencia->facturaId) }}" class="text-bosque-800 hover:underline">{{ $licencia->factura->numeroFactura }}</a> <span class="text-xs text-stone-500">({{ $licencia->factura->estado->nombre }})</span></dd>
         </div>
         <div><dt class="text-stone-500">Activación</dt><dd class="font-medium">{{ $licencia->fechaActivacion->format('d/m/Y H:i') }}</dd></div>
         <div><dt class="text-stone-500">Último acceso</dt><dd class="font-medium">{{ $licencia->fechaUltimoAcceso?->format('d/m/Y H:i') ?? 'Nunca' }}</dd></div>
