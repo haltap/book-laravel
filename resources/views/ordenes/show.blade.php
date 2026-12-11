@@ -12,6 +12,9 @@
             @if ($orden->estado->codigo === \App\Models\Catalogos\EstadoOrden::PENDIENTE)
                 <a href="{{ route('ordenes.edit', $orden->ordenVentaId) }}" class="boton-secundario">Editar</a>
             @endif
+            @if ($orden->estado->codigo === \App\Models\Catalogos\EstadoOrden::CONFIRMADA)
+                <a href="{{ route('facturas.create', ['orden' => $orden->ordenVentaId]) }}" class="boton-primario">Emitir factura</a>
+            @endif
             @foreach ($acciones as $estado => $texto)
                 <form method="POST" action="{{ route('ordenes.estado', $orden->ordenVentaId) }}"
                       @if ($estado === \App\Models\Catalogos\EstadoOrden::CANCELADA) data-confirmar="¿Cancelar la orden {{ $orden->numeroOrden }}? Las existencias descontadas se devolverán." @endif>
@@ -69,4 +72,19 @@
             </tfoot>
         </table>
     </div>
+
+    @if ($orden->facturas->isNotEmpty())
+        <section class="tarjeta mt-6 p-5">
+            <h2 class="font-semibold">Facturas</h2>
+            <ul class="mt-2 divide-y divide-stone-100 text-sm">
+                @foreach ($orden->facturas as $factura)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <a href="{{ route('facturas.show', $factura->facturaId) }}" class="font-mono text-xs text-amber-800 hover:underline">{{ $factura->numeroFactura }}</a>
+                        <span class="tabular-nums">L {{ number_format($factura->total, 2) }}</span>
+                        <x-estado-factura :estado="$factura->estado" />
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 @endsection

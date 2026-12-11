@@ -29,6 +29,11 @@
             "key": "ordenVentaId",
             "value": "1",
             "type": "string"
+        },
+        {
+            "key": "facturaId",
+            "value": "1",
+            "type": "string"
         }
     ],
     "item": [
@@ -1002,6 +1007,806 @@
                                 }
                             ],
                             "body": "{\n    \"message\": \"Solo se pueden eliminar órdenes pendientes o canceladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar órdenes pendientes o canceladas.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Facturación",
+            "description": "Módulo 2. Facturas con ISV del 15 % calculado por la base de datos.\n\nEmitir: desde una orden CONFIRMADA sin factura vigente; copia cliente, RTN y libros y pasa la orden a FACTURADA. Número 000-001-01-########.\nEMITIDA → PAGADA: crea licencias de lectura de los libros digitales y marca como comprados los favoritos y la lista de espera del cliente.\nEMITIDA o PAGADA → ANULADA: exige motivo, revoca licencias, cancela la orden y devuelve existencias.\nLos montos no se editan; solo se corrigen método de pago y RTN mientras está EMITIDA. Solo se eliminan (borrado suave) facturas ANULADAS.\n\nmetodoPagoId: 1 = efectivo, 2 = tarjeta, 3 = transferencia.",
+            "item": [
+                {
+                    "name": "Listar facturas",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas?q=000-001&estado=PAGADA&metodo_pago=TARJETA&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "000-001"
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "PAGADA"
+                                },
+                                {
+                                    "key": "metodo_pago",
+                                    "value": "TARJETA"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-09-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros opcionales: q (número de factura, cliente, RTN o número de orden; máx. 100), estado (EMITIDA, PAGADA, ANULADA), metodo_pago (EFECTIVO, TARJETA, TRANSFERENCIA), fecha_desde, fecha_hasta (AAAA-MM-DD, fecha de emisión), page, per_page (10, 15, 25 o 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista filtrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas?q=000-001&estado=PAGADA&metodo_pago=TARJETA&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "000-001"
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "PAGADA"
+                                        },
+                                        {
+                                            "key": "metodo_pago",
+                                            "value": "TARJETA"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-09-01"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "10"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"facturaId\": 8,\n            \"numeroFactura\": \"000-001-01-00000008\",\n            \"fechaEmision\": \"2026-10-26T15:46:00-06:00\",\n            \"estado\": {\n                \"codigo\": \"PAGADA\",\n                \"nombre\": \"Pagada\"\n            },\n            \"metodoPago\": {\n                \"codigo\": \"TARJETA\",\n                \"nombre\": \"Tarjeta\"\n            },\n            \"orden\": {\n                \"ordenVentaId\": 23,\n                \"numeroOrden\": \"ORD-00000023\"\n            },\n            \"nombreCliente\": \"Carla Rivera Reyes\",\n            \"rtnIdentidadCliente\": \"0601198000001\",\n            \"subtotal\": \"930.00\",\n            \"descuento\": \"0.00\",\n            \"tasaImpuesto\": \"15.00\",\n            \"impuesto\": \"139.50\",\n            \"total\": \"1069.50\",\n            \"fechaPago\": \"2026-10-26T18:46:00-06:00\",\n            \"fechaAnulacion\": null,\n            \"motivoAnulacion\": null\n        },\n        {\n            \"facturaId\": 2,\n            \"numeroFactura\": \"000-001-01-00000002\",\n            \"fechaEmision\": \"2026-09-16T11:26:00-06:00\",\n            \"estado\": {\n                \"codigo\": \"PAGADA\",\n                \"nombre\": \"Pagada\"\n            },\n            \"metodoPago\": {\n                \"codigo\": \"TARJETA\",\n                \"nombre\": \"Tarjeta\"\n            },\n            \"orden\": {\n                \"ordenVentaId\": 3,\n                \"numeroOrden\": \"ORD-00000003\"\n            },\n            \"nombreCliente\": \"Daniela Flores Matute\",\n            \"rtnIdentidadCliente\": \"0601198600007\",\n            \"subtotal\": \"1500.00\",\n            \"descuento\": \"0.00\",\n            \"tasaImpuesto\": \"15.00\",\n            \"impuesto\": \"225.00\",\n            \"total\": \"1725.00\",\n            \"fechaPago\": \"2026-09-16T14:26:00-06:00\",\n            \"fechaAnulacion\": null,\n            \"motivoAnulacion\": null\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"path\": \"http://127.0.0.1:8765/api/facturas\",\n        \"per_page\": 10,\n        \"to\": 2,\n        \"total\": 2\n    }\n}"
+                        },
+                        {
+                            "name": "422 Filtros no válidos",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas?metodo_pago=CHEQUE&fecha_desde=2026-12-31&fecha_hasta=2026-01-01",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "metodo_pago",
+                                            "value": "CHEQUE"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-01-01"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El valor seleccionado en método de pago no es válido. (y 1 error más)\",\n    \"errors\": {\n        \"metodo_pago\": [\n            \"El valor seleccionado en método de pago no es válido.\"\n        ],\n        \"fecha_hasta\": [\n            \"El campo fecha hasta debe ser una fecha posterior o igual a fecha desde.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Emitir factura",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas"
+                            ]
+                        },
+                        "description": "Emite la factura de una orden CONFIRMADA. descuento es opcional (no mayor que el subtotal). 201 al emitir; 422 si la orden no está confirmada o ya tiene factura vigente. El script guarda facturaId.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"ordenVentaId\": \"{{ordenVentaId}}\",\n    \"metodoPagoId\": 2,\n    \"descuento\": 0\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Emitida",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"ordenVentaId\": 41,\n    \"metodoPagoId\": 2,\n    \"descuento\": 20\n}"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"facturaId\": 11,\n        \"numeroFactura\": \"000-001-01-00000011\",\n        \"fechaEmision\": \"2026-12-10T19:23:52-06:00\",\n        \"estado\": {\n            \"codigo\": \"EMITIDA\",\n            \"nombre\": \"Emitida\"\n        },\n        \"metodoPago\": {\n            \"codigo\": \"TARJETA\",\n            \"nombre\": \"Tarjeta\"\n        },\n        \"orden\": {\n            \"ordenVentaId\": 41,\n            \"numeroOrden\": \"ORD-00000041\"\n        },\n        \"nombreCliente\": \"Mario Cruz Zelaya\",\n        \"rtnIdentidadCliente\": \"0601198100002\",\n        \"subtotal\": \"1220.00\",\n        \"descuento\": \"20.00\",\n        \"tasaImpuesto\": \"15.00\",\n        \"impuesto\": \"180.00\",\n        \"total\": \"1380.00\",\n        \"fechaPago\": null,\n        \"fechaAnulacion\": null,\n        \"motivoAnulacion\": null,\n        \"detalles\": [\n            {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"licencias\": []\n    }\n}"
+                        },
+                        {
+                            "name": "422 La orden ya tiene factura",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"ordenVentaId\": 41,\n    \"metodoPagoId\": 1\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se factura una orden confirmada; la orden ORD-00000041 está facturada.\",\n    \"errors\": {\n        \"ordenVentaId\": [\n            \"Solo se factura una orden confirmada; la orden ORD-00000041 está facturada.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('facturaId', pm.response.json().data.facturaId);",
+                                    "}",
+                                    "pm.test('Emite la factura', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver factura",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas/{{facturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas",
+                                "{{facturaId}}"
+                            ]
+                        },
+                        "description": "Detalle con líneas facturadas, montos y licencias. 404 si no existe o fue eliminada."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"facturaId\": 11,\n        \"numeroFactura\": \"000-001-01-00000011\",\n        \"fechaEmision\": \"2026-12-10T19:23:52-06:00\",\n        \"estado\": {\n            \"codigo\": \"EMITIDA\",\n            \"nombre\": \"Emitida\"\n        },\n        \"metodoPago\": {\n            \"codigo\": \"TARJETA\",\n            \"nombre\": \"Tarjeta\"\n        },\n        \"orden\": {\n            \"ordenVentaId\": 41,\n            \"numeroOrden\": \"ORD-00000041\"\n        },\n        \"nombreCliente\": \"Mario Cruz Zelaya\",\n        \"rtnIdentidadCliente\": \"0601198100002\",\n        \"subtotal\": \"1220.00\",\n        \"descuento\": \"20.00\",\n        \"tasaImpuesto\": \"15.00\",\n        \"impuesto\": \"180.00\",\n        \"total\": \"1380.00\",\n        \"fechaPago\": null,\n        \"fechaAnulacion\": null,\n        \"motivoAnulacion\": null,\n        \"detalles\": [\n            {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"licencias\": []\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Factura] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Corregir factura",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas/{{facturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas",
+                                "{{facturaId}}"
+                            ]
+                        },
+                        "description": "Cambia método de pago y RTN o identidad (13 o 14 dígitos; vacío = consumidor final). Solo con la factura EMITIDA; los montos que se envíen se ignoran.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"metodoPagoId\": 1,\n    \"rtnIdentidadCliente\": \"08011990123456\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Corregida",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"metodoPagoId\": 1,\n    \"rtnIdentidadCliente\": \"08011990123456\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"facturaId\": 11,\n        \"numeroFactura\": \"000-001-01-00000011\",\n        \"fechaEmision\": \"2026-12-10T19:23:52-06:00\",\n        \"estado\": {\n            \"codigo\": \"EMITIDA\",\n            \"nombre\": \"Emitida\"\n        },\n        \"metodoPago\": {\n            \"codigo\": \"EFECTIVO\",\n            \"nombre\": \"Efectivo\"\n        },\n        \"orden\": {\n            \"ordenVentaId\": 41,\n            \"numeroOrden\": \"ORD-00000041\"\n        },\n        \"nombreCliente\": \"Mario Cruz Zelaya\",\n        \"rtnIdentidadCliente\": \"08011990123456\",\n        \"subtotal\": \"1220.00\",\n        \"descuento\": \"20.00\",\n        \"tasaImpuesto\": \"15.00\",\n        \"impuesto\": \"180.00\",\n        \"total\": \"1380.00\",\n        \"fechaPago\": null,\n        \"fechaAnulacion\": null,\n        \"motivoAnulacion\": null,\n        \"detalles\": [\n            {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"licencias\": []\n    }\n}"
+                        },
+                        {
+                            "name": "422 RTN no válido",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"metodoPagoId\": 1,\n    \"rtnIdentidadCliente\": \"0801-1990\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El RTN o identidad debe tener 13 o 14 dígitos, sin guiones.\",\n    \"errors\": {\n        \"rtnIdentidadCliente\": [\n            \"El RTN o identidad debe tener 13 o 14 dígitos, sin guiones.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Registrar pago",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas/{{facturaId}}/pagar",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas",
+                                "{{facturaId}}",
+                                "pagar"
+                            ]
+                        },
+                        "description": "Pasa la factura a PAGADA y activa las licencias de lectura de los libros digitales. 422 si no está EMITIDA."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Pagada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11/pagar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11",
+                                        "pagar"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"facturaId\": 11,\n        \"numeroFactura\": \"000-001-01-00000011\",\n        \"fechaEmision\": \"2026-12-10T19:23:52-06:00\",\n        \"estado\": {\n            \"codigo\": \"PAGADA\",\n            \"nombre\": \"Pagada\"\n        },\n        \"metodoPago\": {\n            \"codigo\": \"EFECTIVO\",\n            \"nombre\": \"Efectivo\"\n        },\n        \"orden\": {\n            \"ordenVentaId\": 41,\n            \"numeroOrden\": \"ORD-00000041\"\n        },\n        \"nombreCliente\": \"Mario Cruz Zelaya\",\n        \"rtnIdentidadCliente\": \"08011990123456\",\n        \"subtotal\": \"1220.00\",\n        \"descuento\": \"20.00\",\n        \"tasaImpuesto\": \"15.00\",\n        \"impuesto\": \"180.00\",\n        \"total\": \"1380.00\",\n        \"fechaPago\": \"2026-12-10T19:23:59-06:00\",\n        \"fechaAnulacion\": null,\n        \"motivoAnulacion\": null,\n        \"detalles\": [\n            {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"licencias\": [\n            {\n                \"codigoLicencia\": \"LIC-00000007\",\n                \"libroId\": 6,\n                \"estado\": \"ACTIVA\"\n            }\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Ya pagada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11/pagar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11",
+                                        "pagar"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se puede pagar una factura emitida.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se puede pagar una factura emitida.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Anular factura",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas/{{facturaId}}/anular",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas",
+                                "{{facturaId}}",
+                                "anular"
+                            ]
+                        },
+                        "description": "Anula una factura EMITIDA o PAGADA con motivo (5 a 255 caracteres). Cancela la orden, devuelve existencias y revoca licencias.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"motivoAnulacion\": \"El cliente devolvió el pedido\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Anulada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11/anular",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11",
+                                        "anular"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"motivoAnulacion\": \"El cliente devolvió el pedido\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"facturaId\": 11,\n        \"numeroFactura\": \"000-001-01-00000011\",\n        \"fechaEmision\": \"2026-12-10T19:23:52-06:00\",\n        \"estado\": {\n            \"codigo\": \"ANULADA\",\n            \"nombre\": \"Anulada\"\n        },\n        \"metodoPago\": {\n            \"codigo\": \"EFECTIVO\",\n            \"nombre\": \"Efectivo\"\n        },\n        \"orden\": {\n            \"ordenVentaId\": 41,\n            \"numeroOrden\": \"ORD-00000041\"\n        },\n        \"nombreCliente\": \"Mario Cruz Zelaya\",\n        \"rtnIdentidadCliente\": \"08011990123456\",\n        \"subtotal\": \"1220.00\",\n        \"descuento\": \"20.00\",\n        \"tasaImpuesto\": \"15.00\",\n        \"impuesto\": \"180.00\",\n        \"total\": \"1380.00\",\n        \"fechaPago\": \"2026-12-10T19:23:59-06:00\",\n        \"fechaAnulacion\": \"2026-12-10T19:24:01-06:00\",\n        \"motivoAnulacion\": \"El cliente devolvió el pedido\",\n        \"detalles\": [\n            {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"licencias\": [\n            {\n                \"codigoLicencia\": \"LIC-00000007\",\n                \"libroId\": 6,\n                \"estado\": \"REVOCADA\"\n            }\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Falta el motivo",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11/anular",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11",
+                                        "anular"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"motivoAnulacion\": \"\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo motivo de anulación es obligatorio.\",\n    \"errors\": {\n        \"motivoAnulacion\": [\n            \"El campo motivo de anulación es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar factura",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/facturas/{{facturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "facturas",
+                                "{{facturaId}}"
+                            ]
+                        },
+                        "description": "Borrado suave de una factura ANULADA. 204 sin cuerpo; 422 si está vigente."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 Factura vigente",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/facturas/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "facturas",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se pueden eliminar facturas anuladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar facturas anuladas.\"\n        ]\n    }\n}"
                         }
                     ]
                 }

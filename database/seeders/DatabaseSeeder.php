@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             Auth::setUser($actor);
             $this->call(DatosMaestrosSeeder::class);
             $this->call(OrdenesVentaSeeder::class);
+            $this->call(FacturasSeeder::class);
         } finally {
             Auth::forgetGuards();
         }

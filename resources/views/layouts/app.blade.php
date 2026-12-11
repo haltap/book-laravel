@@ -12,6 +12,7 @@
         @php
             $menu = [
                 ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de venta'],
+                ['ruta' => 'facturas.index', 'patron' => 'facturas.*', 'texto' => 'Facturación'],
             ];
         @endphp
         <header class="border-b border-stone-200 bg-white">

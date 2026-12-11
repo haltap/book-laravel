@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  * reglas que la pantalla: modalidad según formato, digitales con cantidad 1 y
  * existencias descontadas al confirmar. Determinista: mismos datos en cada ejecución.
  *
- * Los estados FACTURADA, ENVIADA y ENTREGADA los agrega el seeder de facturación.
+ * Los estados FACTURADA, ENVIADA y ENTREGADA los agrega FacturasSeeder.
  */
 class OrdenesVentaSeeder extends Seeder
 {

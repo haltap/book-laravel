@@ -94,6 +94,7 @@ class CatalogosSeeder extends Seeder
             [SecuenciaDocumento::FACTURAS, 'Facturas', '000-001-01-', 8],
             [SecuenciaDocumento::REPOSICIONES, 'Entradas de inventario', 'REP-', 8],
             [SecuenciaDocumento::SOLICITUDES, 'Solicitudes de seguimiento', 'SOL-', 8],
+            [SecuenciaDocumento::LICENCIAS, 'Licencias de lectura', 'LIC-', 8],
         ] as [$codigo, $nombre, $prefijo, $longitud]) {
             // firstOrCreate: no reinicia el contador si la secuencia ya existe.
             SecuenciaDocumento::firstOrCreate(['codigo' => $codigo], [

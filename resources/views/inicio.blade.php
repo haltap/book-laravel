@@ -11,5 +11,9 @@
             <h2 class="font-semibold">Órdenes de venta</h2>
             <p class="mt-1 text-sm text-stone-600">Registre pedidos de libros físicos y digitales y controle su estado.</p>
         </a>
+        <a href="{{ route('facturas.index') }}" class="tarjeta block p-5 hover:border-amber-400">
+            <h2 class="font-semibold">Facturación</h2>
+            <p class="mt-1 text-sm text-stone-600">Emita facturas con ISV, registre pagos que activan la lectura digital y anule con motivo.</p>
+        </a>
     </div>
 @endsection

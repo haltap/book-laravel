@@ -32,7 +32,7 @@ class ModeloDatosTest extends TestCase
     {
         $this->assertSame(6, EstadoOrden::count());
         $this->assertSame(3, FormatoLibro::count());
-        $this->assertSame(5, SecuenciaDocumento::count());
+        $this->assertSame(6, SecuenciaDocumento::count());
         $this->assertSame(8, Categoria::count());
         $this->assertSame(30, Libro::count());
         $this->assertSame(25, Cliente::count());

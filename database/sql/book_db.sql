@@ -38,20 +38,20 @@ CREATE TABLE `autores` (
 LOCK TABLES `autores` WRITE;
 /*!40000 ALTER TABLE `autores` DISABLE KEYS */;
 INSERT INTO `autores` VALUES
-(1,'Ramón Amaya Amador','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(2,'Lucila Gamero de Medina','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(3,'Froylán Turcios','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(4,'Clementina Suárez','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(5,'Lucía Mejía Paz','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(6,'Carlos Turcios Reyes','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(7,'Ana Lagos Ortiz','Salvadoreña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(8,'Diego Fuentes Mora','Guatemalteca',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(9,'Marta Zelaya Cruz','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(10,'Jorge Andino Ríos','Nicaragüense',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(11,'Sofía Bonilla Paz','Costarricense',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(12,'Héctor Medina Lara','Mexicana',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(13,'Elena Castro Vidal','Española',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(14,'Luis Ordóñez Sierra','Hondureña',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL);
+(1,'Ramón Amaya Amador','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(2,'Lucila Gamero de Medina','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(3,'Froylán Turcios','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(4,'Clementina Suárez','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(5,'Lucía Mejía Paz','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(6,'Carlos Turcios Reyes','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(7,'Ana Lagos Ortiz','Salvadoreña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(8,'Diego Fuentes Mora','Guatemalteca',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(9,'Marta Zelaya Cruz','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(10,'Jorge Andino Ríos','Nicaragüense',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(11,'Sofía Bonilla Paz','Costarricense',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(12,'Héctor Medina Lara','Mexicana',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(13,'Elena Castro Vidal','Española',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(14,'Luis Ordóñez Sierra','Hondureña',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL);
 /*!40000 ALTER TABLE `autores` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `categorias`;
@@ -81,14 +81,14 @@ CREATE TABLE `categorias` (
 LOCK TABLES `categorias` WRITE;
 /*!40000 ALTER TABLE `categorias` DISABLE KEYS */;
 INSERT INTO `categorias` VALUES
-(1,'CAT-NOV','Novela','Narrativa de ficción','Pasillo A',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(2,'CAT-TEC','Tecnología','Programación, redes y sistemas','Pasillo B',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(3,'CAT-HIS','Historia','Historia universal y de Honduras','Pasillo C',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(4,'CAT-INF','Infantil y juvenil','Lecturas para niños y jóvenes','Pasillo D',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(5,'CAT-POE','Poesía','Antologías y poemarios','Pasillo A',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(6,'CAT-CIE','Ciencia','Divulgación científica','Pasillo E',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(7,'CAT-DES','Desarrollo personal','Hábitos, finanzas y liderazgo','Pasillo E',2,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(8,'CAT-HON','Literatura hondureña','Autores nacionales','Pasillo F',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL);
+(1,'CAT-NOV','Novela','Narrativa de ficción','Pasillo A',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(2,'CAT-TEC','Tecnología','Programación, redes y sistemas','Pasillo B',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(3,'CAT-HIS','Historia','Historia universal y de Honduras','Pasillo C',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(4,'CAT-INF','Infantil y juvenil','Lecturas para niños y jóvenes','Pasillo D',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(5,'CAT-POE','Poesía','Antologías y poemarios','Pasillo A',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(6,'CAT-CIE','Ciencia','Divulgación científica','Pasillo E',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(7,'CAT-DES','Desarrollo personal','Hábitos, finanzas y liderazgo','Pasillo E',2,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(8,'CAT-HON','Literatura hondureña','Autores nacionales','Pasillo F',1,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL);
 /*!40000 ALTER TABLE `categorias` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `clientes`;
@@ -123,31 +123,31 @@ CREATE TABLE `clientes` (
 LOCK TABLES `clientes` WRITE;
 /*!40000 ALTER TABLE `clientes` DISABLE KEYS */;
 INSERT INTO `clientes` VALUES
-(1,'CLI-000001','Carla Rivera Reyes','0601198000001','carla.rivera1@correo.test','9100-1000','Barrio Reyes, Choluteca',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(2,'CLI-000002','Mario Cruz Zelaya','0601198100002','mario.cruz2@correo.test','9113-1037','Barrio Zelaya, Tegucigalpa',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(3,'CLI-000003','Lucía Martínez Castillo','0601198200003','lucia.martinez3@correo.test','9126-1074','Barrio Castillo, San Pedro Sula',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(4,'CLI-000004','José López Ortiz','0601198300004','jose.lopez4@correo.test','9139-1111','Barrio Ortiz, La Ceiba',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(5,'CLI-000005','Andrea Hernández Pineda',NULL,'andrea.hernandez5@correo.test','9152-1148','Barrio Pineda, Comayagua',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(6,'CLI-000006','Luis Mejía Aguilar','0601198500006','luis.mejia6@correo.test','9165-1185','Barrio Aguilar, Danlí',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(7,'CLI-000007','Daniela Flores Matute','0601198600007','daniela.flores7@correo.test','9178-1222','Barrio Matute, San Lorenzo',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(8,'CLI-000008','Óscar Reyes Sánchez','0601198700008','oscar.reyes8@correo.test','9191-1259','Barrio Sánchez, Choluteca',2,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(9,'CLI-000009','Gabriela Zelaya Banegas','0601198800009','gabriela.zelaya9@correo.test','9204-1296','Barrio Banegas, Tegucigalpa',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(10,'CLI-000010','Kevin Castillo Ramos',NULL,'kevin.castillo10@correo.test','9217-1333','Barrio Ramos, San Pedro Sula',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(11,'CLI-000011','Paola Ortiz Ponce','0601199000011','paola.ortiz11@correo.test','9230-1370','Barrio Ponce, La Ceiba',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(12,'CLI-000012','Fernando Pineda Valladares','0601199100012','fernando.pineda12@correo.test','9243-1407','Barrio Valladares, Comayagua',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(13,'CLI-000013','Valeria Aguilar Ordóñez','0601199200013','valeria.aguilar13@correo.test','9256-1444','Barrio Ordóñez, Danlí',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(14,'CLI-000014','Ricardo Matute Carranza','0601199300014','ricardo.matute14@correo.test','9269-1481','Barrio Carranza, San Lorenzo',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(15,'CLI-000015','Sofía Sánchez Molina',NULL,'sofia.sanchez15@correo.test','9282-1518','Barrio Molina, Choluteca',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(16,'CLI-000016','Javier Banegas Funes','0601199500016','javier.banegas16@correo.test','9295-1555','Barrio Funes, Tegucigalpa',2,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(17,'CLI-000017','Mariela Ramos Paz','0601199600017','mariela.ramos17@correo.test','9308-1592','Barrio Paz, San Pedro Sula',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(18,'CLI-000018','Allan Ponce Andino','0601199700018','allan.ponce18@correo.test','9321-1629','Barrio Andino, La Ceiba',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(19,'CLI-000019','Karen Valladares Rivera','0601199800019','karen.valladares19@correo.test','9334-1666','Barrio Rivera, Comayagua',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(20,'CLI-000020','Erick Ordóñez Cruz',NULL,'erick.ordonez20@correo.test','9347-1703','Barrio Cruz, Danlí',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(21,'CLI-000021','Nicole Carranza Martínez','0601200000021','nicole.carranza21@correo.test','9360-1740','Barrio Martínez, San Lorenzo',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(22,'CLI-000022','Roberto Molina López','0601200100022','roberto.molina22@correo.test','9373-1777','Barrio López, Choluteca',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(23,'CLI-000023','Alejandra Funes Hernández','0601200200023','alejandra.funes23@correo.test','9386-1814','Barrio Hernández, Tegucigalpa',1,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(24,'CLI-000024','Josué Paz Mejía','0601200300024','josue.paz24@correo.test','9399-1851','Barrio Mejía, San Pedro Sula',2,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(25,'CLI-000025','Fátima Andino Flores',NULL,'fatima.andino25@correo.test','9412-1888','Barrio Flores, La Ceiba',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL);
+(1,'CLI-000001','Carla Rivera Reyes','0601198000001','carla.rivera1@correo.test','9100-1000','Barrio Reyes, Choluteca',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(2,'CLI-000002','Mario Cruz Zelaya','0601198100002','mario.cruz2@correo.test','9113-1037','Barrio Zelaya, Tegucigalpa',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(3,'CLI-000003','Lucía Martínez Castillo','0601198200003','lucia.martinez3@correo.test','9126-1074','Barrio Castillo, San Pedro Sula',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(4,'CLI-000004','José López Ortiz','0601198300004','jose.lopez4@correo.test','9139-1111','Barrio Ortiz, La Ceiba',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(5,'CLI-000005','Andrea Hernández Pineda',NULL,'andrea.hernandez5@correo.test','9152-1148','Barrio Pineda, Comayagua',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(6,'CLI-000006','Luis Mejía Aguilar','0601198500006','luis.mejia6@correo.test','9165-1185','Barrio Aguilar, Danlí',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(7,'CLI-000007','Daniela Flores Matute','0601198600007','daniela.flores7@correo.test','9178-1222','Barrio Matute, San Lorenzo',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(8,'CLI-000008','Óscar Reyes Sánchez','0601198700008','oscar.reyes8@correo.test','9191-1259','Barrio Sánchez, Choluteca',2,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(9,'CLI-000009','Gabriela Zelaya Banegas','0601198800009','gabriela.zelaya9@correo.test','9204-1296','Barrio Banegas, Tegucigalpa',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(10,'CLI-000010','Kevin Castillo Ramos',NULL,'kevin.castillo10@correo.test','9217-1333','Barrio Ramos, San Pedro Sula',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(11,'CLI-000011','Paola Ortiz Ponce','0601199000011','paola.ortiz11@correo.test','9230-1370','Barrio Ponce, La Ceiba',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(12,'CLI-000012','Fernando Pineda Valladares','0601199100012','fernando.pineda12@correo.test','9243-1407','Barrio Valladares, Comayagua',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(13,'CLI-000013','Valeria Aguilar Ordóñez','0601199200013','valeria.aguilar13@correo.test','9256-1444','Barrio Ordóñez, Danlí',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(14,'CLI-000014','Ricardo Matute Carranza','0601199300014','ricardo.matute14@correo.test','9269-1481','Barrio Carranza, San Lorenzo',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(15,'CLI-000015','Sofía Sánchez Molina',NULL,'sofia.sanchez15@correo.test','9282-1518','Barrio Molina, Choluteca',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(16,'CLI-000016','Javier Banegas Funes','0601199500016','javier.banegas16@correo.test','9295-1555','Barrio Funes, Tegucigalpa',2,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(17,'CLI-000017','Mariela Ramos Paz','0601199600017','mariela.ramos17@correo.test','9308-1592','Barrio Paz, San Pedro Sula',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(18,'CLI-000018','Allan Ponce Andino','0601199700018','allan.ponce18@correo.test','9321-1629','Barrio Andino, La Ceiba',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(19,'CLI-000019','Karen Valladares Rivera','0601199800019','karen.valladares19@correo.test','9334-1666','Barrio Rivera, Comayagua',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(20,'CLI-000020','Erick Ordóñez Cruz',NULL,'erick.ordonez20@correo.test','9347-1703','Barrio Cruz, Danlí',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(21,'CLI-000021','Nicole Carranza Martínez','0601200000021','nicole.carranza21@correo.test','9360-1740','Barrio Martínez, San Lorenzo',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(22,'CLI-000022','Roberto Molina López','0601200100022','roberto.molina22@correo.test','9373-1777','Barrio López, Choluteca',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(23,'CLI-000023','Alejandra Funes Hernández','0601200200023','alejandra.funes23@correo.test','9386-1814','Barrio Hernández, Tegucigalpa',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(24,'CLI-000024','Josué Paz Mejía','0601200300024','josue.paz24@correo.test','9399-1851','Barrio Mejía, San Pedro Sula',2,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(25,'CLI-000025','Fátima Andino Flores',NULL,'fatima.andino25@correo.test','9412-1888','Barrio Flores, La Ceiba',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL);
 /*!40000 ALTER TABLE `clientes` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `detallefacturas`;
@@ -173,11 +173,32 @@ CREATE TABLE `detallefacturas` (
   CONSTRAINT `detallefacturas_libroid_foreign` FOREIGN KEY (`libroId`) REFERENCES `libros` (`libroId`) ON UPDATE CASCADE,
   CONSTRAINT `detallefacturas_modalidadlibroid_foreign` FOREIGN KEY (`modalidadLibroId`) REFERENCES `modalidadeslibro` (`modalidadLibroId`) ON UPDATE CASCADE,
   CONSTRAINT `ckDetalleFacturasCantidad` CHECK (`cantidad` > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `detallefacturas` WRITE;
 /*!40000 ALTER TABLE `detallefacturas` DISABLE KEYS */;
+INSERT INTO `detallefacturas` VALUES
+(1,1,8,1,'9789992600008','Redes para principiantes',2,610.00,1220.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(2,1,19,2,'9789992600019','Volcanes de Centroamérica',1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(3,2,7,2,'9789992600007','Diseño web accesible',1,450.00,450.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(4,2,15,1,'9789992600015','Versos de agua y sal',1,230.00,230.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(5,2,26,1,'9789992600026','Memorias de un cafetal',2,410.00,820.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(6,3,13,1,'9789992600013','Cuentos del río Choluteca',1,200.00,200.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(7,4,1,1,'9789992600001','Prisión verde',1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(8,4,20,1,'9789992600020','Finanzas para jóvenes',2,300.00,600.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(9,5,25,2,'9789992600025','Sombras en el malecón',1,260.00,260.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(10,6,4,1,'9789992600004','Corriente lírica',2,250.00,500.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(11,6,23,1,'9789992600023','Lluvia sobre Tegucigalpa',1,390.00,390.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(12,7,11,2,'9789992600011','Crónicas de la Independencia',1,300.00,300.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(13,7,22,1,'9789992600022','La casa de las buganvilias',2,420.00,840.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(14,7,30,1,'9789992600030','Cartas desde Amapala',2,310.00,620.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(15,8,5,2,'9789992600005','Laravel paso a paso',1,780.00,780.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(16,8,16,2,'9789992600016','Antología del Golfo de Fonseca',1,150.00,150.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(17,9,7,2,'9789992600007','Diseño web accesible',1,450.00,450.00,'2026-12-10 19:25:12','2026-12-10 19:25:12'),
+(18,9,15,1,'9789992600015','Versos de agua y sal',1,230.00,230.00,'2026-12-10 19:25:12','2026-12-10 19:25:12'),
+(19,9,26,1,'9789992600026','Memorias de un cafetal',2,410.00,820.00,'2026-12-10 19:25:12','2026-12-10 19:25:12'),
+(20,10,13,1,'9789992600013','Cuentos del río Choluteca',1,200.00,200.00,'2026-12-10 19:25:12','2026-12-10 19:25:12');
 /*!40000 ALTER TABLE `detallefacturas` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `detalleordenesventa`;
@@ -202,11 +223,91 @@ CREATE TABLE `detalleordenesventa` (
   CONSTRAINT `detalleordenesventa_ordenventaid_foreign` FOREIGN KEY (`ordenVentaId`) REFERENCES `ordenesventa` (`ordenVentaId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `ckDetalleOrdenesVentaCantidad` CHECK (`cantidad` > 0),
   CONSTRAINT `ckDetalleOrdenesVentaPrecio` CHECK (`precioUnitario` >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=80 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `detalleordenesventa` WRITE;
 /*!40000 ALTER TABLE `detalleordenesventa` DISABLE KEYS */;
+INSERT INTO `detalleordenesventa` VALUES
+(1,1,1,1,1,350.00,350.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(2,2,8,1,2,610.00,1220.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(3,2,19,2,1,350.00,350.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(4,3,15,1,1,230.00,230.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(5,3,26,1,2,410.00,820.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(6,3,7,2,1,450.00,450.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(7,4,22,1,2,420.00,840.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(8,5,29,1,1,270.00,270.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(9,5,10,1,2,540.00,1080.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(10,6,6,2,1,520.00,520.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(11,6,17,1,1,480.00,480.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(12,6,28,1,2,720.00,1440.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(13,7,13,1,1,200.00,200.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(14,8,20,1,2,300.00,600.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(15,8,1,1,1,350.00,350.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(16,9,27,1,1,690.00,690.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(17,9,8,1,2,610.00,1220.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(18,9,19,2,1,350.00,350.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(19,10,4,1,2,250.00,500.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(20,11,11,2,1,300.00,300.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(21,11,22,1,2,420.00,840.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(22,12,18,1,2,390.00,780.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(23,12,29,1,1,270.00,270.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(24,12,10,1,2,540.00,1080.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(25,13,25,2,1,260.00,260.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(26,14,2,2,1,320.00,320.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(27,14,13,1,1,200.00,200.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(28,15,9,1,1,410.00,410.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(29,15,20,1,2,300.00,600.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(30,15,1,1,1,350.00,350.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(31,16,16,2,1,150.00,150.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(32,17,23,1,1,390.00,390.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(33,17,4,1,2,250.00,500.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(34,18,30,1,2,310.00,620.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(35,18,11,2,1,300.00,300.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(36,18,22,1,2,420.00,840.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(37,19,7,2,1,450.00,450.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(38,20,14,1,2,190.00,380.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(39,20,25,2,1,260.00,260.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(40,21,21,1,1,280.00,280.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(41,21,2,2,1,320.00,320.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(42,21,13,1,1,200.00,200.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(43,22,28,1,2,720.00,1440.00,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(44,23,5,2,1,780.00,780.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(45,23,16,2,1,150.00,150.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(46,24,12,1,2,180.00,360.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(47,24,23,1,1,390.00,390.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(48,24,4,1,2,250.00,500.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(49,25,19,2,1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(50,26,26,1,2,410.00,820.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(51,26,7,2,1,450.00,450.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(52,27,3,1,1,280.00,280.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(53,27,14,1,2,190.00,380.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(54,27,25,2,1,260.00,260.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(55,28,10,1,2,540.00,1080.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(56,29,17,1,1,480.00,480.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(57,29,28,1,2,720.00,1440.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(58,30,24,1,2,360.00,720.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(59,30,5,2,1,780.00,780.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(60,30,16,2,1,150.00,150.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(61,31,1,1,1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(62,32,8,1,2,610.00,1220.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(63,32,19,2,1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(64,33,15,1,1,230.00,230.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(65,33,26,1,2,410.00,820.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(66,33,7,2,1,450.00,450.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(67,34,22,1,2,420.00,840.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(68,35,29,1,1,270.00,270.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(69,35,10,1,2,540.00,1080.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(70,36,6,2,1,520.00,520.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(71,36,17,1,1,480.00,480.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(72,36,28,1,2,720.00,1440.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(73,37,13,1,1,200.00,200.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(74,38,20,1,2,300.00,600.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(75,38,1,1,1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(76,39,27,1,1,690.00,690.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(77,39,8,1,2,610.00,1220.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(78,39,19,2,1,350.00,350.00,'2026-12-10 19:25:11','2026-12-10 19:25:11'),
+(79,40,4,1,2,250.00,500.00,'2026-12-10 19:25:11','2026-12-10 19:25:11');
 /*!40000 ALTER TABLE `detalleordenesventa` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadosfactura`;
@@ -228,9 +329,9 @@ CREATE TABLE `estadosfactura` (
 LOCK TABLES `estadosfactura` WRITE;
 /*!40000 ALTER TABLE `estadosfactura` DISABLE KEYS */;
 INSERT INTO `estadosfactura` VALUES
-(1,'EMITIDA','Emitida','Factura generada, pendiente de pago',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'PAGADA','Pagada','Pago registrado (simulado)',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'ANULADA','Anulada','Factura sin efecto; requiere motivo',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'EMITIDA','Emitida','Factura generada, pendiente de pago',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'PAGADA','Pagada','Pago registrado (simulado)',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'ANULADA','Anulada','Factura sin efecto; requiere motivo',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadosfactura` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadoslicencia`;
@@ -252,8 +353,8 @@ CREATE TABLE `estadoslicencia` (
 LOCK TABLES `estadoslicencia` WRITE;
 /*!40000 ALTER TABLE `estadoslicencia` DISABLE KEYS */;
 INSERT INTO `estadoslicencia` VALUES
-(1,'ACTIVA','Activa','El cliente puede abrir el lector virtual',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'REVOCADA','Revocada','Acceso retirado (por ejemplo, factura anulada)',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'ACTIVA','Activa','El cliente puede abrir el lector virtual',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'REVOCADA','Revocada','Acceso retirado (por ejemplo, factura anulada)',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadoslicencia` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadosnotificacion`;
@@ -275,9 +376,9 @@ CREATE TABLE `estadosnotificacion` (
 LOCK TABLES `estadosnotificacion` WRITE;
 /*!40000 ALTER TABLE `estadosnotificacion` DISABLE KEYS */;
 INSERT INTO `estadosnotificacion` VALUES
-(1,'PENDIENTE','Pendiente','Aún no se ha enviado correo',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'NOTIFICADO','Notificado','Correo de disponibilidad enviado',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'COMPRADO','Comprado','El cliente ya compró el libro',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'PENDIENTE','Pendiente','Aún no se ha enviado correo',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'NOTIFICADO','Notificado','Correo de disponibilidad enviado',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'COMPRADO','Comprado','El cliente ya compró el libro',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadosnotificacion` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadosorden`;
@@ -299,12 +400,12 @@ CREATE TABLE `estadosorden` (
 LOCK TABLES `estadosorden` WRITE;
 /*!40000 ALTER TABLE `estadosorden` DISABLE KEYS */;
 INSERT INTO `estadosorden` VALUES
-(1,'PENDIENTE','Pendiente','Orden en preparación; su detalle se puede editar',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'CONFIRMADA','Confirmada','Existencias reservadas; lista para facturar',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'FACTURADA','Facturada','Tiene una factura vigente',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(4,'ENVIADA','Enviada','Ejemplares físicos despachados',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(5,'ENTREGADA','Entregada','Orden completada',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(6,'CANCELADA','Cancelada','Orden anulada; existencias devueltas',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'PENDIENTE','Pendiente','Orden en preparación; su detalle se puede editar',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'CONFIRMADA','Confirmada','Existencias reservadas; lista para facturar',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'FACTURADA','Facturada','Tiene una factura vigente',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(4,'ENVIADA','Enviada','Ejemplares físicos despachados',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(5,'ENTREGADA','Entregada','Orden completada',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(6,'CANCELADA','Cancelada','Orden anulada; existencias devueltas',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadosorden` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadosregistro`;
@@ -326,8 +427,8 @@ CREATE TABLE `estadosregistro` (
 LOCK TABLES `estadosregistro` WRITE;
 /*!40000 ALTER TABLE `estadosregistro` DISABLE KEYS */;
 INSERT INTO `estadosregistro` VALUES
-(1,'ACTIVO','Activo','Registro habilitado para operar',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'INACTIVO','Inactivo','Registro deshabilitado; se conserva por historial',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'ACTIVO','Activo','Registro habilitado para operar',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'INACTIVO','Inactivo','Registro deshabilitado; se conserva por historial',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadosregistro` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `estadosreposicion`;
@@ -349,9 +450,9 @@ CREATE TABLE `estadosreposicion` (
 LOCK TABLES `estadosreposicion` WRITE;
 /*!40000 ALTER TABLE `estadosreposicion` DISABLE KEYS */;
 INSERT INTO `estadosreposicion` VALUES
-(1,'BORRADOR','Borrador','Entrada en captura; no afecta existencias',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'CONFIRMADA','Confirmada','Existencias sumadas al inventario',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'ANULADA','Anulada','Entrada sin efecto',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'BORRADOR','Borrador','Entrada en captura; no afecta existencias',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'CONFIRMADA','Confirmada','Existencias sumadas al inventario',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'ANULADA','Anulada','Entrada sin efecto',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `estadosreposicion` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `facturas`;
@@ -393,11 +494,22 @@ CREATE TABLE `facturas` (
   CONSTRAINT `facturas_ordenventaid_foreign` FOREIGN KEY (`ordenVentaId`) REFERENCES `ordenesventa` (`ordenVentaId`) ON UPDATE CASCADE,
   CONSTRAINT `ckFacturasMontos` CHECK (`subtotal` >= 0 and `descuento` >= 0 and `descuento` <= `subtotal`),
   CONSTRAINT `ckFacturasTasaImpuesto` CHECK (`tasaImpuesto` between 0 and 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `facturas` WRITE;
 /*!40000 ALTER TABLE `facturas` DISABLE KEYS */;
+INSERT INTO `facturas` VALUES
+(1,'000-001-01-00000001',2,'José López Ortiz','0601198300004','2026-09-14 10:13:00',1570.00,50.00,15.00,228.00,1748.00,1,2,'2026-09-14 13:13:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(2,'000-001-01-00000002',3,'Daniela Flores Matute','0601198600007','2026-09-16 11:26:00',1500.00,0.00,15.00,225.00,1725.00,2,2,'2026-09-16 14:26:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(3,'000-001-01-00000003',7,'Nicole Carranza Martínez','0601200000021','2026-09-24 15:18:00',200.00,0.00,15.00,30.00,230.00,3,3,NULL,'2026-12-10 19:25:11','Datos del cliente incorrectos; se emitirá una nueva factura.',1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(4,'000-001-01-00000004',8,'Fátima Andino Flores',NULL,'2026-09-26 16:31:00',950.00,0.00,15.00,142.50,1092.50,1,2,'2026-09-26 19:31:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(5,'000-001-01-00000005',13,'Mariela Ramos Paz','0601199600017','2026-10-06 13:36:00',260.00,50.00,15.00,31.50,241.50,2,1,NULL,NULL,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(6,'000-001-01-00000006',17,'Andrea Hernández Pineda',NULL,'2026-10-14 09:28:00',890.00,0.00,15.00,133.50,1023.50,3,2,'2026-10-14 12:28:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(7,'000-001-01-00000007',18,'Gabriela Zelaya Banegas','0601198800009','2026-10-16 10:41:00',1760.00,0.00,15.00,264.00,2024.00,1,2,'2026-10-16 13:41:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(8,'000-001-01-00000008',23,'Carla Rivera Reyes','0601198000001','2026-10-26 15:46:00',930.00,0.00,15.00,139.50,1069.50,2,2,'2026-10-26 18:46:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(9,'000-001-01-00000009',33,'Kevin Castillo Ramos',NULL,'2026-11-15 09:56:00',1500.00,50.00,15.00,217.50,1667.50,3,2,'2026-11-15 12:56:00',NULL,NULL,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:12',NULL),
+(10,'000-001-01-00000010',37,'Alejandra Funes Hernández','0601200200023','2026-11-23 13:48:00',200.00,0.00,15.00,30.00,230.00,1,1,NULL,NULL,NULL,1,NULL,NULL,'2026-12-10 19:25:12','2026-12-10 19:25:12',NULL);
 /*!40000 ALTER TABLE `facturas` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `failed_jobs`;
@@ -442,9 +554,9 @@ CREATE TABLE `formatoslibro` (
 LOCK TABLES `formatoslibro` WRITE;
 /*!40000 ALTER TABLE `formatoslibro` DISABLE KEYS */;
 INSERT INTO `formatoslibro` VALUES
-(1,'FISICO','Físico','Solo ejemplar impreso',1,0,1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'DIGITAL','Digital','Solo archivo PDF o libro electrónico',0,1,1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'HIBRIDO','Híbrido','Disponible impreso y digital',1,1,1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'FISICO','Físico','Solo ejemplar impreso',1,0,1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'DIGITAL','Digital','Solo archivo PDF o libro electrónico',0,1,1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'HIBRIDO','Híbrido','Disponible impreso y digital',1,1,1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `formatoslibro` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `job_batches`;
@@ -523,36 +635,36 @@ CREATE TABLE `libros` (
 LOCK TABLES `libros` WRITE;
 /*!40000 ALTER TABLE `libros` DISABLE KEYS */;
 INSERT INTO `libros` VALUES
-(1,'9789992600001','Prisión verde',8,1,350.00,12,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(2,'9789992600002','Blanca Olmedo',8,3,320.00,0,'libros/blanca-olmedo.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(3,'9789992600003','El vampiro',8,1,280.00,6,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(4,'9789992600004','Corriente lírica',5,3,250.00,4,'libros/corriente-lirica.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(5,'9789992600005','Laravel paso a paso',2,3,780.00,0,'libros/laravel-paso-a-paso.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(6,'9789992600006','Bases de datos con MySQL',2,2,520.00,0,'libros/bases-de-datos-con-mysql.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(7,'9789992600007','Diseño web accesible',2,2,450.00,0,'libros/diseno-web-accesible.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(8,'9789992600008','Redes para principiantes',2,1,610.00,3,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(9,'9789992600009','Breve historia de Honduras',3,3,410.00,8,'libros/breve-historia-de-honduras.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(10,'9789992600010','Centroamérica en el siglo XIX',3,1,540.00,0,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(11,'9789992600011','Crónicas de la Independencia',3,2,300.00,0,'libros/cronicas-de-la-independencia.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(12,'9789992600012','El jaguar que no rugía',4,1,180.00,20,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(13,'9789992600013','Cuentos del río Choluteca',4,3,200.00,15,'libros/cuentos-del-rio-choluteca.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(14,'9789992600014','La niña y el volcán',4,1,190.00,0,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(15,'9789992600015','Versos de agua y sal',5,1,230.00,7,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(16,'9789992600016','Antología del Golfo de Fonseca',5,2,150.00,0,'libros/antologia-del-golfo-de-fonseca.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(17,'9789992600017','El universo en un grano de arena',6,3,480.00,5,'libros/el-universo-en-un-grano-de-arena.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(18,'9789992600018','Química de la vida diaria',6,1,390.00,9,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(19,'9789992600019','Volcanes de Centroamérica',6,2,350.00,0,'libros/volcanes-de-centroamerica.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(20,'9789992600020','Finanzas para jóvenes',7,3,300.00,10,'libros/finanzas-para-jovenes.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(21,'9789992600021','Hábitos que transforman',7,1,280.00,0,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(22,'9789992600022','La casa de las buganvilias',1,1,420.00,11,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(23,'9789992600023','Lluvia sobre Tegucigalpa',1,3,390.00,2,'libros/lluvia-sobre-tegucigalpa.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(24,'9789992600024','El último tren a La Ceiba',1,1,360.00,0,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(25,'9789992600025','Sombras en el malecón',1,2,260.00,0,'libros/sombras-en-el-malecon.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(26,'9789992600026','Memorias de un cafetal',1,3,410.00,6,'libros/memorias-de-un-cafetal.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(27,'9789992600027','Programación en PHP moderno',2,3,690.00,4,'libros/programacion-en-php-moderno.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(28,'9789992600028','Introducción a la ciberseguridad',2,1,720.00,0,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(29,'9789992600029','Mitos y leyendas hondureñas',8,3,270.00,14,'libros/mitos-y-leyendas-hondurenas.pdf',1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL),
-(30,'9789992600030','Cartas desde Amapala',8,1,310.00,5,NULL,1,NULL,NULL,'2026-12-11 00:16:57','2026-12-11 00:16:57',NULL);
+(1,'9789992600001','Prisión verde',8,1,350.00,10,NULL,1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:11',NULL),
+(2,'9789992600002','Blanca Olmedo',8,3,320.00,0,'libros/blanca-olmedo.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(3,'9789992600003','El vampiro',8,1,280.00,6,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(4,'9789992600004','Corriente lírica',5,3,250.00,2,'libros/corriente-lirica.pdf',1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:10',NULL),
+(5,'9789992600005','Laravel paso a paso',2,3,780.00,0,'libros/laravel-paso-a-paso.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(6,'9789992600006','Bases de datos con MySQL',2,2,520.00,0,'libros/bases-de-datos-con-mysql.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(7,'9789992600007','Diseño web accesible',2,2,450.00,0,'libros/diseno-web-accesible.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(8,'9789992600008','Redes para principiantes',2,1,610.00,1,NULL,1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:10',NULL),
+(9,'9789992600009','Breve historia de Honduras',3,3,410.00,8,'libros/breve-historia-de-honduras.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(10,'9789992600010','Centroamérica en el siglo XIX',3,1,540.00,0,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(11,'9789992600011','Crónicas de la Independencia',3,2,300.00,0,'libros/cronicas-de-la-independencia.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(12,'9789992600012','El jaguar que no rugía',4,1,180.00,20,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(13,'9789992600013','Cuentos del río Choluteca',4,3,200.00,14,'libros/cuentos-del-rio-choluteca.pdf',1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:11',NULL),
+(14,'9789992600014','La niña y el volcán',4,1,190.00,0,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(15,'9789992600015','Versos de agua y sal',5,1,230.00,5,NULL,1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:11',NULL),
+(16,'9789992600016','Antología del Golfo de Fonseca',5,2,150.00,0,'libros/antologia-del-golfo-de-fonseca.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(17,'9789992600017','El universo en un grano de arena',6,3,480.00,5,'libros/el-universo-en-un-grano-de-arena.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(18,'9789992600018','Química de la vida diaria',6,1,390.00,9,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(19,'9789992600019','Volcanes de Centroamérica',6,2,350.00,0,'libros/volcanes-de-centroamerica.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(20,'9789992600020','Finanzas para jóvenes',7,3,300.00,6,'libros/finanzas-para-jovenes.pdf',1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:11',NULL),
+(21,'9789992600021','Hábitos que transforman',7,1,280.00,0,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(22,'9789992600022','La casa de las buganvilias',1,1,420.00,9,NULL,1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:10',NULL),
+(23,'9789992600023','Lluvia sobre Tegucigalpa',1,3,390.00,1,'libros/lluvia-sobre-tegucigalpa.pdf',1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:10',NULL),
+(24,'9789992600024','El último tren a La Ceiba',1,1,360.00,0,NULL,1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(25,'9789992600025','Sombras en el malecón',1,2,260.00,0,'libros/sombras-en-el-malecon.pdf',1,NULL,NULL,'2026-12-10 19:25:09','2026-12-10 19:25:09',NULL),
+(26,'9789992600026','Memorias de un cafetal',1,3,410.00,2,'libros/memorias-de-un-cafetal.pdf',1,NULL,1,'2026-12-10 19:25:09','2026-12-10 19:25:11',NULL),
+(27,'9789992600027','Programación en PHP moderno',2,3,690.00,4,'libros/programacion-en-php-moderno.pdf',1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(28,'9789992600028','Introducción a la ciberseguridad',2,1,720.00,0,NULL,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(29,'9789992600029','Mitos y leyendas hondureñas',8,3,270.00,14,'libros/mitos-y-leyendas-hondurenas.pdf',1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(30,'9789992600030','Cartas desde Amapala',8,1,310.00,3,NULL,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL);
 /*!40000 ALTER TABLE `libros` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `librosautores`;
@@ -574,40 +686,40 @@ CREATE TABLE `librosautores` (
 LOCK TABLES `librosautores` WRITE;
 /*!40000 ALTER TABLE `librosautores` DISABLE KEYS */;
 INSERT INTO `librosautores` VALUES
-(1,1,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(2,2,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(3,3,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(4,4,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(5,5,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(5,6,2,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(6,6,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(7,5,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(8,10,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(9,7,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(10,8,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(11,14,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(12,9,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(13,9,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(13,14,2,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(14,11,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(15,11,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(16,14,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(17,12,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(18,13,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(19,8,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(20,12,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(21,13,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(22,10,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(23,7,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(24,11,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(25,8,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(26,7,2,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(26,14,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(27,6,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(28,5,2,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(28,10,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(29,4,1,'2026-12-11 00:16:57','2026-12-11 00:16:57'),
-(30,2,1,'2026-12-11 00:16:57','2026-12-11 00:16:57');
+(1,1,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(2,2,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(3,3,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(4,4,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(5,5,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(5,6,2,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(6,6,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(7,5,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(8,10,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(9,7,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(10,8,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(11,14,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(12,9,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(13,9,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(13,14,2,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(14,11,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(15,11,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(16,14,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(17,12,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(18,13,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(19,8,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(20,12,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(21,13,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(22,10,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(23,7,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(24,11,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(25,8,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(26,7,2,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(26,14,1,'2026-12-10 19:25:09','2026-12-10 19:25:09'),
+(27,6,1,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(28,5,2,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(28,10,1,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(29,4,1,'2026-12-10 19:25:10','2026-12-10 19:25:10'),
+(30,2,1,'2026-12-10 19:25:10','2026-12-10 19:25:10');
 /*!40000 ALTER TABLE `librosautores` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `licenciaslectura`;
@@ -643,11 +755,18 @@ CREATE TABLE `licenciaslectura` (
   CONSTRAINT `licenciaslectura_facturaid_foreign` FOREIGN KEY (`facturaId`) REFERENCES `facturas` (`facturaId`) ON UPDATE CASCADE,
   CONSTRAINT `licenciaslectura_libroid_foreign` FOREIGN KEY (`libroId`) REFERENCES `libros` (`libroId`) ON UPDATE CASCADE,
   CONSTRAINT `ckLicenciasPorcentajeAvance` CHECK (`porcentajeAvance` between 0 and 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `licenciaslectura` WRITE;
 /*!40000 ALTER TABLE `licenciaslectura` DISABLE KEYS */;
+INSERT INTO `licenciaslectura` VALUES
+(1,'LIC-00000001',4,19,1,'2026-09-14 13:13:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(2,'LIC-00000002',7,7,2,'2026-09-16 14:26:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(3,'LIC-00000003',9,11,7,'2026-10-16 13:41:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(4,'LIC-00000004',1,5,8,'2026-10-26 18:46:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(5,'LIC-00000005',1,16,8,'2026-10-26 18:46:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(6,'LIC-00000006',10,7,9,'2026-11-15 12:56:00',NULL,0,0.00,1,NULL,1,NULL,NULL,'2026-12-10 19:25:12','2026-12-10 19:25:12',NULL);
 /*!40000 ALTER TABLE `licenciaslectura` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `metodospago`;
@@ -669,9 +788,9 @@ CREATE TABLE `metodospago` (
 LOCK TABLES `metodospago` WRITE;
 /*!40000 ALTER TABLE `metodospago` DISABLE KEYS */;
 INSERT INTO `metodospago` VALUES
-(1,'EFECTIVO','Efectivo','Pago en caja',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'TARJETA','Tarjeta','Pago con tarjeta (simulado)',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'TRANSFERENCIA','Transferencia','Transferencia bancaria (simulada)',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'EFECTIVO','Efectivo','Pago en caja',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'TARJETA','Tarjeta','Pago con tarjeta (simulado)',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(3,'TRANSFERENCIA','Transferencia','Transferencia bancaria (simulada)',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `metodospago` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `migrations`;
@@ -728,8 +847,8 @@ CREATE TABLE `modalidadeslibro` (
 LOCK TABLES `modalidadeslibro` WRITE;
 /*!40000 ALTER TABLE `modalidadeslibro` DISABLE KEYS */;
 INSERT INTO `modalidadeslibro` VALUES
-(1,'FISICA','Compra física','Ejemplar impreso; descuenta existencias',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'DIGITAL','Compra digital','Habilita una licencia de lectura en línea',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'FISICA','Compra física','Ejemplar impreso; descuenta existencias',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'DIGITAL','Compra digital','Habilita una licencia de lectura en línea',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `modalidadeslibro` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `ordenesventa`;
@@ -757,11 +876,52 @@ CREATE TABLE `ordenesventa` (
   CONSTRAINT `ordenesventa_clienteid_foreign` FOREIGN KEY (`clienteId`) REFERENCES `clientes` (`clienteId`) ON UPDATE CASCADE,
   CONSTRAINT `ordenesventa_estadoordenid_foreign` FOREIGN KEY (`estadoOrdenId`) REFERENCES `estadosorden` (`estadoOrdenId`) ON UPDATE CASCADE,
   CONSTRAINT `ckOrdenesVentaMontoTotal` CHECK (`montoTotal` >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `ordenesventa` WRITE;
 /*!40000 ALTER TABLE `ordenesventa` DISABLE KEYS */;
+INSERT INTO `ordenesventa` VALUES
+(1,'ORD-00000001',1,'2026-09-11 09:00:00','Barrio Reyes, Choluteca',350.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(2,'ORD-00000002',4,'2026-09-13 10:13:00','Barrio Ortiz, La Ceiba',1570.00,5,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(3,'ORD-00000003',7,'2026-09-15 11:26:00','Barrio Matute, San Lorenzo',1500.00,4,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(4,'ORD-00000004',11,'2026-09-17 12:39:00','Barrio Ponce, La Ceiba',840.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(5,'ORD-00000005',14,'2026-09-19 13:52:00','Barrio Carranza, San Lorenzo',1350.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(6,'ORD-00000006',18,'2026-09-21 14:05:00','Barrio Andino, La Ceiba',2440.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(7,'ORD-00000007',21,'2026-09-23 15:18:00','Barrio Martínez, San Lorenzo',200.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(8,'ORD-00000008',25,'2026-09-25 16:31:00','Barrio Flores, La Ceiba',950.00,5,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(9,'ORD-00000009',3,'2026-09-27 09:44:00','Barrio Castillo, San Pedro Sula',2260.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(10,'ORD-00000010',6,'2026-09-29 10:57:00','Barrio Aguilar, Danlí',500.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(11,'ORD-00000011',10,'2026-10-01 11:10:00','Barrio Ramos, San Pedro Sula',1140.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(12,'ORD-00000012',13,'2026-10-03 12:23:00','Barrio Ordóñez, Danlí',2130.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(13,'ORD-00000013',17,'2026-10-05 13:36:00','Barrio Paz, San Pedro Sula',260.00,3,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(14,'ORD-00000014',20,'2026-10-07 14:49:00','Barrio Cruz, Danlí',520.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(15,'ORD-00000015',23,'2026-10-09 15:02:00','Barrio Hernández, Tegucigalpa',1360.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(16,'ORD-00000016',2,'2026-10-11 16:15:00','Barrio Zelaya, Tegucigalpa',150.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(17,'ORD-00000017',5,'2026-10-13 09:28:00','Barrio Pineda, Comayagua',890.00,3,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(18,'ORD-00000018',9,'2026-10-15 10:41:00','Barrio Banegas, Tegucigalpa',1760.00,5,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:11',NULL),
+(19,'ORD-00000019',12,'2026-10-17 11:54:00','Barrio Valladares, Comayagua',450.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(20,'ORD-00000020',15,'2026-10-19 12:07:00','Barrio Molina, Choluteca',640.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(21,'ORD-00000021',19,'2026-10-21 13:20:00','Barrio Rivera, Comayagua',800.00,6,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(22,'ORD-00000022',22,'2026-10-23 14:33:00','Barrio López, Choluteca',1440.00,1,1,NULL,1,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(23,'ORD-00000023',1,'2026-10-25 15:46:00','Barrio Reyes, Choluteca',930.00,4,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(24,'ORD-00000024',4,'2026-10-27 16:59:00','Barrio Ortiz, La Ceiba',1250.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(25,'ORD-00000025',7,'2026-10-29 09:12:00','Barrio Matute, San Lorenzo',350.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(26,'ORD-00000026',11,'2026-10-31 10:25:00','Barrio Ponce, La Ceiba',1270.00,6,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(27,'ORD-00000027',14,'2026-11-02 11:38:00','Barrio Carranza, San Lorenzo',920.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(28,'ORD-00000028',18,'2026-11-04 12:51:00','Barrio Andino, La Ceiba',1080.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(29,'ORD-00000029',21,'2026-11-06 13:04:00','Barrio Martínez, San Lorenzo',1920.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(30,'ORD-00000030',25,'2026-11-08 14:17:00','Barrio Flores, La Ceiba',1650.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(31,'ORD-00000031',3,'2026-11-10 15:30:00','Barrio Castillo, San Pedro Sula',350.00,6,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(32,'ORD-00000032',6,'2026-11-12 16:43:00','Barrio Aguilar, Danlí',1570.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(33,'ORD-00000033',10,'2026-11-14 09:56:00','Barrio Ramos, San Pedro Sula',1500.00,3,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:12',NULL),
+(34,'ORD-00000034',13,'2026-11-16 10:09:00','Barrio Ordóñez, Danlí',840.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(35,'ORD-00000035',17,'2026-11-18 11:22:00','Barrio Paz, San Pedro Sula',1350.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(36,'ORD-00000036',20,'2026-11-20 12:35:00','Barrio Cruz, Danlí',2440.00,6,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(37,'ORD-00000037',23,'2026-11-22 13:48:00','Barrio Hernández, Tegucigalpa',200.00,3,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:12',NULL),
+(38,'ORD-00000038',2,'2026-11-24 14:01:00','Barrio Zelaya, Tegucigalpa',950.00,2,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(39,'ORD-00000039',5,'2026-11-26 15:14:00','Barrio Pineda, Comayagua',2260.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL),
+(40,'ORD-00000040',9,'2026-11-28 16:27:00','Barrio Banegas, Tegucigalpa',500.00,1,1,NULL,1,'2026-12-10 19:25:11','2026-12-10 19:25:11',NULL);
 /*!40000 ALTER TABLE `ordenesventa` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `password_reset_tokens`;
@@ -810,12 +970,12 @@ CREATE TABLE `proveedores` (
 LOCK TABLES `proveedores` WRITE;
 /*!40000 ALTER TABLE `proveedores` DISABLE KEYS */;
 INSERT INTO `proveedores` VALUES
-(1,'PRV-001','Distribuidora Editorial Centroamericana','08019001234567','María Zelaya','2234-5678','ventas@dec.test',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(2,'PRV-002','Librería Mayorista del Sur','06019009876543','José Andino','2780-1122','pedidos@lms.test',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(3,'PRV-003','Ediciones Guaymuras Distribución','08019005550101','Karla Pineda','2236-0001','contacto@edg.test',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(4,'PRV-004','Importadora de Libros del Caribe','01019004440202','Allan Castillo','2443-2200','compras@ilc.test',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(5,'PRV-005','Papelería y Libros Pacífico','06019003330303','Rosa Matute','2782-4500','info@plp.test',2,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL),
-(6,'PRV-006','Editorial Universitaria Regional','08019002220404','Hugo Ramos','2232-8080','editorial@eur.test',1,1,NULL,NULL,'2026-12-11 00:16:58','2026-12-11 00:16:58',NULL);
+(1,'PRV-001','Distribuidora Editorial Centroamericana','08019001234567','María Zelaya','2234-5678','ventas@dec.test',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(2,'PRV-002','Librería Mayorista del Sur','06019009876543','José Andino','2780-1122','pedidos@lms.test',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(3,'PRV-003','Ediciones Guaymuras Distribución','08019005550101','Karla Pineda','2236-0001','contacto@edg.test',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(4,'PRV-004','Importadora de Libros del Caribe','01019004440202','Allan Castillo','2443-2200','compras@ilc.test',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(5,'PRV-005','Papelería y Libros Pacífico','06019003330303','Rosa Matute','2782-4500','info@plp.test',2,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL),
+(6,'PRV-006','Editorial Universitaria Regional','08019002220404','Hugo Ramos','2232-8080','editorial@eur.test',1,1,NULL,NULL,'2026-12-10 19:25:10','2026-12-10 19:25:10',NULL);
 /*!40000 ALTER TABLE `proveedores` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `reposicionesinventario`;
@@ -871,17 +1031,18 @@ CREATE TABLE `secuenciasdocumento` (
   `fechaActualizacion` datetime DEFAULT NULL,
   PRIMARY KEY (`secuenciaDocumentoId`),
   UNIQUE KEY `secuenciasdocumento_codigo_unique` (`codigo`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `secuenciasdocumento` WRITE;
 /*!40000 ALTER TABLE `secuenciasdocumento` DISABLE KEYS */;
 INSERT INTO `secuenciasdocumento` VALUES
-(1,'CLI','Clientes','CLI-',6,26,'2026-12-11 00:16:56','2026-12-11 00:16:58'),
-(2,'ORD','Órdenes de venta','ORD-',8,1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(3,'FAC','Facturas','000-001-01-',8,1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(4,'REP','Entradas de inventario','REP-',8,1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(5,'SOL','Solicitudes de seguimiento','SOL-',8,1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'CLI','Clientes','CLI-',6,26,'2026-12-10 19:25:08','2026-12-10 19:25:10'),
+(2,'ORD','Órdenes de venta','ORD-',8,41,'2026-12-10 19:25:08','2026-12-10 19:25:11'),
+(3,'FAC','Facturas','000-001-01-',8,11,'2026-12-10 19:25:08','2026-12-10 19:25:12'),
+(4,'REP','Entradas de inventario','REP-',8,1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(5,'SOL','Solicitudes de seguimiento','SOL-',8,1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(6,'LIC','Licencias de lectura','LIC-',8,7,'2026-12-10 19:25:08','2026-12-10 19:25:12');
 /*!40000 ALTER TABLE `secuenciasdocumento` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `seguimientoslibro`;
@@ -939,8 +1100,8 @@ CREATE TABLE `tiposseguimiento` (
 LOCK TABLES `tiposseguimiento` WRITE;
 /*!40000 ALTER TABLE `tiposseguimiento` DISABLE KEYS */;
 INSERT INTO `tiposseguimiento` VALUES
-(1,'FAVORITO','Favorito','Libro guardado por interés',1,'2026-12-11 00:16:56','2026-12-11 00:16:56'),
-(2,'EN_ESPERA','En espera de existencias','Avisar por correo cuando haya existencias',1,'2026-12-11 00:16:56','2026-12-11 00:16:56');
+(1,'FAVORITO','Favorito','Libro guardado por interés',1,'2026-12-10 19:25:08','2026-12-10 19:25:08'),
+(2,'EN_ESPERA','En espera de existencias','Avisar por correo cuando haya existencias',1,'2026-12-10 19:25:08','2026-12-10 19:25:08');
 /*!40000 ALTER TABLE `tiposseguimiento` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `users`;
@@ -963,7 +1124,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'Administrador B.O.O.K.','admin@book.test',NULL,'$2y$12$.z9NoCrw86IFtpgtv6Ap0eNdlVZJpEE7gfxVLnb7Z1vND8tbHphL.',NULL,'2026-12-11 06:16:57','2026-12-11 06:16:57');
+(1,'Administrador B.O.O.K.','admin@book.test',NULL,'$2y$12$y2SFvO2EAr/asMQNhv5Mt.tbtBSYhrviG6EZe5qCTE7smt3XCWkhG',NULL,'2026-12-11 01:25:09','2026-12-11 01:25:09');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

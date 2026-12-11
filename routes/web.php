@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,15 @@ Route::middleware('auth')->group(function () {
     Route::patch('/ordenes/{orden}/estado', [OrdenVentaController::class, 'cambiarEstado'])
         ->whereNumber('orden')
         ->name('ordenes.estado');
+
+    // Módulo 2: facturación.
+    Route::resource('facturas', FacturaController::class)
+        ->parameters(['facturas' => 'factura'])
+        ->whereNumber('factura');
+    Route::post('/facturas/{factura}/pagar', [FacturaController::class, 'pagar'])
+        ->whereNumber('factura')
+        ->name('facturas.pagar');
+    Route::post('/facturas/{factura}/anular', [FacturaController::class, 'anular'])
+        ->whereNumber('factura')
+        ->name('facturas.anular');
 });

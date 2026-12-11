@@ -53,6 +53,24 @@ Pedidos de libros en modalidad física o digital.
 - Reglas en `app/Services/OrdenVentaService.php`; listado en `app/Queries/OrdenVentaQuery.php`.
 - Demostración: 40 órdenes (`OrdenesVentaSeeder`) creadas con el mismo servicio.
 
+### 2. Facturación (`/facturas`, `/api/facturas`)
+
+Facturas fiscales con ISV del 15 %.
+
+- **Emitir:** desde una orden CONFIRMADA sin factura vigente (botón «Emitir factura» en la orden).
+  Copia el nombre y RTN del cliente y los libros, numera `000-001-01-00000001` y pasa la orden a FACTURADA.
+  El impuesto y el total los calcula la base de datos; el descuento no puede superar el subtotal.
+- **Registrar pago** (EMITIDA → PAGADA): activa una licencia de lectura por cada libro digital
+  (`LIC-00000001`; si el cliente ya la tuvo, se reactiva) y marca como comprados sus favoritos y
+  lista de espera de esos libros.
+- **Anular** (EMITIDA o PAGADA → ANULADA): exige motivo, revoca las licencias, cancela la orden
+  y devuelve las existencias.
+- **Corregir:** solo método de pago y RTN, y solo con la factura EMITIDA; los montos nunca se editan.
+- **Eliminar:** borrado suave, solo de facturas anuladas.
+- **Búsqueda:** número de factura, cliente, RTN o número de orden. **Filtros:** estado, método de pago y fechas de emisión.
+- Reglas en `app/Services/FacturaService.php`; listado en `app/Queries/FacturaQuery.php`.
+- Demostración: 10 facturas (`FacturasSeeder`): pagadas, emitidas y una anulada, con órdenes enviadas y entregadas.
+
 ## Modelo de datos
 
 Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
@@ -73,7 +91,7 @@ Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
   números de documento, correo) y restricciones `CHECK` en MySQL/MariaDB (ISBN, RTN, montos y
   porcentajes).
 - **Numeración correlativa:** `NumeracionService` asigna `CLI-000001`, `ORD-00000001`,
-  `000-001-01-00000001`, `REP-…` y `SOL-…`, bloqueando la secuencia dentro de la transacción.
+  `000-001-01-00000001`, `REP-…`, `SOL-…` y `LIC-…`, bloqueando la secuencia dentro de la transacción.
 - **Referencia SQL:** `database/sql/book_db.sql` es un volcado de la base ya migrada y sembrada,
   solo para consulta. La fuente de verdad son las migraciones y seeders.
 
@@ -130,14 +148,16 @@ Se ejecutan en SQLite en memoria (no tocan `book_db`). Cubren login válido e in
 validación 422, límite de intentos (API y web), `me` sin token, con token válido y vencido,
 revocación en `logout`, sesión web, la auditoría de `ModelBase` (crear, editar, borrar suave
 y restaurar con usuarios distintos), los seeders, las relaciones, las restricciones únicas y
-el módulo de órdenes (CRUD web y API, filtros, paginación, existencias y transiciones de estado).
+los módulos de órdenes y facturación (CRUD web y API, filtros, paginación, existencias,
+transiciones de estado, ISV, licencias de lectura y anulación).
 
 ### Postman
 
 Importe `docs/postman/coleccion.json`, ajuste `base_url` (por defecto
 `http://127.0.0.1:8000/api`) y ejecute **Autenticación › Iniciar sesión**, que ya trae el
 usuario de demostración: el script guarda el token en la variable `token` para las demás
-peticiones. **Crear orden** guarda `ordenVentaId` para ver, editar, cambiar estado y eliminar.
+peticiones. **Crear orden** guarda `ordenVentaId` y **Emitir factura** guarda `facturaId` para
+las peticiones siguientes de cada carpeta.
 Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los errores
 (401, 404, 422).
 
@@ -149,5 +169,12 @@ Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los 
 | PUT | `/api/ordenes/{id}` | 200, 422 si no está pendiente |
 | PATCH | `/api/ordenes/{id}/estado` | 200, 422 transición o existencias |
 | DELETE | `/api/ordenes/{id}` | 204, 422 si no es pendiente/cancelada |
+| GET | `/api/facturas?q=&estado=&metodo_pago=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/facturas` | 201 emitida, 422 orden no confirmada o ya facturada |
+| GET | `/api/facturas/{id}` | 200, 404 |
+| PUT | `/api/facturas/{id}` | 200, 422 si no está emitida |
+| POST | `/api/facturas/{id}/pagar` | 200, 422 si no está emitida |
+| POST | `/api/facturas/{id}/anular` | 200, 422 sin motivo o ya anulada |
+| DELETE | `/api/facturas/{id}` | 204, 422 si no está anulada |
 
 Todas exigen `Authorization: Bearer {token}` (401 sin él) y permiten 60 solicitudes por minuto (429).

@@ -20,6 +20,8 @@ class SecuenciaDocumento extends Model
 
     public const SOLICITUDES = 'SOL';
 
+    public const LICENCIAS = 'LIC';
+
     protected $table = 'secuenciasDocumento';
 
     protected $primaryKey = 'secuenciaDocumentoId';
