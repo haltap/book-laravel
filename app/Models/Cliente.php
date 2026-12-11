@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Catalogos\EstadoRegistro;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Cliente extends ModelBase
+{
+    protected $table = 'clientes';
+
+    protected $primaryKey = 'clienteId';
+
+    protected $fillable = [
+        'codigo', 'nombreCompleto', 'rtnIdentidad', 'correo',
+        'telefono', 'direccionEnvio', 'estadoRegistroId',
+    ];
+
+    public function estado(): BelongsTo
+    {
+        return $this->belongsTo(EstadoRegistro::class, 'estadoRegistroId', 'estadoRegistroId');
+    }
+
+    /** 1:N — un cliente tiene 0..N órdenes. */
+    public function ordenes(): HasMany
+    {
+        return $this->hasMany(OrdenVenta::class, 'clienteId', 'clienteId');
+    }
+
+    /** 1:N — libros digitales que puede leer. */
+    public function licencias(): HasMany
+    {
+        return $this->hasMany(LicenciaLectura::class, 'clienteId', 'clienteId');
+    }
+
+    /** 1:N — favoritos y solicitudes de espera. */
+    public function seguimientos(): HasMany
+    {
+        return $this->hasMany(SeguimientoLibro::class, 'clienteId', 'clienteId');
+    }
+}

@@ -3,23 +3,35 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Auth;
 
+/**
+ * php artisan migrate --seed   (o db:seed)
+ *
+ * 1. Catálogos de valores y secuencias (necesarios para funcionar).
+ * 2. Usuario de demostración (solo fuera de producción).
+ * 3. Datos de demostración, creados en nombre de ese usuario para que ModelBase
+ *    registre creadoPor. Los eventos del modelo NO se desactivan.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(CatalogosSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (app()->environment('production')) {
+            return;
+        }
+
+        $this->call(UsuarioDemoSeeder::class);
+
+        $actor = User::where('email', UsuarioDemoSeeder::CORREO)->firstOrFail();
+        try {
+            Auth::setUser($actor);
+            $this->call(DatosMaestrosSeeder::class);
+        } finally {
+            Auth::forgetGuards();
+        }
     }
 }

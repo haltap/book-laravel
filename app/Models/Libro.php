@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Catalogos\FormatoLibro;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Libro extends ModelBase
+{
+    public const DISPONIBLE = 'DISPONIBLE';
+
+    public const AGOTADO = 'AGOTADO';
+
+    protected $table = 'libros';
+
+    protected $primaryKey = 'libroId';
+
+    protected $fillable = [
+        'isbn', 'titulo', 'categoriaId', 'formatoLibroId',
+        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'precioVenta' => 'decimal:2',
+            'existenciasFisicas' => 'integer',
+        ];
+    }
+
+    /** N:1 — cada libro exige una categoría. */
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class, 'categoriaId', 'categoriaId');
+    }
+
+    /** N:1 — formato físico, digital o híbrido. */
+    public function formato(): BelongsTo
+    {
+        return $this->belongsTo(FormatoLibro::class, 'formatoLibroId', 'formatoLibroId');
+    }
+
+    /** N:M — 1..N autores ordenados por autoría. */
+    public function autores(): BelongsToMany
+    {
+        return $this->belongsToMany(Autor::class, 'librosAutores', 'libroId', 'autorId')
+            ->withPivot('ordenAutoria')
+            ->withTimestamps('fechaCreacion', 'fechaActualizacion')
+            ->orderByPivot('ordenAutoria');
+    }
+
+    public function reposiciones(): HasMany
+    {
+        return $this->hasMany(ReposicionInventario::class, 'libroId', 'libroId');
+    }
+
+    public function seguimientos(): HasMany
+    {
+        return $this->hasMany(SeguimientoLibro::class, 'libroId', 'libroId');
+    }
+
+    /**
+     * Disponibilidad calculada (no se guarda en la tabla): un libro con formato
+     * físico y sin existencias está AGOTADO; los solo digitales siempre están disponibles.
+     */
+    protected function disponibilidad(): Attribute
+    {
+        return Attribute::get(fn () => $this->formato?->permiteFisico && $this->existenciasFisicas === 0
+            ? self::AGOTADO
+            : self::DISPONIBLE);
+    }
+}
