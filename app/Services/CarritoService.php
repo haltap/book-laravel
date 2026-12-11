@@ -72,6 +72,21 @@ class CarritoService
         return $libro;
     }
 
+    /** Fija la cantidad de una línea que ya está en el carrito, con las mismas reglas que al agregar. */
+    public function cambiar(User $usuario, string $clave, int $cantidad): void
+    {
+        $carrito = session(self::CLAVE, []);
+        if (! isset($carrito[$clave])) {
+            throw ValidationException::withMessages(['carrito' => 'Ese libro ya no está en su carrito.']);
+        }
+        [$libroId, $modalidad] = explode('-', $clave, 2);
+        $cantidad = $modalidad === ModalidadLibro::DIGITAL ? 1 : $cantidad;
+
+        $this->validarLinea($this->fichaCliente($usuario), Libro::with('formato')->findOrFail((int) $libroId), $modalidad, $cantidad);
+        $carrito[$clave] = $cantidad;
+        session([self::CLAVE => $carrito]);
+    }
+
     public function quitar(string $clave): void
     {
         $carrito = session(self::CLAVE, []);
@@ -88,7 +103,7 @@ class CarritoService
     public function lineas(): Collection
     {
         $carrito = session(self::CLAVE, []);
-        $libros = Libro::with('formato')
+        $libros = Libro::with(['formato', 'autores'])
             ->whereIn('libroId', array_map(fn ($clave) => (int) $clave, array_keys($carrito)))
             ->get()->keyBy('libroId');
 

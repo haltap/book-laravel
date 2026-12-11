@@ -13,11 +13,11 @@
     @if (auth()->user()?->esAdmin())
         @php
             $menu = [
-                ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de venta'],
-                ['ruta' => 'facturas.index', 'patron' => 'facturas.*', 'texto' => 'Facturación'],
-                ['ruta' => 'reposiciones.index', 'patron' => 'reposiciones.*', 'texto' => 'Reposición'],
-                ['ruta' => 'licencias.index', 'patron' => 'licencias.*', 'texto' => 'Licencias'],
-                ['ruta' => 'seguimientos.index', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],
+                ['ruta' => 'ordenes.index', 'icono' => 'clipboard-document-list', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de venta'],
+                ['ruta' => 'facturas.index', 'icono' => 'document-text', 'patron' => 'facturas.*', 'texto' => 'Facturación'],
+                ['ruta' => 'reposiciones.index', 'icono' => 'truck', 'patron' => 'reposiciones.*', 'texto' => 'Reposición'],
+                ['ruta' => 'licencias.index', 'icono' => 'key', 'patron' => 'licencias.*', 'texto' => 'Licencias'],
+                ['ruta' => 'seguimientos.index', 'icono' => 'heart', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],
             ];
         @endphp
         <header class="border-b border-stone-200 bg-white print:hidden">
@@ -34,50 +34,88 @@
                     @foreach ($menu as $item)
                         <a href="{{ route($item['ruta']) }}"
                            @class([
-                               'whitespace-nowrap rounded-md px-3 py-1.5 font-medium',
+                               'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 font-medium',
                                'bg-amber-100 text-amber-900' => request()->routeIs($item['patron']),
                                'text-stone-700 hover:bg-stone-100' => ! request()->routeIs($item['patron']),
                            ])
                            @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
-                            {{ $item['texto'] }}
+                            <x-dynamic-component :component="'heroicon-o-'.$item['icono']" class="size-4" aria-hidden="true" />{{ $item['texto'] }}
                         </a>
                     @endforeach
                     <a href="{{ route('tienda.index') }}" class="rounded-md px-2 py-1.5 text-stone-500 hover:bg-stone-100">Ver tienda</a>
                 </nav>
                 <nav aria-label="Catálogos" class="-mx-1 flex w-full flex-wrap items-center gap-1 border-t border-stone-100 pt-2 text-sm">
                     <span class="px-3 text-xs font-semibold uppercase tracking-wide text-stone-600">Catálogos</span>
-                    @foreach (['libros' => 'Libros', 'categorias' => 'Categorías', 'autores' => 'Autores', 'clientes' => 'Clientes', 'proveedores' => 'Proveedores'] as $clave => $texto)
+                    @foreach (['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']] as $clave => [$texto, $icono])
                         <a href="{{ route("{$clave}.index") }}" @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif
-                           class="rounded-md px-3 py-1.5 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">{{ $texto }}</a>
+                           class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}</a>
                     @endforeach
                 </nav>
             </div>
         </header>
     @else
-        <header class="border-b border-stone-200 bg-white print:hidden">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <a href="{{ route('tienda.index') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
-                <nav aria-label="Tienda" class="flex flex-wrap items-center gap-2 text-sm">
-                    <a href="{{ route('tienda.index') }}" @if (request()->routeIs('tienda.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Catálogo</a>
+        @php
+            $usuario = auth()->user();
+            $enCarrito = $usuario ? app(\App\Services\CarritoService::class)->cantidad() : 0;
+            $secciones = [['tienda.index', 'tienda.*', 'Catálogo', 'book-open']];
+            if ($usuario) {
+                $secciones[] = ['pedidos.index', 'pedidos.*', 'Mis pedidos', 'clipboard-document-list'];
+                $secciones[] = ['estanteria.index', 'estanteria.*', 'Mi estantería', 'bookmark'];
+            }
+        @endphp
+        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-2">
+                <a href="{{ route('tienda.index') }}" class="mr-auto py-1 font-display text-2xl font-bold text-tinta sm:mr-4"><span aria-hidden="true">B<span class="text-coral">.</span>O<span class="text-coral">.</span>O<span class="text-coral">.</span>K<span class="text-coral">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+
+                {{-- En el teléfono las secciones bajan a su propia fila, deslizable. --}}
+                <nav aria-label="Tienda" class="order-last -mx-1 flex w-full justify-between gap-1 overflow-x-auto p-1 text-xs [scrollbar-width:none] sm:order-none sm:justify-start sm:text-sm sm:mr-auto sm:w-auto">
+                    @foreach ($secciones as [$ruta, $patron, $texto, $icono])
+                        <a href="{{ route($ruta) }}" @if (request()->routeIs($patron)) aria-current="page" @endif class="enlace-nav max-sm:px-2">
+                            <x-dynamic-component :component="'heroicon-o-'.$icono" class="size-5" aria-hidden="true" />{{ $texto }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                <div class="flex items-center gap-1">
                     @auth
-                        <a href="{{ route('carrito.index') }}" @if (request()->routeIs('carrito.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Carrito ({{ app(\App\Services\CarritoService::class)->cantidad() }})</a>
-                        <a href="{{ route('pedidos.index') }}" @if (request()->routeIs('pedidos.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mis pedidos</a>
-                        <a href="{{ route('estanteria.index') }}" @if (request()->routeIs('estanteria.*')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mi estantería</a>
-                        @if (auth()->user()->foto)
-                            <img src="{{ route('perfil.foto') }}" alt="" class="size-8 rounded-full object-cover">
-                        @endif
-                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mi cuenta</a>
+                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono aria-[current=page]:bg-amber-100" title="Mi cuenta">
+                            @if ($usuario->foto)
+                                <img src="{{ route('perfil.foto') }}" alt="" class="size-7 rounded-full object-cover">
+                            @else
+                                <x-heroicon-o-user-circle class="size-6" aria-hidden="true" />
+                            @endif
+                            <span class="sr-only">Mi cuenta</span>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="boton-icono" title="Iniciar sesión"><x-heroicon-o-user-circle class="size-6" aria-hidden="true" /><span class="sr-only">Iniciar sesión</span></a>
+                    @endauth
+
+                    <a href="{{ $usuario ? route('carrito.index') : route('login') }}" data-abrir-carrito aria-haspopup="dialog" class="boton-icono relative" title="Carrito">
+                        <x-heroicon-o-shopping-bag class="size-6" aria-hidden="true" />
+                        <span class="sr-only">Abrir carrito, artículos:</span>
+                        <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs font-bold text-tinta">{{ $enCarrito }}</span>
+                    </a>
+
+                    @auth
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>
+                            <button type="submit" class="boton-icono" title="Cerrar sesión"><x-heroicon-o-arrow-right-start-on-rectangle class="size-6" aria-hidden="true" /><span class="sr-only">Cerrar sesión</span></button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="boton-secundario py-1.5">Iniciar sesión</a>
-                        <a href="{{ route('registro') }}" class="boton-primario py-1.5">Registrarse</a>
+                        <a href="{{ route('registro') }}" class="boton-primario">Registrarse</a>
                     @endauth
-                </nav>
+                </div>
             </div>
         </header>
+
+        <dialog id="minicarrito" class="cajon" aria-labelledby="minicarrito-titulo">
+            <div class="flex items-center justify-between border-b border-stone-200 px-4 py-2">
+                <h2 id="minicarrito-titulo" class="text-xl font-semibold">Su carrito</h2>
+                <button type="button" class="boton-icono" data-cerrar-carrito><x-heroicon-o-x-mark class="size-6" aria-hidden="true" /><span class="sr-only">Cerrar carrito</span></button>
+            </div>
+            <p data-carrito-aviso role="status" hidden class="border-b border-stone-200 bg-papel px-4 py-2 text-sm"></p>
+            <div class="flex min-h-0 flex-1 flex-col" data-carrito-cuerpo>@include('tienda._minicarrito')</div>
+        </dialog>
     @endif
 
     <main id="contenido" class="mx-auto max-w-6xl px-4 py-8">

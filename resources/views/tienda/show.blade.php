@@ -10,12 +10,13 @@
 @endphp
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('tienda') }}" class="hover:underline">Catálogo</a> /</nav>
+    @php $comprador = auth()->user() && ! auth()->user()->esAdmin() && auth()->user()->hasVerifiedEmail(); @endphp
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('tienda') }}" class="inline-flex min-h-10 items-center gap-1 hover:underline"><x-heroicon-o-arrow-left class="size-4" aria-hidden="true" />Volver al catálogo</a></nav>
 
     @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
 
-    <article class="tarjeta mt-3 grid max-w-3xl gap-6 p-6 sm:grid-cols-[14rem_1fr]">
-        <x-portada :libro="$libro" class="mx-auto w-48 self-start sm:w-full" />
+    <article class="tarjeta mt-3 grid max-w-4xl gap-8 p-6 sm:grid-cols-[16rem_1fr] sm:p-8">
+        <div class="group mx-auto w-48 self-start sm:w-full"><x-portada :libro="$libro" /></div>
         <div>
         <p class="text-xs uppercase tracking-wide text-stone-500">{{ $libro->categoria->nombre }}</p>
         <h1 class="mt-1 text-3xl font-semibold">{{ $libro->titulo }}</h1>
@@ -30,11 +31,11 @@
             <div class="mt-4 flex flex-wrap gap-2">
                 @forelse ($opciones as $modalidad => $texto)
                     {{-- Sin sesión, el servidor pide iniciarla y luego regresa a este libro. --}}
-                    <form method="POST" action="{{ route('carrito.agregar') }}">
+                    <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif>
                         @csrf
                         <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
                         <input type="hidden" name="modalidad" value="{{ $modalidad }}">
-                        <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}">{{ $texto }}</button>
+                        <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}"><x-heroicon-o-shopping-bag class="size-5" aria-hidden="true" />{{ $texto }}</button>
                     </form>
                 @empty
                     <p class="text-sm text-stone-600">Este libro está agotado.</p>
@@ -45,14 +46,14 @@
                     @csrf
                     <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
                     <input type="hidden" name="tipo" value="FAVORITO">
-                    <button type="submit" class="boton-secundario">Guardar en favoritos</button>
+                    <button type="submit" class="boton-secundario"><x-heroicon-o-heart class="size-5" aria-hidden="true" />Guardar en favoritos</button>
                 </form>
                 @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
                     <form method="POST" action="{{ route('estanteria.guardar') }}">
                         @csrf
                         <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
                         <input type="hidden" name="tipo" value="EN_ESPERA">
-                        <button type="submit" class="boton-secundario">Avisarme cuando haya existencias</button>
+                        <button type="submit" class="boton-secundario"><x-heroicon-o-bell class="size-5" aria-hidden="true" />Avisarme cuando haya existencias</button>
                     </form>
                 @endif
             </div>

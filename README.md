@@ -64,6 +64,12 @@ Cada cliente con el correo confirmado ve solo lo suyo:
 - Si un visitante pulsa agregar o guardar, la acción se completa al iniciar sesión.
 - Al cerrar sesión, el cliente vuelve al catálogo y el personal al inicio de sesión.
 
+### Carrito desplegable
+
+El icono de la bolsa abre un panel lateral sin salir de la página: cantidades, eliminar,
+subtotal, «Finalizar compra» e «Ir al carrito completo». Sin JavaScript, los mismos botones
+llevan a `/carrito`. Las cantidades se validan en el servidor contra las existencias.
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que

@@ -29,7 +29,29 @@
 @utility boton-primario { @apply boton bg-amber-700 text-white hover:bg-amber-800; }
 @utility boton-secundario { @apply boton border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
 @utility boton-peligro { @apply boton border border-red-300 bg-white text-red-700 hover:bg-red-50; }
+@utility boton-icono { @apply inline-flex size-10 items-center justify-center rounded-lg text-stone-700 transition-colors duration-200 hover:bg-amber-50 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 disabled:cursor-not-allowed disabled:opacity-35; }
+@utility enlace-nav { @apply inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-medium text-stone-700 transition-colors duration-200 hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900; }
+@utility insignia { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm; }
 @utility tarjeta { @apply rounded-xl border border-stone-200 bg-white shadow-sm; }
+
+/* Panel lateral del carrito: <dialog> que entra desde la derecha. */
+.cajon {
+    margin: 0 0 0 auto;
+    width: min(26rem, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    padding: 0;
+    background: #fff;
+    box-shadow: -12px 0 32px rgb(43 26 46 / 0.18);
+    translate: 100% 0;
+    transition: translate 0.25s ease-out, overlay 0.25s allow-discrete, display 0.25s allow-discrete;
+}
+.cajon[open] { display: flex; flex-direction: column; translate: 0 0; }
+@starting-style { .cajon[open] { translate: 100% 0; } }
+.cajon::backdrop { background: rgb(43 26 46 / 0.45); }
+html:has(.cajon[open]) { overflow: hidden; }
 
 /* ---------------------------------------------------------------------------
  * Animación de bienvenida B.O.O.K. (components/splash.blade.php + js/splash.js)

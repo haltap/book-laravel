@@ -36,12 +36,17 @@ class TiendaController extends Controller
             ->paginate((int) ($filtros['per_page'] ?? 15))
             ->appends(array_filter(array_diff_key($filtros, ['page' => null]), fn ($v) => $v !== null && $v !== ''));
 
+        // Insignia «Nuevo»: como máximo los cuatro últimos agregados en el mes.
+        $nuevos = Libro::where('fechaCreacion', '>=', now()->subDays(30))
+            ->orderByDesc('libroId')->limit(4)->pluck('libroId')->all();
+
         if ($request->ajax()) {
-            return view('tienda._lista', compact('libros'));
+            return view('tienda._lista', compact('libros', 'nuevos'));
         }
 
         return view('tienda.index', [
             'libros' => $libros,
+            'nuevos' => $nuevos,
             'filtros' => $filtros,
             'categorias' => Categoria::whereHas('libros')->orderBy('nombre')->get(['categoriaId', 'nombre']),
             'ordenes' => CatalogoRequest::ORDENES,

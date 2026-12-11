@@ -28,7 +28,7 @@ class CarritoController extends Controller
         ]);
     }
 
-    public function agregar(Request $request): RedirectResponse
+    public function agregar(Request $request): RedirectResponse|View
     {
         $datos = $request->validate([
             'libroId' => ['required', 'integer', Rule::exists('libros', 'libroId')->whereNull('fechaEliminacion')],
@@ -37,12 +37,27 @@ class CarritoController extends Controller
         ]);
         $libro = $this->carrito->agregar($request->user(), (int) $datos['libroId'], $datos['modalidad'], (int) ($datos['cantidad'] ?? 1));
 
+        if ($request->ajax()) {
+            return view('tienda._minicarrito'); // el panel lateral se refresca sin salir de la página
+        }
+
         return redirect()->route('tienda.show', $libro->libroId)->with('status', "«{$libro->titulo}» se agregó al carrito.");
     }
 
-    public function quitar(string $linea): RedirectResponse
+    public function cambiar(Request $request, string $linea): RedirectResponse|View
+    {
+        $datos = $request->validate(['cantidad' => ['required', 'integer', 'min:1', 'max:99']]);
+        $this->carrito->cambiar($request->user(), $linea, (int) $datos['cantidad']);
+
+        return $request->ajax() ? view('tienda._minicarrito') : redirect()->route('carrito.index')->with('status', 'Cantidad actualizada.');
+    }
+
+    public function quitar(Request $request, string $linea): RedirectResponse|View
     {
         $this->carrito->quitar($linea);
+        if ($request->ajax()) {
+            return view('tienda._minicarrito');
+        }
 
         return redirect()->route('carrito.index')->with('status', 'Libro quitado del carrito.');
     }

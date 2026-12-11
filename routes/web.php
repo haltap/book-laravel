@@ -63,6 +63,7 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
     Route::post('/carrito', [CarritoController::class, 'agregar'])->name('carrito.agregar');
     Route::delete('/carrito/{linea}', [CarritoController::class, 'quitar'])->name('carrito.quitar');
+    Route::patch('/carrito/{linea}', [CarritoController::class, 'cambiar'])->name('carrito.cambiar');
     Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
     Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
 

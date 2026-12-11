@@ -1,6 +1,7 @@
 import { iniciarListado } from './listado-dinamico';
 import { iniciarLineas } from './lineas-documento';
 import { iniciarSplash } from './splash';
+import { iniciarMinicarrito } from './minicarrito';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -18,6 +19,9 @@ document.addEventListener('submit', event => {
     const mensaje = event.target.dataset?.confirmar;
     if (mensaje && !window.confirm(mensaje)) event.preventDefault();
 });
+
+// Va antes del bloqueo «Procesando…»: el panel envía sus formularios sin recargar.
+iniciarMinicarrito();
 
 // «Limpiar»: vacía búsqueda y filtros y vuelve a la página 1. Sin JS, el enlace
 // apunta al listado sin parámetros.
@@ -49,7 +53,7 @@ document.addEventListener('submit', event => {
     if (!boton) return;
     // En el siguiente ciclo: el navegador ya recogió los datos del formulario.
     setTimeout(() => {
-        boton.dataset.texto = boton.textContent;
+        boton.dataset.texto = boton.innerHTML;
         boton.textContent = 'Procesando…';
         boton.setAttribute('aria-busy', 'true');
         boton.disabled = true;
@@ -60,7 +64,7 @@ document.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[data-enviando]').forEach(form => delete form.dataset.enviando);
     document.querySelectorAll('button[data-texto]').forEach(boton => {
-        boton.textContent = boton.dataset.texto;
+        boton.innerHTML = boton.dataset.texto;
         boton.removeAttribute('aria-busy');
         boton.disabled = false;
         delete boton.dataset.texto;
