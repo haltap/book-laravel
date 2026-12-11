@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             $this->call(OrdenesVentaSeeder::class);
             $this->call(FacturasSeeder::class);
             $this->call(ReposicionesSeeder::class);
+            $this->call(LicenciasSeeder::class);
         } finally {
             Auth::forgetGuards();
         }

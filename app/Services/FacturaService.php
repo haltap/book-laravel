@@ -3,12 +3,10 @@
 namespace App\Services;
 
 use App\Models\Catalogos\EstadoFactura;
-use App\Models\Catalogos\EstadoLicencia;
 use App\Models\Catalogos\EstadoNotificacion;
 use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Factura;
-use App\Models\LicenciaLectura;
 use App\Models\OrdenVenta;
 use App\Models\SecuenciaDocumento;
 use App\Models\SeguimientoLibro;
@@ -32,6 +30,7 @@ class FacturaService
     public function __construct(
         private NumeracionService $numeracion,
         private OrdenVentaService $ordenes,
+        private LicenciaService $licencias,
     ) {}
 
     /** @param  array{ordenVentaId: int, metodoPagoId: int, descuento?: float|string|null}  $datos */
@@ -122,36 +121,10 @@ class FacturaService
             $factura->save();
 
             $clienteId = $factura->orden->clienteId;
-            $activa = EstadoLicencia::idDe(EstadoLicencia::ACTIVA);
-
             foreach ($factura->detalles as $detalle) {
-                if ($detalle->modalidad->codigo !== ModalidadLibro::DIGITAL) {
-                    continue;
+                if ($detalle->modalidad->codigo === ModalidadLibro::DIGITAL) {
+                    $this->licencias->activar($factura, $detalle->libroId);
                 }
-                // Una licencia por cliente y libro: si ya existió (revocada o eliminada) se reactiva.
-                $licencia = LicenciaLectura::withTrashed()
-                    ->where('clienteId', $clienteId)->where('libroId', $detalle->libroId)
-                    ->lockForUpdate()->first();
-
-                if ($licencia === null) {
-                    $licencia = new LicenciaLectura([
-                        'clienteId' => $clienteId,
-                        'libroId' => $detalle->libroId,
-                        'paginaActual' => 0,
-                        'porcentajeAvance' => 0,
-                    ]);
-                    $licencia->codigoLicencia = $this->numeracion->siguiente(SecuenciaDocumento::LICENCIAS);
-                } elseif ($licencia->estadoLicenciaId === $activa && ! $licencia->trashed()) {
-                    continue; // ya puede leerlo
-                } elseif ($licencia->trashed()) {
-                    $licencia->restore();
-                }
-
-                $licencia->facturaId = $factura->facturaId;
-                $licencia->fechaActivacion = now();
-                $licencia->fechaRevocacion = null;
-                $licencia->estadoLicenciaId = $activa;
-                $licencia->save();
             }
 
             // Favoritos y lista de espera de lo comprado dejan de notificarse.
@@ -176,14 +149,7 @@ class FacturaService
             $orden = OrdenVenta::lockForUpdate()->findOrFail($factura->ordenVentaId);
             $this->ordenes->cancelarPorAnulacion($orden);
 
-            $factura->licencias()
-                ->where('estadoLicenciaId', EstadoLicencia::idDe(EstadoLicencia::ACTIVA))
-                ->get()
-                ->each(function (LicenciaLectura $licencia) {
-                    $licencia->estadoLicenciaId = EstadoLicencia::idDe(EstadoLicencia::REVOCADA);
-                    $licencia->fechaRevocacion = now();
-                    $licencia->save();
-                });
+            $this->licencias->revocarDeFactura($factura);
 
             $factura->estadoFacturaId = EstadoFactura::idDe(EstadoFactura::ANULADA);
             $factura->fechaAnulacion = now();

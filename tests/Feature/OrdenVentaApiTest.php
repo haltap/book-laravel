@@ -8,7 +8,6 @@ use App\Models\Cliente;
 use App\Models\Libro;
 use App\Models\OrdenVenta;
 use App\Models\User;
-use Database\Seeders\OrdenesVentaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -57,7 +56,7 @@ class OrdenVentaApiTest extends TestCase
         $this->getJson('/api/ordenes?per_page=10')
             ->assertOk()
             ->assertJsonCount(10, 'data')
-            ->assertJsonPath('meta.total', OrdenesVentaSeeder::TOTAL)
+            ->assertJsonPath('meta.total', OrdenVenta::count())
             ->assertJsonPath('meta.per_page', 10);
 
         $pendientes = OrdenVenta::whereHas('estado', fn ($q) => $q->where('codigo', EstadoOrden::PENDIENTE))->count();
@@ -82,7 +81,7 @@ class OrdenVentaApiTest extends TestCase
         ]));
 
         $respuesta->assertCreated()
-            ->assertJsonPath('data.numeroOrden', 'ORD-'.str_pad((string) (OrdenesVentaSeeder::TOTAL + 1), 8, '0', STR_PAD_LEFT))
+            ->assertJsonPath('data.numeroOrden', 'ORD-'.str_pad((string) OrdenVenta::count(), 8, '0', STR_PAD_LEFT))
             ->assertJsonPath('data.estado.codigo', EstadoOrden::PENDIENTE)
             ->assertJsonPath('data.montoTotal', '1220.00') // 2 × 350 + 520
             ->assertJsonCount(2, 'data.detalles')

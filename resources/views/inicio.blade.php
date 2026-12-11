@@ -19,5 +19,9 @@
             <h2 class="font-semibold">Reposición de inventario</h2>
             <p class="mt-1 text-sm text-stone-600">Registre entradas de proveedores; al confirmarlas suben las existencias y se avisa a la lista de espera.</p>
         </a>
+        <a href="{{ route('licencias.index') }}" class="tarjeta block p-5 hover:border-amber-400">
+            <h2 class="font-semibold">Licencias de lectura</h2>
+            <p class="mt-1 text-sm text-stone-600">Acceso a los libros digitales pagados: lector virtual protegido, avance de lectura y revocación.</p>
+        </a>
     </div>
 @endsection

@@ -39,6 +39,11 @@
             "key": "reposicionInventarioId",
             "value": "1",
             "type": "string"
+        },
+        {
+            "key": "licenciaLecturaId",
+            "value": "1",
+            "type": "string"
         }
     ],
     "item": [
@@ -2551,6 +2556,804 @@
                                 }
                             ],
                             "body": "{\n    \"message\": \"Solo se eliminan entradas en borrador o anuladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se eliminan entradas en borrador o anuladas.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Licencias de lectura",
+            "description": "Módulo 4. Acceso a los libros digitales comprados.\n\nLa licencia nace ACTIVA al pagar una factura con la línea digital del libro (una por cliente y libro; si existió, se reactiva). Crear aquí solo otorga la de una compra pagada que no la tiene, por ejemplo porque se eliminó.\nACTIVA → REVOCADA retira el acceso; REVOCADA → ACTIVA solo si la factura sigue PAGADA. Solo se elimina (borrado suave) una revocada.\nAcceso: el servidor valida licencia ACTIVA y factura PAGADA (403 si no) y registra el último acceso. etapaLectura se calcula del porcentaje: SIN_INICIAR, EN_PROGRESO o TERMINADO.",
+            "item": [
+                {
+                    "name": "Listar licencias",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias?q=&estado=ACTIVA&etapa=EN_PROGRESO&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "ACTIVA"
+                                },
+                                {
+                                    "key": "etapa",
+                                    "value": "EN_PROGRESO"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-09-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros opcionales: q (código, cliente, título, ISBN o factura; máx. 100), estado (ACTIVA, REVOCADA), etapa (SIN_INICIAR, EN_PROGRESO, TERMINADO), fecha_desde, fecha_hasta (activación, AAAA-MM-DD), page, per_page (10, 15, 25 o 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista filtrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias?q=&estado=ACTIVA&etapa=EN_PROGRESO&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": ""
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "ACTIVA"
+                                        },
+                                        {
+                                            "key": "etapa",
+                                            "value": "EN_PROGRESO"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-09-01"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "10"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"licenciaLecturaId\": 21,\n            \"codigoLicencia\": \"LIC-00000021\",\n            \"estado\": {\n                \"codigo\": \"ACTIVA\",\n                \"nombre\": \"Activa\"\n            },\n            \"etapaLectura\": \"EN_PROGRESO\",\n            \"cliente\": {\n                \"clienteId\": 18,\n                \"codigo\": \"CLI-000018\",\n                \"nombreCompleto\": \"Allan Ponce Andino\"\n            },\n            \"libro\": {\n                \"libroId\": 20,\n                \"isbn\": \"9789992600020\",\n                \"titulo\": \"Finanzas para jóvenes\"\n            },\n            \"factura\": {\n                \"facturaId\": 18,\n                \"numeroFactura\": \"000-001-01-00000018\"\n            },\n            \"paginaActual\": 89,\n            \"porcentajeAvance\": \"37.00\",\n            \"fechaActivacion\": \"2026-11-28T10:20:00-06:00\",\n            \"fechaUltimoAcceso\": \"2026-11-29T10:20:00-06:00\",\n            \"fechaRevocacion\": null\n        },\n        {\n            \"licenciaLecturaId\": 20,\n            \"codigoLicencia\": \"LIC-00000020\",\n            \"estado\": {\n                \"codigo\": \"ACTIVA\",\n                \"nombre\": \"Activa\"\n            },\n            \"etapaLectura\": \"EN_PROGRESO\",\n            \"cliente\": {\n                \"clienteId\": 18,\n                \"codigo\": \"CLI-000018\",\n                \"nombreCompleto\": \"Allan Ponce Andino\"\n            },\n            \"libro\": {\n                \"libroId\": 7,\n                \"isbn\": \"9789992600007\",\n                \"titulo\": \"Diseño web accesible\"\n            },\n            \"factura\": {\n                \"facturaId\": 18,\n                \"numeroFactura\": \"000-001-01-00000018\"\n            },\n            \"paginaActual\": 30,\n            \"porcentajeAvance\": \"12.50\",\n            \"fechaActivacion\": \"2026-11-28T10:20:00-06:00\",\n            \"fechaUltimoAcceso\": \"2026-12-03T10:20:00-06:00\",\n            \"fechaRevocacion\": null\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 2,\n        \"path\": \"http://127.0.0.1:8765/api/licencias\",\n        \"per_page\": 10,\n        \"to\": 10,\n        \"total\": 12\n    }\n}"
+                        },
+                        {
+                            "name": "422 Filtros no válidos",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias?etapa=CASI&per_page=7",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "etapa",
+                                            "value": "CASI"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "7"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El valor seleccionado en registros por página no es válido. (y 1 error más)\",\n    \"errors\": {\n        \"per_page\": [\n            \"El valor seleccionado en registros por página no es válido.\"\n        ],\n        \"etapa\": [\n            \"El valor seleccionado en etapa no es válido.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Otorgar licencia",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias"
+                            ]
+                        },
+                        "description": "Otorga o reactiva la licencia de una compra pagada (factura PAGADA con el libro en modalidad digital). 201 al otorgar; 422 si la factura no está pagada, no incluye el libro o el cliente ya tiene la licencia activa. El script guarda licenciaLecturaId.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"facturaId\": 13,\n    \"libroId\": 25\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Otorgada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"facturaId\": 13,\n    \"libroId\": 25\n}"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"ACTIVA\",\n            \"nombre\": \"Activa\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 30,\n        \"porcentajeAvance\": \"12.50\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-11-09T10:20:00-06:00\",\n        \"fechaRevocacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "422 Ya activa",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"facturaId\": 13,\n    \"libroId\": 25\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El cliente ya tiene una licencia activa de ese libro.\",\n    \"errors\": {\n        \"libroId\": [\n            \"El cliente ya tiene una licencia activa de ese libro.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('licenciaLecturaId', pm.response.json().data.licenciaLecturaId);",
+                                    "}",
+                                    "pm.test('Otorga la licencia', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver licencia",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}"
+                            ]
+                        },
+                        "description": "Detalle con cliente, libro, factura, avance y fechas. 404 si no existe o fue eliminada."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"ACTIVA\",\n            \"nombre\": \"Activa\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 30,\n        \"porcentajeAvance\": \"12.50\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-11-09T10:20:00-06:00\",\n        \"fechaRevocacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\LicenciaLectura] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Registrar avance",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}"
+                            ]
+                        },
+                        "description": "Guarda la página actual y el porcentaje leído (0 a 100) de una licencia ACTIVA; registra el último acceso.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"paginaActual\": 48,\n    \"porcentajeAvance\": 20\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Avance guardado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"paginaActual\": 48,\n    \"porcentajeAvance\": 20\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"ACTIVA\",\n            \"nombre\": \"Activa\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 48,\n        \"porcentajeAvance\": \"20.00\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-12-10T20:08:27-06:00\",\n        \"fechaRevocacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "422 Valores fuera de rango",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"paginaActual\": -1,\n    \"porcentajeAvance\": 140\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo página actual debe ser al menos 0. (y 1 error más)\",\n    \"errors\": {\n        \"paginaActual\": [\n            \"El campo página actual debe ser al menos 0.\"\n        ],\n        \"porcentajeAvance\": [\n            \"El campo porcentaje de avance no debe ser mayor que 100.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Registrar acceso al lector",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}/acceso",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}",
+                                "acceso"
+                            ]
+                        },
+                        "description": "Verifica en el servidor que la licencia está ACTIVA y la factura PAGADA, y registra el acceso. 403 si no puede leer."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Acceso permitido",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11/acceso",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11",
+                                        "acceso"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"ACTIVA\",\n            \"nombre\": \"Activa\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 48,\n        \"porcentajeAvance\": \"20.00\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-12-10T20:08:28-06:00\",\n        \"fechaRevocacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "403 Licencia revocada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11/acceso",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11",
+                                        "acceso"
+                                    ]
+                                }
+                            },
+                            "status": "Forbidden",
+                            "code": 403,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"La licencia no permite leer este libro: está revocada o la factura no está pagada.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 753,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Revocar licencia",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}/revocar",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}",
+                                "revocar"
+                            ]
+                        },
+                        "description": "ACTIVA → REVOCADA: el cliente deja de poder abrir el libro."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Revocada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11/revocar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11",
+                                        "revocar"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"REVOCADA\",\n            \"nombre\": \"Revocada\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 48,\n        \"porcentajeAvance\": \"20.00\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-12-10T20:08:28-06:00\",\n        \"fechaRevocacion\": \"2026-12-10T20:08:29-06:00\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Reactivar licencia",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}/reactivar",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}",
+                                "reactivar"
+                            ]
+                        },
+                        "description": "REVOCADA → ACTIVA, solo si la factura sigue PAGADA (422 si no)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Reactivada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11/reactivar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11",
+                                        "reactivar"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"licenciaLecturaId\": 11,\n        \"codigoLicencia\": \"LIC-00000011\",\n        \"estado\": {\n            \"codigo\": \"ACTIVA\",\n            \"nombre\": \"Activa\"\n        },\n        \"etapaLectura\": \"EN_PROGRESO\",\n        \"cliente\": {\n            \"clienteId\": 6,\n            \"codigo\": \"CLI-000006\",\n            \"nombreCompleto\": \"Luis Mejía Aguilar\"\n        },\n        \"libro\": {\n            \"libroId\": 25,\n            \"isbn\": \"9789992600025\",\n            \"titulo\": \"Sombras en el malecón\"\n        },\n        \"factura\": {\n            \"facturaId\": 13,\n            \"numeroFactura\": \"000-001-01-00000013\"\n        },\n        \"paginaActual\": 48,\n        \"porcentajeAvance\": \"20.00\",\n        \"fechaActivacion\": \"2026-12-10T20:08:25-06:00\",\n        \"fechaUltimoAcceso\": \"2026-12-10T20:08:28-06:00\",\n        \"fechaRevocacion\": null\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar licencia",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/licencias/{{licenciaLecturaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "licencias",
+                                "{{licenciaLecturaId}}"
+                            ]
+                        },
+                        "description": "Borrado suave de una licencia REVOCADA. 204 sin cuerpo; 422 si está activa."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 Licencia activa",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/licencias/11",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "licencias",
+                                        "11"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se elimina una licencia revocada.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se elimina una licencia revocada.\"\n        ]\n    }\n}"
                         }
                     ]
                 }

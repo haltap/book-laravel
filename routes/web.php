@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\FacturaController;
+use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\ReposicionController;
 use Illuminate\Support\Facades\Route;
@@ -49,4 +50,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/reposiciones/{reposicion}/anular', [ReposicionController::class, 'anular'])
         ->whereNumber('reposicion')
         ->name('reposiciones.anular');
+
+    // Módulo 4: licencias de lectura y lector virtual.
+    Route::resource('licencias', LicenciaController::class)
+        ->parameters(['licencias' => 'licencia'])
+        ->whereNumber('licencia');
+    Route::get('/licencias/{licencia}/leer', [LicenciaController::class, 'leer'])
+        ->whereNumber('licencia')
+        ->name('licencias.leer');
+    Route::get('/licencias/{licencia}/archivo', [LicenciaController::class, 'archivo'])
+        ->whereNumber('licencia')
+        ->name('licencias.archivo');
+    Route::post('/licencias/{licencia}/revocar', [LicenciaController::class, 'revocar'])
+        ->whereNumber('licencia')
+        ->name('licencias.revocar');
+    Route::post('/licencias/{licencia}/reactivar', [LicenciaController::class, 'reactivar'])
+        ->whereNumber('licencia')
+        ->name('licencias.reactivar');
 });

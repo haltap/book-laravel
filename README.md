@@ -109,6 +109,26 @@ Entradas de ejemplares físicos recibidos de un proveedor.
 - Demostración: 16 entradas (`ReposicionesSeeder`). «Centroamérica en el siglo XIX» está agotado
   y tiene una entrada en borrador lista para confirmar en vivo.
 
+### 4. Licencias de lectura (`/licencias`, `/api/licencias`)
+
+Acceso de cada cliente a los libros digitales que compró. Una licencia por cliente y libro.
+
+- **Nace al pagar** una factura con la línea digital del libro (`LIC-00000001`); si el cliente ya la
+  tuvo (revocada o eliminada) se reactiva. **Nueva licencia** solo otorga la de una compra pagada
+  que no la tiene, por ejemplo porque se eliminó.
+- **Lector virtual** (`/licencias/{id}/leer`): el servidor verifica que la licencia esté ACTIVA y la
+  factura PAGADA (403 si no) y registra el último acceso. El PDF se sirve desde
+  `storage/app/private` por una ruta protegida (`/licencias/{id}/archivo`), nunca desde `public/`.
+- **Avance:** página actual y porcentaje leído (0 a 100). La etapa (sin iniciar, en progreso,
+  terminado) se calcula del porcentaje.
+- **Revocar** retira el acceso; **reactivar** solo si la factura sigue pagada. Anular la factura
+  revoca sus licencias. **Eliminar** (borrado suave) solo licencias revocadas.
+- **Búsqueda:** código, cliente, título, ISBN o factura. **Filtros:** estado, etapa de lectura y fechas de activación.
+- Reglas en `app/Services/LicenciaService.php` (la facturación también lo usa); listado en `app/Queries/LicenciaQuery.php`.
+- Demostración: 21 licencias (`LicenciasSeeder`) con avances variados, dos revocadas y una eliminada
+  (aparece en «Nueva licencia»). El seeder genera un PDF de muestra por libro digital
+  (`app/Support/PdfMuestra.php`).
+
 ## Modelo de datos
 
 Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
@@ -195,10 +215,10 @@ Importe `docs/postman/coleccion.json`, ajuste `base_url` (por defecto
 `http://127.0.0.1:8000/api`) y ejecute **Autenticación › Iniciar sesión**, que ya trae el
 usuario de demostración: el script guarda el token en la variable `token` para las demás
 peticiones. **Crear orden** guarda `ordenVentaId` y **Emitir factura** guarda `facturaId` y **Crear entrada** guarda
-`reposicionInventarioId` para
+`reposicionInventarioId` y **Otorgar licencia** guarda `licenciaLecturaId` para
 las peticiones siguientes de cada carpeta.
 Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los errores
-(401, 404, 422).
+(401, 403, 404, 422).
 
 | Método | Ruta | Respuesta |
 |---|---|---|
@@ -222,5 +242,13 @@ Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los 
 | POST | `/api/reposiciones/{id}/confirmar` | 200 con `clientesAvisados`, 422 si no es borrador |
 | POST | `/api/reposiciones/{id}/anular` | 200, 422 ya anulada o ejemplares vendidos |
 | DELETE | `/api/reposiciones/{id}` | 204, 422 si está confirmada |
+| GET | `/api/licencias?q=&estado=&etapa=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/licencias` | 201 otorgada, 422 factura no pagada, sin el libro o ya activa |
+| GET | `/api/licencias/{id}` | 200, 404 |
+| PUT | `/api/licencias/{id}` | 200 avance, 422 rango o licencia revocada |
+| POST | `/api/licencias/{id}/acceso` | 200, 403 revocada o factura no pagada |
+| POST | `/api/licencias/{id}/revocar` | 200, 422 ya revocada |
+| POST | `/api/licencias/{id}/reactivar` | 200, 422 factura no pagada |
+| DELETE | `/api/licencias/{id}` | 204, 422 si está activa |
 
 Todas exigen `Authorization: Bearer {token}` (401 sin él) y permiten 60 solicitudes por minuto (429).
