@@ -34,6 +34,11 @@
             "key": "facturaId",
             "value": "1",
             "type": "string"
+        },
+        {
+            "key": "reposicionInventarioId",
+            "value": "1",
+            "type": "string"
         }
     ],
     "item": [
@@ -1807,6 +1812,745 @@
                                 }
                             ],
                             "body": "{\n    \"message\": \"Solo se pueden eliminar facturas anuladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar facturas anuladas.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Reposición de inventario",
+            "description": "Módulo 3. Entradas de ejemplares físicos recibidos de proveedores.\n\nBORRADOR → CONFIRMADA: suma las existencias del libro y envía un correo a los clientes en lista de espera (EN_ESPERA, PENDIENTE), que pasan a NOTIFICADO. clientesAvisados indica cuántos.\nBORRADOR → ANULADA sin efecto; CONFIRMADA → ANULADA resta lo sumado si todavía hay esas existencias.\nSolo se edita un BORRADOR; solo se eliminan (borrado suave) BORRADOR o ANULADA. costoTotal lo calcula la base de datos.\nEl mismo documento de un proveedor no puede registrar dos veces el mismo libro; los libros solo digitales no se reponen.",
+            "item": [
+                {
+                    "name": "Listar entradas",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones?q=FP-&estado=CONFIRMADA&proveedor=1&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "FP-"
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "CONFIRMADA"
+                                },
+                                {
+                                    "key": "proveedor",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-09-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros opcionales: q (número de entrada, documento del proveedor, título, ISBN o proveedor; máx. 100), estado (BORRADOR, CONFIRMADA, ANULADA), proveedor (proveedorId), fecha_desde, fecha_hasta (fecha de recepción, AAAA-MM-DD), page, per_page (10, 15, 25 o 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista filtrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones?q=FP-&estado=CONFIRMADA&proveedor=1&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "FP-"
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "CONFIRMADA"
+                                        },
+                                        {
+                                            "key": "proveedor",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-09-01"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "10"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"reposicionInventarioId\": 11,\n            \"numeroEntrada\": \"REP-00000011\",\n            \"estado\": {\n                \"codigo\": \"CONFIRMADA\",\n                \"nombre\": \"Confirmada\"\n            },\n            \"proveedor\": {\n                \"proveedorId\": 1,\n                \"codigo\": \"PRV-001\",\n                \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n            },\n            \"libro\": {\n                \"libroId\": 12,\n                \"isbn\": \"9789992600012\",\n                \"titulo\": \"El jaguar que no rugía\",\n                \"existenciasFisicas\": 37\n            },\n            \"cantidadRecibida\": 17,\n            \"costoUnitario\": \"108.00\",\n            \"costoTotal\": \"1836.00\",\n            \"numeroDocumentoProveedor\": \"FP-001270\",\n            \"fechaRecepcion\": \"2026-11-05T00:00:00-06:00\",\n            \"fechaConfirmacion\": \"2026-11-05T15:00:00-06:00\"\n        },\n        {\n            \"reposicionInventarioId\": 1,\n            \"numeroEntrada\": \"REP-00000001\",\n            \"estado\": {\n                \"codigo\": \"CONFIRMADA\",\n                \"nombre\": \"Confirmada\"\n            },\n            \"proveedor\": {\n                \"proveedorId\": 1,\n                \"codigo\": \"PRV-001\",\n                \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n            },\n            \"libro\": {\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"existenciasFisicas\": 14\n            },\n            \"cantidadRecibida\": 4,\n            \"costoUnitario\": \"210.00\",\n            \"costoTotal\": \"840.00\",\n            \"numeroDocumentoProveedor\": \"FP-001200\",\n            \"fechaRecepcion\": \"2026-09-16T00:00:00-06:00\",\n            \"fechaConfirmacion\": \"2026-09-16T15:00:00-06:00\"\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"path\": \"http://127.0.0.1:8765/api/reposiciones\",\n        \"per_page\": 10,\n        \"to\": 2,\n        \"total\": 2\n    }\n}"
+                        },
+                        {
+                            "name": "422 Filtros no válidos",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones?estado=PERDIDA&per_page=7",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "estado",
+                                            "value": "PERDIDA"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "7"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El valor seleccionado en registros por página no es válido. (y 1 error más)\",\n    \"errors\": {\n        \"per_page\": [\n            \"El valor seleccionado en registros por página no es válido.\"\n        ],\n        \"estado\": [\n            \"El valor seleccionado en estado no es válido.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear entrada",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones"
+                            ]
+                        },
+                        "description": "Crea la entrada en BORRADOR con número REP-########; todavía no suma existencias. 201 al crear; 422 por validación, documento repetido o libro solo digital. El script guarda reposicionInventarioId.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 3,\n    \"cantidadRecibida\": 12,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-{{$randomInt}}\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 3,\n    \"cantidadRecibida\": 12,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"reposicionInventarioId\": 17,\n        \"numeroEntrada\": \"REP-00000017\",\n        \"estado\": {\n            \"codigo\": \"BORRADOR\",\n            \"nombre\": \"Borrador\"\n        },\n        \"proveedor\": {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n        },\n        \"libro\": {\n            \"libroId\": 3,\n            \"isbn\": \"9789992600003\",\n            \"titulo\": \"El vampiro\",\n            \"existenciasFisicas\": 6\n        },\n        \"cantidadRecibida\": 12,\n        \"costoUnitario\": \"150.50\",\n        \"costoTotal\": \"1806.00\",\n        \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n        \"fechaRecepcion\": \"2026-12-10T00:00:00-06:00\",\n        \"fechaConfirmacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "422 Documento repetido",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 3,\n    \"cantidadRecibida\": 12,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Ese documento del proveedor ya registró este libro.\",\n    \"errors\": {\n        \"numeroDocumentoProveedor\": [\n            \"Ese documento del proveedor ya registró este libro.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Libro solo digital",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 6,\n    \"cantidadRecibida\": 12,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-POSTMAN-2\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"«Bases de datos con MySQL» es solo digital: no tiene existencias físicas que reponer.\",\n    \"errors\": {\n        \"libroId\": [\n            \"«Bases de datos con MySQL» es solo digital: no tiene existencias físicas que reponer.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('reposicionInventarioId', pm.response.json().data.reposicionInventarioId);",
+                                    "}",
+                                    "pm.test('Crea la entrada', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver entrada",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones/{{reposicionInventarioId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones",
+                                "{{reposicionInventarioId}}"
+                            ]
+                        },
+                        "description": "Detalle con proveedor, libro (con sus existencias actuales) y costos. 404 si no existe o fue eliminada."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"reposicionInventarioId\": 17,\n        \"numeroEntrada\": \"REP-00000017\",\n        \"estado\": {\n            \"codigo\": \"BORRADOR\",\n            \"nombre\": \"Borrador\"\n        },\n        \"proveedor\": {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n        },\n        \"libro\": {\n            \"libroId\": 3,\n            \"isbn\": \"9789992600003\",\n            \"titulo\": \"El vampiro\",\n            \"existenciasFisicas\": 6\n        },\n        \"cantidadRecibida\": 12,\n        \"costoUnitario\": \"150.50\",\n        \"costoTotal\": \"1806.00\",\n        \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n        \"fechaRecepcion\": \"2026-12-10T00:00:00-06:00\",\n        \"fechaConfirmacion\": null\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\ReposicionInventario] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar entrada",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones/{{reposicionInventarioId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones",
+                                "{{reposicionInventarioId}}"
+                            ]
+                        },
+                        "description": "Reemplaza los datos de una entrada en BORRADOR (422 en otro estado).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 3,\n    \"cantidadRecibida\": 20,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizada",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"proveedorId\": 1,\n    \"libroId\": 3,\n    \"cantidadRecibida\": 20,\n    \"costoUnitario\": 150.5,\n    \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n    \"fechaRecepcion\": \"2026-12-10\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"reposicionInventarioId\": 17,\n        \"numeroEntrada\": \"REP-00000017\",\n        \"estado\": {\n            \"codigo\": \"BORRADOR\",\n            \"nombre\": \"Borrador\"\n        },\n        \"proveedor\": {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n        },\n        \"libro\": {\n            \"libroId\": 3,\n            \"isbn\": \"9789992600003\",\n            \"titulo\": \"El vampiro\",\n            \"existenciasFisicas\": 6\n        },\n        \"cantidadRecibida\": 20,\n        \"costoUnitario\": \"150.50\",\n        \"costoTotal\": \"3010.00\",\n        \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n        \"fechaRecepcion\": \"2026-12-10T00:00:00-06:00\",\n        \"fechaConfirmacion\": null\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirmar entrada",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones/{{reposicionInventarioId}}/confirmar",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones",
+                                "{{reposicionInventarioId}}",
+                                "confirmar"
+                            ]
+                        },
+                        "description": "Suma las existencias y avisa por correo a la lista de espera del libro. 422 si no está en BORRADOR."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Confirmada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17/confirmar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17",
+                                        "confirmar"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"reposicionInventarioId\": 17,\n        \"numeroEntrada\": \"REP-00000017\",\n        \"estado\": {\n            \"codigo\": \"CONFIRMADA\",\n            \"nombre\": \"Confirmada\"\n        },\n        \"proveedor\": {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n        },\n        \"libro\": {\n            \"libroId\": 3,\n            \"isbn\": \"9789992600003\",\n            \"titulo\": \"El vampiro\",\n            \"existenciasFisicas\": 26\n        },\n        \"cantidadRecibida\": 20,\n        \"costoUnitario\": \"150.50\",\n        \"costoTotal\": \"3010.00\",\n        \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n        \"fechaRecepcion\": \"2026-12-10T00:00:00-06:00\",\n        \"fechaConfirmacion\": \"2026-12-10T19:52:51-06:00\",\n        \"clientesAvisados\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "422 Ya confirmada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17/confirmar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17",
+                                        "confirmar"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se confirma una entrada en borrador.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se confirma una entrada en borrador.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Anular entrada",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones/{{reposicionInventarioId}}/anular",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones",
+                                "{{reposicionInventarioId}}",
+                                "anular"
+                            ]
+                        },
+                        "description": "Anula un BORRADOR o una entrada CONFIRMADA (resta las existencias que sumó; 422 si ya se vendieron)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Anulada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17/anular",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17",
+                                        "anular"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"reposicionInventarioId\": 17,\n        \"numeroEntrada\": \"REP-00000017\",\n        \"estado\": {\n            \"codigo\": \"ANULADA\",\n            \"nombre\": \"Anulada\"\n        },\n        \"proveedor\": {\n            \"proveedorId\": 1,\n            \"codigo\": \"PRV-001\",\n            \"razonSocial\": \"Distribuidora Editorial Centroamericana\"\n        },\n        \"libro\": {\n            \"libroId\": 3,\n            \"isbn\": \"9789992600003\",\n            \"titulo\": \"El vampiro\",\n            \"existenciasFisicas\": 6\n        },\n        \"cantidadRecibida\": 20,\n        \"costoUnitario\": \"150.50\",\n        \"costoTotal\": \"3010.00\",\n        \"numeroDocumentoProveedor\": \"FP-POSTMAN-1\",\n        \"fechaRecepcion\": \"2026-12-10T00:00:00-06:00\",\n        \"fechaConfirmacion\": \"2026-12-10T19:52:51-06:00\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar entrada",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reposiciones/{{reposicionInventarioId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reposiciones",
+                                "{{reposicionInventarioId}}"
+                            ]
+                        },
+                        "description": "Borrado suave de un BORRADOR o una entrada ANULADA. 204 sin cuerpo; 422 si está confirmada."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 Entrada confirmada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/reposiciones/17",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "reposiciones",
+                                        "17"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se eliminan entradas en borrador o anuladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se eliminan entradas en borrador o anuladas.\"\n        ]\n    }\n}"
                         }
                     ]
                 }

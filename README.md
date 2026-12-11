@@ -89,6 +89,26 @@ Facturas fiscales con ISV del 15 %.
 - Reglas en `app/Services/FacturaService.php`; listado en `app/Queries/FacturaQuery.php`.
 - Demostración: 10 facturas (`FacturasSeeder`): pagadas, emitidas y una anulada, con órdenes enviadas y entregadas.
 
+### 3. Reposición de inventario (`/reposiciones`, `/api/reposiciones`)
+
+Entradas de ejemplares físicos recibidos de un proveedor.
+
+- **Registrar:** proveedor activo, libro físico o híbrido (los solo digitales no se reponen), cantidad,
+  costo unitario, documento del proveedor y fecha de recepción (no futura). Queda en BORRADOR con
+  número `REP-00000001`; el costo total lo calcula la base de datos. Un mismo documento del
+  proveedor no puede registrar dos veces el mismo libro.
+- **Confirmar** (BORRADOR → CONFIRMADA): suma las existencias del libro y envía un correo
+  («ya está disponible») a cada cliente en **lista de espera** de ese libro, que pasa a NOTIFICADO.
+  Los correos salen después de guardar; si el servidor de correo falla, queda registrado en el log.
+- **Anular:** un borrador sin efecto; una entrada confirmada resta lo que sumó, salvo que esos
+  ejemplares ya se hayan vendido.
+- **Editar** solo en borrador; **eliminar** (borrado suave) solo borradores o anuladas.
+- **Búsqueda:** número de entrada, documento, título, ISBN o proveedor. **Filtros:** estado, proveedor y fechas de recepción.
+- Reglas en `app/Services/ReposicionService.php`; correo en `app/Mail/LibroDisponibleMail.php`.
+  Con `MAIL_MAILER=log` (por defecto) los correos se escriben en `storage/logs/laravel.log`.
+- Demostración: 16 entradas (`ReposicionesSeeder`). «Centroamérica en el siglo XIX» está agotado
+  y tiene una entrada en borrador lista para confirmar en vivo.
+
 ## Modelo de datos
 
 Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
@@ -174,7 +194,8 @@ transiciones de estado, ISV, licencias de lectura y anulación).
 Importe `docs/postman/coleccion.json`, ajuste `base_url` (por defecto
 `http://127.0.0.1:8000/api`) y ejecute **Autenticación › Iniciar sesión**, que ya trae el
 usuario de demostración: el script guarda el token en la variable `token` para las demás
-peticiones. **Crear orden** guarda `ordenVentaId` y **Emitir factura** guarda `facturaId` para
+peticiones. **Crear orden** guarda `ordenVentaId` y **Emitir factura** guarda `facturaId` y **Crear entrada** guarda
+`reposicionInventarioId` para
 las peticiones siguientes de cada carpeta.
 Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los errores
 (401, 404, 422).
@@ -194,5 +215,12 @@ Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los 
 | POST | `/api/facturas/{id}/pagar` | 200, 422 si no está emitida |
 | POST | `/api/facturas/{id}/anular` | 200, 422 sin motivo o ya anulada |
 | DELETE | `/api/facturas/{id}` | 204, 422 si no está anulada |
+| GET | `/api/reposiciones?q=&estado=&proveedor=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/reposiciones` | 201 borrador, 422 validación, documento repetido o libro digital |
+| GET | `/api/reposiciones/{id}` | 200, 404 |
+| PUT | `/api/reposiciones/{id}` | 200, 422 si no es borrador |
+| POST | `/api/reposiciones/{id}/confirmar` | 200 con `clientesAvisados`, 422 si no es borrador |
+| POST | `/api/reposiciones/{id}/anular` | 200, 422 ya anulada o ejemplares vendidos |
+| DELETE | `/api/reposiciones/{id}` | 204, 422 si está confirmada |
 
 Todas exigen `Authorization: Bearer {token}` (401 sin él) y permiten 60 solicitudes por minuto (429).

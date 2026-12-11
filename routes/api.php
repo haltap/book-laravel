@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FacturaController;
 use App\Http\Controllers\Api\OrdenVentaController;
+use App\Http\Controllers\Api\ReposicionController;
 use Illuminate\Support\Facades\Route;
 
 // Laravel agrega el prefijo /api a todas las rutas de este archivo.
@@ -37,4 +38,16 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/facturas/{factura}/anular', [FacturaController::class, 'anular'])
         ->whereNumber('factura')
         ->name('api.facturas.anular');
+
+    // Módulo 3: reposición de inventario.
+    Route::apiResource('reposiciones', ReposicionController::class)
+        ->parameters(['reposiciones' => 'reposicion'])
+        ->whereNumber('reposicion')
+        ->names('api.reposiciones');
+    Route::post('/reposiciones/{reposicion}/confirmar', [ReposicionController::class, 'confirmar'])
+        ->whereNumber('reposicion')
+        ->name('api.reposiciones.confirmar');
+    Route::post('/reposiciones/{reposicion}/anular', [ReposicionController::class, 'anular'])
+        ->whereNumber('reposicion')
+        ->name('api.reposiciones.anular');
 });

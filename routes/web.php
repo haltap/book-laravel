@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\OrdenVentaController;
+use App\Http\Controllers\Web\ReposicionController;
 use Illuminate\Support\Facades\Route;
 
 // Solo visitantes sin sesión.
@@ -37,4 +38,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/facturas/{factura}/anular', [FacturaController::class, 'anular'])
         ->whereNumber('factura')
         ->name('facturas.anular');
+
+    // Módulo 3: reposición de inventario.
+    Route::resource('reposiciones', ReposicionController::class)
+        ->parameters(['reposiciones' => 'reposicion'])
+        ->whereNumber('reposicion');
+    Route::post('/reposiciones/{reposicion}/confirmar', [ReposicionController::class, 'confirmar'])
+        ->whereNumber('reposicion')
+        ->name('reposiciones.confirmar');
+    Route::post('/reposiciones/{reposicion}/anular', [ReposicionController::class, 'anular'])
+        ->whereNumber('reposicion')
+        ->name('reposiciones.anular');
 });

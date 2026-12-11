@@ -15,5 +15,9 @@
             <h2 class="font-semibold">Facturación</h2>
             <p class="mt-1 text-sm text-stone-600">Emita facturas con ISV, registre pagos que activan la lectura digital y anule con motivo.</p>
         </a>
+        <a href="{{ route('reposiciones.index') }}" class="tarjeta block p-5 hover:border-amber-400">
+            <h2 class="font-semibold">Reposición de inventario</h2>
+            <p class="mt-1 text-sm text-stone-600">Registre entradas de proveedores; al confirmarlas suben las existencias y se avisa a la lista de espera.</p>
+        </a>
     </div>
 @endsection
