@@ -5,7 +5,7 @@
 @section('title', $editando ? "Editar {$entrada->numeroEntrada}" : 'Nueva entrada')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('reposiciones.index') }}" class="hover:underline">Reposición de inventario</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('reposiciones') }}" class="hover:underline">Reposición de inventario</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $editando ? "Editar entrada {$entrada->numeroEntrada}" : 'Nueva entrada de inventario' }}</h1>
     <p class="mt-1 text-sm text-stone-600">La entrada se guarda como borrador; las existencias se suman al confirmarla.</p>
 
@@ -42,7 +42,7 @@
                 <option value="">Seleccione…</option>
                 @foreach ($libros as $libro)
                     <option value="{{ $libro->libroId }}" @selected((string) old('libroId', $entrada->libroId) === (string) $libro->libroId)>
-                        {{ $libro->titulo }} — {{ $libro->isbn }} — {{ $libro->existenciasFisicas }} en existencia
+                        {{ $libro->titulo }} — {{ $libro->isbn }} — {{ $libro->textoExistencias }}
                     </option>
                 @endforeach
             </select>
@@ -68,7 +68,7 @@
         </div>
         <div class="flex flex-wrap items-end gap-2 sm:col-span-2">
             <button type="submit" class="boton-primario">{{ $editando ? 'Guardar cambios' : 'Guardar borrador' }}</button>
-            <a href="{{ $editando ? route('reposiciones.show', $entrada->reposicionInventarioId) : route('reposiciones.index') }}" class="boton-secundario">Cancelar</a>
+            <a href="{{ $editando ? route('reposiciones.show', $entrada->reposicionInventarioId) : \App\Support\Listado::url('reposiciones') }}" class="boton-secundario">Cancelar</a>
         </div>
     </form>
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\ReposicionController;
 use App\Http\Controllers\Web\SeguimientoController;
+use App\Http\Middleware\RecordarListado;
 use Illuminate\Support\Facades\Route;
 
 // Solo visitantes sin sesión.
@@ -17,7 +18,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Área privada: requiere sesión iniciada.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', RecordarListado::class])->group(function () {
     Route::get('/', fn () => redirect()->route('inicio'));
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');

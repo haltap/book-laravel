@@ -5,7 +5,7 @@
 @section('title', $editando ? "Editar {$seguimiento->codigoSolicitud}" : 'Nueva solicitud')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('seguimientos.index') }}" class="hover:underline">Favoritos y lista de espera</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('seguimientos') }}" class="hover:underline">Favoritos y lista de espera</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $editando ? "Editar solicitud {$seguimiento->codigoSolicitud}" : 'Nueva solicitud' }}</h1>
     <p class="mt-1 max-w-2xl text-sm text-stone-600">
         Favorito guarda cualquier libro. La lista de espera es para libros físicos agotados: el cliente recibe
@@ -24,7 +24,7 @@
         @if ($editando)
             @method('PUT')
             <div><p class="etiqueta">Cliente</p><p class="font-medium">{{ $seguimiento->cliente->nombreCompleto }}</p></div>
-            <div><p class="etiqueta">Libro</p><p class="font-medium">{{ $seguimiento->libro->titulo }} <span class="text-xs text-stone-500">({{ $seguimiento->libro->existenciasFisicas }} en existencia)</span></p></div>
+            <div><p class="etiqueta">Libro</p><p class="font-medium">{{ $seguimiento->libro->titulo }} <span class="text-xs text-stone-500">({{ $seguimiento->libro->textoExistencias }})</span></p></div>
         @else
             <div>
                 <label for="clienteId" class="etiqueta">Cliente <span class="text-red-700">*</span></label>
@@ -42,7 +42,7 @@
                     <option value="">Seleccione…</option>
                     @foreach ($libros as $libro)
                         <option value="{{ $libro->libroId }}" @selected((string) old('libroId') === (string) $libro->libroId)>
-                            {{ $libro->titulo }} — {{ $libro->formato->permiteFisico ? ($libro->existenciasFisicas > 0 ? $libro->existenciasFisicas.' en existencia' : 'agotado') : 'solo digital' }}
+                            {{ $libro->titulo }} — {{ $libro->textoExistencias }}
                         </option>
                     @endforeach
                 </select>
@@ -65,7 +65,7 @@
 
         <div class="flex flex-wrap gap-2 sm:col-span-2">
             <button type="submit" class="boton-primario">{{ $editando ? 'Guardar cambios' : 'Guardar solicitud' }}</button>
-            <a href="{{ $editando ? route('seguimientos.show', $seguimiento->seguimientoLibroId) : route('seguimientos.index') }}" class="boton-secundario">Cancelar</a>
+            <a href="{{ $editando ? route('seguimientos.show', $seguimiento->seguimientoLibroId) : \App\Support\Listado::url('seguimientos') }}" class="boton-secundario">Cancelar</a>
         </div>
     </form>
 @endsection

@@ -6,7 +6,7 @@
             <option value="">Seleccione…</option>
             @foreach ($libros as $libro)
                 <option value="{{ $libro->libroId }}" @selected((string) ($linea['libroId'] ?? '') === (string) $libro->libroId)>
-                    {{ $libro->titulo }} — {{ $libro->formato->nombre }}, L {{ number_format($libro->precioVenta, 2) }}@if ($libro->formato->permiteFisico), {{ $libro->existenciasFisicas }} en existencia @endif
+                    {{ $libro->titulo }} — {{ $libro->formato->nombre }}, L {{ number_format($libro->precioVenta, 2) }}— {{ $libro->textoExistencias }}
                 </option>
             @endforeach
         </select>

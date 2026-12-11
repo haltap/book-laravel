@@ -58,6 +58,13 @@ Todos los listados tienen búsqueda (`q`), al menos un filtro, paginación en el
 hay resultados. La tabla se actualiza sin recargar la página (300 ms después de escribir) y
 sigue funcionando sin JavaScript.
 
+Detalles de uso comunes a los módulos:
+
+- **Volver sin perder filtros:** desde un detalle o formulario, la ruta de navegación, **Cancelar** y
+  **Eliminar** regresan al listado con la búsqueda y los filtros que tenía (`app/Support/Listado.php`).
+- **Existencias claras** al elegir un libro: agotado, pocas unidades (3 o menos), cantidad o solo digital.
+- **Sin doble envío:** al guardar, el botón se bloquea y muestra «Procesando…».
+
 ### 1. Órdenes de venta (`/ordenes`, `/api/ordenes`)
 
 Pedidos de libros en modalidad física o digital.

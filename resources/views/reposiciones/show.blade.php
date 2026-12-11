@@ -5,7 +5,7 @@
 @section('title', "Entrada {$entrada->numeroEntrada}")
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('reposiciones.index') }}" class="hover:underline">Reposición de inventario</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('reposiciones') }}" class="hover:underline">Reposición de inventario</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
             Entrada {{ $entrada->numeroEntrada }} <x-estado-reposicion :estado="$entrada->estado" />
@@ -14,7 +14,7 @@
             @if ($codigo === EstadoReposicion::BORRADOR)
                 <a href="{{ route('reposiciones.edit', $entrada->reposicionInventarioId) }}" class="boton-secundario">Editar</a>
                 <form method="POST" action="{{ route('reposiciones.confirmar', $entrada->reposicionInventarioId) }}"
-                      data-confirmar="¿Confirmar la entrada? Se sumarán {{ $entrada->cantidadRecibida }} ejemplares de «{{ $entrada->libro->titulo }}» y se avisará a la lista de espera.">
+                      data-confirmar="¿Confirmar la entrada? Se {{ $entrada->cantidadRecibida === 1 ? 'sumará 1 ejemplar' : 'sumarán '.$entrada->cantidadRecibida.' ejemplares' }} de «{{ $entrada->libro->titulo }}» y se avisará a la lista de espera.">
                     @csrf
                     <button type="submit" class="boton-primario">Confirmar entrada</button>
                 </form>

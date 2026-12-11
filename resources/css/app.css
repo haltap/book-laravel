@@ -252,3 +252,5 @@
     .splash-personaje, .splash-sombra { display: none; }
     .con-splash .entrada-login { animation: none; }
 }
+
+button[aria-busy='true'] { cursor: progress; opacity: 0.7; }

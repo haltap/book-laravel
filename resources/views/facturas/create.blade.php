@@ -3,7 +3,7 @@
 @section('title', 'Emitir factura')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('facturas.index') }}" class="hover:underline">Facturación</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('facturas') }}" class="hover:underline">Facturación</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">Emitir factura</h1>
     <p class="mt-1 text-sm text-stone-600">Se factura una orden confirmada. El cliente, su RTN y los libros se copian de la orden; el ISV ({{ number_format($tasa, 0) }} %) lo calcula el sistema.</p>
 
@@ -50,7 +50,7 @@
             </div>
             <div class="flex flex-wrap gap-2 sm:col-span-2">
                 <button type="submit" class="boton-primario">Emitir factura</button>
-                <a href="{{ route('facturas.index') }}" class="boton-secundario">Cancelar</a>
+                <a href="{{ \App\Support\Listado::url('facturas') }}" class="boton-secundario">Cancelar</a>
             </div>
         </form>
     @endif

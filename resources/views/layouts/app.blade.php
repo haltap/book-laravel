@@ -28,7 +28,7 @@
                         <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>
                     </form>
                 </div>
-                <nav aria-label="Módulos" class="-mx-1 flex w-full gap-1 overflow-x-auto text-sm">
+                <nav aria-label="Módulos" class="-mx-1 flex w-full flex-wrap gap-1 text-sm">
                     @foreach ($menu as $item)
                         <a href="{{ route($item['ruta']) }}"
                            @class([

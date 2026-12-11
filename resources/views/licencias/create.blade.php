@@ -3,7 +3,7 @@
 @section('title', 'Nueva licencia')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('licencias.index') }}" class="hover:underline">Licencias de lectura</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('licencias') }}" class="hover:underline">Licencias de lectura</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">Otorgar licencia de lectura</h1>
     <p class="mt-1 max-w-2xl text-sm text-stone-600">
         Las licencias se crean solas al registrar el pago de una factura. Aquí aparecen las compras digitales
@@ -38,7 +38,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="submit" class="boton-primario">Otorgar licencia</button>
-                <a href="{{ route('licencias.index') }}" class="boton-secundario">Cancelar</a>
+                <a href="{{ \App\Support\Listado::url('licencias') }}" class="boton-secundario">Cancelar</a>
             </div>
         </form>
     @endif

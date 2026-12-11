@@ -175,7 +175,7 @@ class SeguimientoService
             throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» es solo digital: siempre está disponible, guárdelo como favorito."]);
         }
         if ($libro->existenciasFisicas > 0) {
-            throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» tiene {$libro->existenciasFisicas} ejemplares: no hace falta lista de espera."]);
+            throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» tiene {$libro->existenciasFisicas} ".($libro->existenciasFisicas === 1 ? 'ejemplar' : 'ejemplares').': no hace falta lista de espera.']);
         }
     }
 

@@ -4,7 +4,7 @@
 
 @section('content')
     <nav class="text-sm text-stone-600">
-        <a href="{{ route('licencias.index') }}" class="hover:underline">Licencias de lectura</a> /
+        <a href="{{ \App\Support\Listado::url('licencias') }}" class="hover:underline">Licencias de lectura</a> /
         <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="hover:underline">{{ $licencia->codigoLicencia }}</a> /
     </nav>
     <div class="mt-1 flex flex-wrap items-end justify-between gap-3">

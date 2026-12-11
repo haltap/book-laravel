@@ -14,6 +14,9 @@ class Libro extends ModelBase
 
     public const AGOTADO = 'AGOTADO';
 
+    /** Con esta cantidad o menos se avisa que quedan pocos ejemplares. */
+    public const POCAS_UNIDADES = 3;
+
     protected $table = 'libros';
 
     protected $primaryKey = 'libroId';
@@ -71,5 +74,16 @@ class Libro extends ModelBase
         return Attribute::get(fn () => $this->formato?->permiteFisico && $this->existenciasFisicas === 0
             ? self::AGOTADO
             : self::DISPONIBLE);
+    }
+
+    /** Texto para listas de selección: distingue agotado, pocas unidades y solo digital. */
+    protected function textoExistencias(): Attribute
+    {
+        return Attribute::get(fn () => match (true) {
+            ! $this->formato?->permiteFisico => 'solo digital',
+            $this->existenciasFisicas === 0 => 'agotado',
+            $this->existenciasFisicas <= self::POCAS_UNIDADES => 'pocas unidades: '.$this->existenciasFisicas,
+            default => $this->existenciasFisicas.' en existencia',
+        });
     }
 }

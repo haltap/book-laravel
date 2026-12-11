@@ -14,6 +14,7 @@ use App\Models\Libro;
 use App\Models\SeguimientoLibro;
 use App\Queries\SeguimientoQuery;
 use App\Services\SeguimientoService;
+use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -93,7 +94,7 @@ class SeguimientoController extends Controller
         $codigo = SeguimientoLibro::findOrFail($seguimiento)->codigoSolicitud;
         $this->servicio->eliminar($seguimiento);
 
-        return redirect()->route('seguimientos.index')->with('status', "Solicitud {$codigo} eliminada.");
+        return redirect()->to(Listado::primeraPagina('seguimientos'))->with('status', "Solicitud {$codigo} eliminada.");
     }
 
     private function destino(SeguimientoLibro $seguimiento): string

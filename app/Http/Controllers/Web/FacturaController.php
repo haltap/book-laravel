@@ -15,6 +15,7 @@ use App\Models\Factura;
 use App\Models\OrdenVenta;
 use App\Queries\FacturaQuery;
 use App\Services\FacturaService;
+use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -115,6 +116,6 @@ class FacturaController extends Controller
         $numero = Factura::findOrFail($factura)->numeroFactura;
         $this->servicio->eliminar($factura);
 
-        return redirect()->route('facturas.index')->with('status', "Factura {$numero} eliminada.");
+        return redirect()->to(Listado::primeraPagina('facturas'))->with('status', "Factura {$numero} eliminada.");
     }
 }

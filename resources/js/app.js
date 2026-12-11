@@ -28,3 +28,36 @@ document.addEventListener('click', event => {
     form.dispatchEvent(new Event('reset'));
     form.querySelector('[name="q"]')?.focus();
 });
+
+// Mientras se envía un formulario que modifica datos, se bloquea su botón y se
+// avisa «Procesando…» (evita el doble envío). El registro va después de la
+// confirmación para no bloquear nada si el usuario la cancela.
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (event.defaultPrevented || form.method !== 'post') return;
+    if (form.dataset.enviando) {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.enviando = '1';
+    const boton = event.submitter;
+    if (!boton) return;
+    // En el siguiente ciclo: el navegador ya recogió los datos del formulario.
+    setTimeout(() => {
+        boton.dataset.texto = boton.textContent;
+        boton.textContent = 'Procesando…';
+        boton.setAttribute('aria-busy', 'true');
+        boton.disabled = true;
+    });
+});
+
+// Al volver con «atrás» el navegador puede restaurar la página con el botón bloqueado.
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-enviando]').forEach(form => delete form.dataset.enviando);
+    document.querySelectorAll('button[data-texto]').forEach(boton => {
+        boton.textContent = boton.dataset.texto;
+        boton.removeAttribute('aria-busy');
+        boton.disabled = false;
+        delete boton.dataset.texto;
+    });
+});

@@ -3,7 +3,7 @@
 @section('title', "Orden {$orden->numeroOrden}")
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('ordenes.index') }}" class="hover:underline">Órdenes de venta</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('ordenes') }}" class="hover:underline">Órdenes de venta</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 class="flex items-center gap-3 text-2xl font-semibold tracking-tight">
             Orden {{ $orden->numeroOrden }} <x-estado-orden :estado="$orden->estado" />

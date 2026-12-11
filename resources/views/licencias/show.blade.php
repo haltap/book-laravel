@@ -5,7 +5,7 @@
 @section('title', "Licencia {$licencia->codigoLicencia}")
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('licencias.index') }}" class="hover:underline">Licencias de lectura</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('licencias') }}" class="hover:underline">Licencias de lectura</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
             Licencia {{ $licencia->codigoLicencia }} <x-estado-licencia :estado="$licencia->estado" />

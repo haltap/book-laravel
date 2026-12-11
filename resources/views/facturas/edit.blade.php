@@ -3,7 +3,7 @@
 @section('title', "Corregir {$factura->numeroFactura}")
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('facturas.index') }}" class="hover:underline">Facturación</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('facturas') }}" class="hover:underline">Facturación</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">Corregir factura {{ $factura->numeroFactura }}</h1>
     <p class="mt-1 text-sm text-stone-600">Los montos no se modifican. Para cambiarlos, anule la factura y emita otra.</p>
 

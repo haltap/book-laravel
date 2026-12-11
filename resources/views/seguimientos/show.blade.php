@@ -8,7 +8,7 @@
 @section('title', "Solicitud {$seguimiento->codigoSolicitud}")
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('seguimientos.index') }}" class="hover:underline">Favoritos y lista de espera</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('seguimientos') }}" class="hover:underline">Favoritos y lista de espera</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
             Solicitud {{ $seguimiento->codigoSolicitud }} <x-estado-notificacion :estado="$seguimiento->estadoNotificacion" />

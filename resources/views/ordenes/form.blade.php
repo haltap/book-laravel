@@ -17,7 +17,7 @@
 @section('title', $editando ? "Editar {$orden->numeroOrden}" : 'Nueva orden')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ route('ordenes.index') }}" class="hover:underline">Órdenes de venta</a> /</nav>
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('ordenes') }}" class="hover:underline">Órdenes de venta</a> /</nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $editando ? "Editar orden {$orden->numeroOrden}" : 'Nueva orden de venta' }}</h1>
 
     @if ($errors->any())
@@ -75,7 +75,7 @@
 
         <div class="flex flex-wrap gap-2">
             <button type="submit" class="boton-primario">{{ $editando ? 'Guardar cambios' : 'Crear orden' }}</button>
-            <a href="{{ $editando ? route('ordenes.show', $orden->ordenVentaId) : route('ordenes.index') }}" class="boton-secundario">Cancelar</a>
+            <a href="{{ $editando ? route('ordenes.show', $orden->ordenVentaId) : \App\Support\Listado::url('ordenes') }}" class="boton-secundario">Cancelar</a>
         </div>
     </form>
 @endsection

@@ -11,6 +11,7 @@ use App\Models\Catalogos\EstadoLicencia;
 use App\Models\LicenciaLectura;
 use App\Queries\LicenciaQuery;
 use App\Services\LicenciaService;
+use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -100,7 +101,7 @@ class LicenciaController extends Controller
         $codigo = LicenciaLectura::findOrFail($licencia)->codigoLicencia;
         $this->servicio->eliminar($licencia);
 
-        return redirect()->route('licencias.index')->with('status', "Licencia {$codigo} eliminada.");
+        return redirect()->to(Listado::primeraPagina('licencias'))->with('status', "Licencia {$codigo} eliminada.");
     }
 
     /** Lector virtual: valida en el servidor (403 si no puede leer) y registra el acceso. */

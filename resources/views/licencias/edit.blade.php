@@ -4,7 +4,7 @@
 
 @section('content')
     <nav class="text-sm text-stone-600">
-        <a href="{{ route('licencias.index') }}" class="hover:underline">Licencias de lectura</a> /
+        <a href="{{ \App\Support\Listado::url('licencias') }}" class="hover:underline">Licencias de lectura</a> /
         <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="hover:underline">{{ $licencia->codigoLicencia }}</a> /
     </nav>
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">Registrar avance de lectura</h1>

@@ -15,6 +15,7 @@ use App\Models\Libro;
 use App\Models\OrdenVenta;
 use App\Queries\OrdenVentaQuery;
 use App\Services\OrdenVentaService;
+use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -97,7 +98,7 @@ class OrdenVentaController extends Controller
         $numero = OrdenVenta::findOrFail($orden)->numeroOrden;
         $this->servicio->eliminar($orden);
 
-        return redirect()->route('ordenes.index')->with('status', "Orden {$numero} eliminada.");
+        return redirect()->to(Listado::primeraPagina('ordenes'))->with('status', "Orden {$numero} eliminada.");
     }
 
     /** @return array<string, mixed> listas para los selects del formulario */

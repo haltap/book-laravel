@@ -13,6 +13,7 @@ use App\Models\Proveedor;
 use App\Models\ReposicionInventario;
 use App\Queries\ReposicionQuery;
 use App\Services\ReposicionService;
+use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -80,7 +81,7 @@ class ReposicionController extends Controller
     public function confirmar(int $reposicion): RedirectResponse
     {
         [$entrada, $avisados] = $this->servicio->confirmar($reposicion);
-        $mensaje = "Entrada {$entrada->numeroEntrada} confirmada: «{$entrada->libro->titulo}» ahora tiene {$entrada->libro->existenciasFisicas} ejemplares.";
+        $mensaje = "Entrada {$entrada->numeroEntrada} confirmada: «{$entrada->libro->titulo}» ahora tiene {$entrada->libro->existenciasFisicas} ".($entrada->libro->existenciasFisicas === 1 ? 'ejemplar.' : 'ejemplares.');
         if ($avisados > 0) {
             $mensaje .= " Se avisó por correo a {$avisados} ".($avisados === 1 ? 'cliente' : 'clientes').' en lista de espera.';
         }
@@ -101,7 +102,7 @@ class ReposicionController extends Controller
         $numero = ReposicionInventario::findOrFail($reposicion)->numeroEntrada;
         $this->servicio->eliminar($reposicion);
 
-        return redirect()->route('reposiciones.index')->with('status', "Entrada {$numero} eliminada.");
+        return redirect()->to(Listado::primeraPagina('reposiciones'))->with('status', "Entrada {$numero} eliminada.");
     }
 
     /** @return array<string, mixed> */
@@ -112,7 +113,7 @@ class ReposicionController extends Controller
                 ->orderBy('razonSocial')->get(['proveedorId', 'codigo', 'razonSocial']),
             // Solo libros con formato físico o híbrido.
             'libros' => Libro::whereHas('formato', fn ($q) => $q->where('permiteFisico', true))
-                ->orderBy('titulo')->get(['libroId', 'titulo', 'isbn', 'existenciasFisicas']),
+                ->orderBy('titulo')->with('formato')->get(['libroId', 'titulo', 'isbn', 'formatoLibroId', 'existenciasFisicas']),
         ];
     }
 }
