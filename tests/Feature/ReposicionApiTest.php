@@ -57,7 +57,7 @@ class ReposicionApiTest extends TestCase
             'estadoNotificacionId' => EstadoNotificacion::idDe(EstadoNotificacion::PENDIENTE),
             'fechaRegistro' => now(),
         ]);
-        $seguimiento->codigoSolicitud = 'SOL-'.$cliente->clienteId.'-'.$tipo;
+        $seguimiento->codigoSolicitud = 'SOL-T'.$cliente->clienteId.'-'.$tipo;
         $seguimiento->save();
 
         return $seguimiento;
@@ -72,7 +72,7 @@ class ReposicionApiTest extends TestCase
     public function test_lista_con_busqueda_filtros_y_paginacion(): void
     {
         $this->getJson('/api/reposiciones?per_page=10')->assertOk()
-            ->assertJsonPath('meta.total', ReposicionesSeeder::TOTAL)->assertJsonCount(10, 'data');
+            ->assertJsonPath('meta.total', ReposicionInventario::count())->assertJsonCount(10, 'data');
 
         $borradores = ReposicionInventario::whereHas('estado', fn ($q) => $q->where('codigo', EstadoReposicion::BORRADOR))->count();
         $this->getJson('/api/reposiciones?estado=BORRADOR')->assertOk()->assertJsonPath('meta.total', $borradores);
@@ -92,9 +92,10 @@ class ReposicionApiTest extends TestCase
     {
         $libro = $this->libro('El vampiro');
 
+        $siguiente = ReposicionInventario::count() + 1;
         $this->postJson('/api/reposiciones', $this->datos())
             ->assertCreated()
-            ->assertJsonPath('data.numeroEntrada', 'REP-'.str_pad((string) (ReposicionesSeeder::TOTAL + 1), 8, '0', STR_PAD_LEFT))
+            ->assertJsonPath('data.numeroEntrada', 'REP-'.str_pad((string) $siguiente, 8, '0', STR_PAD_LEFT))
             ->assertJsonPath('data.estado.codigo', EstadoReposicion::BORRADOR)
             ->assertJsonPath('data.costoTotal', '1806.00');
 
@@ -121,22 +122,26 @@ class ReposicionApiTest extends TestCase
     {
         Mail::fake();
         $libro = $this->libro(ReposicionesSeeder::LIBRO_EN_BORRADOR);
-        [$ana, $beto] = Cliente::orderBy('clienteId')->take(2)->get();
-        $espera = $this->seguimiento($libro, $ana, TipoSeguimiento::EN_ESPERA);
-        $favorito = $this->seguimiento($libro, $beto, TipoSeguimiento::FAVORITO);
+        $enEspera = SeguimientoLibro::where('libroId', $libro->libroId)
+            ->where('tipoSeguimientoId', TipoSeguimiento::idDe(TipoSeguimiento::EN_ESPERA))
+            ->where('estadoNotificacionId', EstadoNotificacion::idDe(EstadoNotificacion::PENDIENTE))->get();
+        $this->assertGreaterThan(0, $enEspera->count());
+        $favorito = $this->seguimiento($libro, Cliente::whereNotIn('clienteId', $enEspera->pluck('clienteId'))->firstOrFail(), TipoSeguimiento::FAVORITO);
         $entrada = ReposicionInventario::where('libroId', $libro->libroId)->firstOrFail();
 
         $this->postJson("/api/reposiciones/{$entrada->reposicionInventarioId}/confirmar")
             ->assertOk()
             ->assertJsonPath('data.estado.codigo', EstadoReposicion::CONFIRMADA)
             ->assertJsonPath('data.libro.existenciasFisicas', 10)
-            ->assertJsonPath('data.clientesAvisados', 1);
+            ->assertJsonPath('data.clientesAvisados', $enEspera->count());
 
-        $this->assertSame(EstadoNotificacion::idDe(EstadoNotificacion::NOTIFICADO), $espera->fresh()->estadoNotificacionId);
-        $this->assertNotNull($espera->fresh()->fechaEnvioCorreo);
+        foreach ($enEspera as $espera) {
+            $this->assertSame(EstadoNotificacion::idDe(EstadoNotificacion::NOTIFICADO), $espera->fresh()->estadoNotificacionId);
+            $this->assertNotNull($espera->fresh()->fechaEnvioCorreo);
+            Mail::assertSent(LibroDisponibleMail::class, fn ($correo) => $correo->hasTo($espera->cliente->correo));
+        }
         $this->assertSame(EstadoNotificacion::idDe(EstadoNotificacion::PENDIENTE), $favorito->fresh()->estadoNotificacionId);
-        Mail::assertSent(LibroDisponibleMail::class, fn ($correo) => $correo->hasTo($ana->correo));
-        Mail::assertSentCount(1);
+        Mail::assertSentCount($enEspera->count());
 
         $this->postJson("/api/reposiciones/{$entrada->reposicionInventarioId}/confirmar")
             ->assertUnprocessable()->assertJsonValidationErrors(['estado']);

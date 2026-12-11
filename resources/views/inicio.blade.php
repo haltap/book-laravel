@@ -23,5 +23,9 @@
             <h2 class="font-semibold">Licencias de lectura</h2>
             <p class="mt-1 text-sm text-stone-600">Acceso a los libros digitales pagados: lector virtual protegido, avance de lectura y revocación.</p>
         </a>
+        <a href="{{ route('seguimientos.index') }}" class="tarjeta block p-5 hover:border-amber-400">
+            <h2 class="font-semibold">Favoritos y lista de espera</h2>
+            <p class="mt-1 text-sm text-stone-600">Libros guardados por los clientes y aviso por correo cuando un agotado vuelve al inventario.</p>
+        </a>
     </div>
 @endsection

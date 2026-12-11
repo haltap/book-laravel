@@ -44,6 +44,11 @@
             "key": "licenciaLecturaId",
             "value": "1",
             "type": "string"
+        },
+        {
+            "key": "seguimientoLibroId",
+            "value": "1",
+            "type": "string"
         }
     ],
     "item": [
@@ -3354,6 +3359,656 @@
                                 }
                             ],
                             "body": "{\n    \"message\": \"Solo se elimina una licencia revocada.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se elimina una licencia revocada.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Favoritos y lista de espera",
+            "description": "Módulo 5. Libros que el cliente guarda (FAVORITO) o espera (EN_ESPERA).\n\nUna solicitud por cliente, libro y tipo (SOL-########); si se eliminó y se vuelve a agregar, se restaura con su mismo código. EN_ESPERA solo admite libros físicos agotados.\nEstado del aviso: PENDIENTE → NOTIFICADO al confirmar una reposición del libro (correo automático) o con «avisar» si ya hay existencias; COMPRADO cuando el cliente paga ese libro.\nEditar cambia el tipo y reinicia el aviso. Eliminar es borrado suave.",
+            "item": [
+                {
+                    "name": "Listar solicitudes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos?q=&tipo=EN_ESPERA&estado=PENDIENTE&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "tipo",
+                                    "value": "EN_ESPERA"
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "PENDIENTE"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-09-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros opcionales: q (solicitud, cliente, correo, título o ISBN; máx. 100), tipo (FAVORITO, EN_ESPERA), estado (PENDIENTE, NOTIFICADO, COMPRADO), fecha_desde, fecha_hasta (registro, AAAA-MM-DD), page, per_page (10, 15, 25 o 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista filtrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos?q=&tipo=EN_ESPERA&estado=PENDIENTE&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": ""
+                                        },
+                                        {
+                                            "key": "tipo",
+                                            "value": "EN_ESPERA"
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "PENDIENTE"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-09-01"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "10"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"seguimientoLibroId\": 35,\n            \"codigoSolicitud\": \"SOL-00000035\",\n            \"tipo\": {\n                \"codigo\": \"EN_ESPERA\",\n                \"nombre\": \"En espera de existencias\"\n            },\n            \"estadoNotificacion\": {\n                \"codigo\": \"PENDIENTE\",\n                \"nombre\": \"Pendiente\"\n            },\n            \"cliente\": {\n                \"clienteId\": 25,\n                \"codigo\": \"CLI-000025\",\n                \"nombreCompleto\": \"Fátima Andino Flores\",\n                \"correo\": \"fatima.andino25@correo.test\"\n            },\n            \"libro\": {\n                \"libroId\": 5,\n                \"isbn\": \"9789992600005\",\n                \"titulo\": \"Laravel paso a paso\",\n                \"existenciasFisicas\": 4\n            },\n            \"fechaRegistro\": \"2026-12-10T20:24:08-06:00\",\n            \"fechaEnvioCorreo\": null\n        },\n        {\n            \"seguimientoLibroId\": 31,\n            \"codigoSolicitud\": \"SOL-00000031\",\n            \"tipo\": {\n                \"codigo\": \"EN_ESPERA\",\n                \"nombre\": \"En espera de existencias\"\n            },\n            \"estadoNotificacion\": {\n                \"codigo\": \"PENDIENTE\",\n                \"nombre\": \"Pendiente\"\n            },\n            \"cliente\": {\n                \"clienteId\": 7,\n                \"codigo\": \"CLI-000007\",\n                \"nombreCompleto\": \"Daniela Flores Matute\",\n                \"correo\": \"daniela.flores7@correo.test\"\n            },\n            \"libro\": {\n                \"libroId\": 10,\n                \"isbn\": \"9789992600010\",\n                \"titulo\": \"Centroamérica en el siglo XIX\",\n                \"existenciasFisicas\": 0\n            },\n            \"fechaRegistro\": \"2026-11-29T11:15:00-06:00\",\n            \"fechaEnvioCorreo\": null\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"path\": \"http://127.0.0.1:8765/api/seguimientos\",\n        \"per_page\": 10,\n        \"to\": 8,\n        \"total\": 8\n    }\n}"
+                        },
+                        {
+                            "name": "422 Filtros no válidos",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos?tipo=DESEO&per_page=7",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "tipo",
+                                            "value": "DESEO"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "7"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El valor seleccionado en registros por página no es válido. (y 1 error más)\",\n    \"errors\": {\n        \"per_page\": [\n            \"El valor seleccionado en registros por página no es válido.\"\n        ],\n        \"tipo\": [\n            \"El valor seleccionado en tipo no es válido.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear solicitud",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos"
+                            ]
+                        },
+                        "description": "Agrega el libro a favoritos o a la lista de espera del cliente. 201 al crear; 422 si ya existe o si pide lista de espera de un libro con existencias o solo digital. El script guarda seguimientoLibroId.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": 1,\n    \"libroId\": 10,\n    \"tipo\": \"FAVORITO\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"libroId\": 10,\n    \"tipo\": \"EN_ESPERA\"\n}"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"seguimientoLibroId\": 36,\n        \"codigoSolicitud\": \"SOL-00000036\",\n        \"tipo\": {\n            \"codigo\": \"EN_ESPERA\",\n            \"nombre\": \"En espera de existencias\"\n        },\n        \"estadoNotificacion\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\",\n            \"correo\": \"carla.rivera1@correo.test\"\n        },\n        \"libro\": {\n            \"libroId\": 10,\n            \"isbn\": \"9789992600010\",\n            \"titulo\": \"Centroamérica en el siglo XIX\",\n            \"existenciasFisicas\": 0\n        },\n        \"fechaRegistro\": \"2026-12-10T20:24:14-06:00\",\n        \"fechaEnvioCorreo\": null\n    }\n}"
+                        },
+                        {
+                            "name": "422 Ya existe",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"libroId\": 10,\n    \"tipo\": \"EN_ESPERA\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El cliente ya tiene ese libro en lista de espera.\",\n    \"errors\": {\n        \"libroId\": [\n            \"El cliente ya tiene ese libro en lista de espera.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "422 Libro con existencias",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"libroId\": 3,\n    \"tipo\": \"EN_ESPERA\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"«El vampiro» tiene 6 ejemplares: no hace falta lista de espera.\",\n    \"errors\": {\n        \"tipo\": [\n            \"«El vampiro» tiene 6 ejemplares: no hace falta lista de espera.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('seguimientoLibroId', pm.response.json().data.seguimientoLibroId);",
+                                    "}",
+                                    "pm.test('Crea la solicitud', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver solicitud",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos/{{seguimientoLibroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos",
+                                "{{seguimientoLibroId}}"
+                            ]
+                        },
+                        "description": "Detalle con cliente (y su correo), libro con existencias, tipo y estado del aviso. 404 si no existe o fue eliminada."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/36",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "36"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"seguimientoLibroId\": 36,\n        \"codigoSolicitud\": \"SOL-00000036\",\n        \"tipo\": {\n            \"codigo\": \"EN_ESPERA\",\n            \"nombre\": \"En espera de existencias\"\n        },\n        \"estadoNotificacion\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\",\n            \"correo\": \"carla.rivera1@correo.test\"\n        },\n        \"libro\": {\n            \"libroId\": 10,\n            \"isbn\": \"9789992600010\",\n            \"titulo\": \"Centroamérica en el siglo XIX\",\n            \"existenciasFisicas\": 0\n        },\n        \"fechaRegistro\": \"2026-12-10T20:24:14-06:00\",\n        \"fechaEnvioCorreo\": null\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\SeguimientoLibro] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Cambiar tipo",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos/{{seguimientoLibroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos",
+                                "{{seguimientoLibroId}}"
+                            ]
+                        },
+                        "description": "Cambia entre FAVORITO y EN_ESPERA (con las mismas reglas) y reinicia el aviso a PENDIENTE.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"tipo\": \"FAVORITO\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizada",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/36",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "36"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"tipo\": \"FAVORITO\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"seguimientoLibroId\": 36,\n        \"codigoSolicitud\": \"SOL-00000036\",\n        \"tipo\": {\n            \"codigo\": \"FAVORITO\",\n            \"nombre\": \"Favorito\"\n        },\n        \"estadoNotificacion\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\",\n            \"correo\": \"carla.rivera1@correo.test\"\n        },\n        \"libro\": {\n            \"libroId\": 10,\n            \"isbn\": \"9789992600010\",\n            \"titulo\": \"Centroamérica en el siglo XIX\",\n            \"existenciasFisicas\": 0\n        },\n        \"fechaRegistro\": \"2026-12-10T20:24:14-06:00\",\n        \"fechaEnvioCorreo\": null\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Avisar disponibilidad",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos/{{seguimientoLibroId}}/avisar",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos",
+                                "{{seguimientoLibroId}}",
+                                "avisar"
+                            ]
+                        },
+                        "description": "Envía el correo «ya está disponible» a una solicitud EN_ESPERA PENDIENTE cuyo libro ya tiene existencias; pasa a NOTIFICADO. 422 si el libro sigue agotado o no aplica."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Avisado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/35/avisar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "35",
+                                        "avisar"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"seguimientoLibroId\": 35,\n        \"codigoSolicitud\": \"SOL-00000035\",\n        \"tipo\": {\n            \"codigo\": \"EN_ESPERA\",\n            \"nombre\": \"En espera de existencias\"\n        },\n        \"estadoNotificacion\": {\n            \"codigo\": \"NOTIFICADO\",\n            \"nombre\": \"Notificado\"\n        },\n        \"cliente\": {\n            \"clienteId\": 25,\n            \"codigo\": \"CLI-000025\",\n            \"nombreCompleto\": \"Fátima Andino Flores\",\n            \"correo\": \"fatima.andino25@correo.test\"\n        },\n        \"libro\": {\n            \"libroId\": 5,\n            \"isbn\": \"9789992600005\",\n            \"titulo\": \"Laravel paso a paso\",\n            \"existenciasFisicas\": 4\n        },\n        \"fechaRegistro\": \"2026-12-10T20:24:08-06:00\",\n        \"fechaEnvioCorreo\": \"2026-12-10T20:24:18-06:00\"\n    }\n}"
+                        },
+                        {
+                            "name": "422 Libro agotado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/36/avisar",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "36",
+                                        "avisar"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"«Centroamérica en el siglo XIX» sigue agotado: se avisará al confirmar una reposición.\",\n    \"errors\": {\n        \"estado\": [\n            \"«Centroamérica en el siglo XIX» sigue agotado: se avisará al confirmar una reposición.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar solicitud",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/seguimientos/{{seguimientoLibroId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "seguimientos",
+                                "{{seguimientoLibroId}}"
+                            ]
+                        },
+                        "description": "Quita el libro de favoritos o de la lista de espera (borrado suave). 204 sin cuerpo."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/seguimientos/36",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "seguimientos",
+                                        "36"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [],
+                            "body": ""
                         }
                     ]
                 }

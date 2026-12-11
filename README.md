@@ -106,7 +106,7 @@ Entradas de ejemplares físicos recibidos de un proveedor.
 - **Búsqueda:** número de entrada, documento, título, ISBN o proveedor. **Filtros:** estado, proveedor y fechas de recepción.
 - Reglas en `app/Services/ReposicionService.php`; correo en `app/Mail/LibroDisponibleMail.php`.
   Con `MAIL_MAILER=log` (por defecto) los correos se escriben en `storage/logs/laravel.log`.
-- Demostración: 16 entradas (`ReposicionesSeeder`). «Centroamérica en el siglo XIX» está agotado
+- Demostración: 16 entradas (`ReposicionesSeeder`) y una más confirmada por `SeguimientosSeeder`. «Centroamérica en el siglo XIX» está agotado
   y tiene una entrada en borrador lista para confirmar en vivo.
 
 ### 4. Licencias de lectura (`/licencias`, `/api/licencias`)
@@ -128,6 +128,25 @@ Acceso de cada cliente a los libros digitales que compró. Una licencia por clie
 - Demostración: 21 licencias (`LicenciasSeeder`) con avances variados, dos revocadas y una eliminada
   (aparece en «Nueva licencia»). El seeder genera un PDF de muestra por libro digital
   (`app/Support/PdfMuestra.php`).
+
+### 5. Favoritos y lista de espera (`/seguimientos`, `/api/seguimientos`)
+
+Libros que cada cliente guarda (favorito) o espera (lista de espera). Una solicitud por cliente,
+libro y tipo, numerada `SOL-00000001`.
+
+- **Favorito:** cualquier libro. **Lista de espera:** solo libros físicos agotados (422 si hay
+  existencias o si es solo digital).
+- **Aviso por correo:** al confirmar una reposición del libro, cada solicitud en espera PENDIENTE
+  recibe «ya está disponible» y pasa a NOTIFICADO (`SeguimientoService`, usado también por la
+  reposición). **Avisar ahora** lo envía a mano si el libro ya tiene existencias.
+- Pagar una factura marca como COMPRADO el favorito o la espera de ese libro.
+- **Editar** cambia el tipo y reinicia el aviso; **eliminar** es borrado suave, y volver a agregar
+  el libro restaura la misma solicitud.
+- El listado muestra los **agotados más esperados**. **Búsqueda:** solicitud, cliente, correo,
+  título o ISBN. **Filtros:** tipo, estado del aviso y fechas de registro.
+- Demostración: 34 solicitudes (`SeguimientosSeeder`). «Introducción a la ciberseguridad» se repuso
+  y sus 3 clientes quedaron notificados; «Centroamérica en el siglo XIX» tiene 4 clientes esperando
+  y su reposición en borrador: confírmela en vivo y revise los correos en `storage/logs/laravel.log`.
 
 ## Modelo de datos
 
@@ -215,7 +234,8 @@ Importe `docs/postman/coleccion.json`, ajuste `base_url` (por defecto
 `http://127.0.0.1:8000/api`) y ejecute **Autenticación › Iniciar sesión**, que ya trae el
 usuario de demostración: el script guarda el token en la variable `token` para las demás
 peticiones. **Crear orden** guarda `ordenVentaId` y **Emitir factura** guarda `facturaId` y **Crear entrada** guarda
-`reposicionInventarioId` y **Otorgar licencia** guarda `licenciaLecturaId` para
+`reposicionInventarioId` y **Otorgar licencia** guarda `licenciaLecturaId` y **Crear solicitud** guarda
+`seguimientoLibroId` para
 las peticiones siguientes de cada carpeta.
 Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los errores
 (401, 403, 404, 422).
@@ -250,5 +270,11 @@ Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los 
 | POST | `/api/licencias/{id}/revocar` | 200, 422 ya revocada |
 | POST | `/api/licencias/{id}/reactivar` | 200, 422 factura no pagada |
 | DELETE | `/api/licencias/{id}` | 204, 422 si está activa |
+| GET | `/api/seguimientos?q=&tipo=&estado=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/seguimientos` | 201 creada, 422 repetida o espera de un libro disponible |
+| GET | `/api/seguimientos/{id}` | 200, 404 |
+| PUT | `/api/seguimientos/{id}` | 200 tipo cambiado, 422 reglas |
+| POST | `/api/seguimientos/{id}/avisar` | 200 correo enviado, 422 libro agotado o no aplica |
+| DELETE | `/api/seguimientos/{id}` | 204 |
 
 Todas exigen `Authorization: Bearer {token}` (401 sin él) y permiten 60 solicitudes por minuto (429).

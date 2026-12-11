@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\ReposicionController;
+use App\Http\Controllers\Web\SeguimientoController;
 use Illuminate\Support\Facades\Route;
 
 // Solo visitantes sin sesión.
@@ -67,4 +68,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/licencias/{licencia}/reactivar', [LicenciaController::class, 'reactivar'])
         ->whereNumber('licencia')
         ->name('licencias.reactivar');
+
+    // Módulo 5: favoritos y lista de espera.
+    Route::resource('seguimientos', SeguimientoController::class)
+        ->parameters(['seguimientos' => 'seguimiento'])
+        ->whereNumber('seguimiento');
+    Route::post('/seguimientos/{seguimiento}/avisar', [SeguimientoController::class, 'avisar'])
+        ->whereNumber('seguimiento')
+        ->name('seguimientos.avisar');
 });

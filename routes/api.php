@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\FacturaController;
 use App\Http\Controllers\Api\LicenciaController;
 use App\Http\Controllers\Api\OrdenVentaController;
 use App\Http\Controllers\Api\ReposicionController;
+use App\Http\Controllers\Api\SeguimientoController;
 use Illuminate\Support\Facades\Route;
 
 // Laravel agrega el prefijo /api a todas las rutas de este archivo.
@@ -66,4 +67,13 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/licencias/{licencia}/acceso', [LicenciaController::class, 'acceso'])
         ->whereNumber('licencia')
         ->name('api.licencias.acceso');
+
+    // Módulo 5: favoritos y lista de espera.
+    Route::apiResource('seguimientos', SeguimientoController::class)
+        ->parameters(['seguimientos' => 'seguimiento'])
+        ->whereNumber('seguimiento')
+        ->names('api.seguimientos');
+    Route::post('/seguimientos/{seguimiento}/avisar', [SeguimientoController::class, 'avisar'])
+        ->whereNumber('seguimiento')
+        ->name('api.seguimientos.avisar');
 });

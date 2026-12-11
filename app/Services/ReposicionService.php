@@ -2,17 +2,11 @@
 
 namespace App\Services;
 
-use App\Mail\LibroDisponibleMail;
-use App\Models\Catalogos\EstadoNotificacion;
 use App\Models\Catalogos\EstadoReposicion;
-use App\Models\Catalogos\TipoSeguimiento;
 use App\Models\Libro;
 use App\Models\ReposicionInventario;
 use App\Models\SecuenciaDocumento;
-use App\Models\SeguimientoLibro;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -26,7 +20,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ReposicionService
 {
-    public function __construct(private NumeracionService $numeracion) {}
+    public function __construct(
+        private NumeracionService $numeracion,
+        private SeguimientoService $seguimientos,
+    ) {}
 
     /** @param  array<string, mixed>  $datos */
     public function crear(array $datos): ReposicionInventario
@@ -79,33 +76,12 @@ class ReposicionService
             $entrada->save();
 
             // Lista de espera pendiente de ese libro: se marca como notificada.
-            $seguimientos = SeguimientoLibro::with(['cliente', 'libro'])
-                ->where('libroId', $libro->libroId)
-                ->where('tipoSeguimientoId', TipoSeguimiento::idDe(TipoSeguimiento::EN_ESPERA))
-                ->where('estadoNotificacionId', EstadoNotificacion::idDe(EstadoNotificacion::PENDIENTE))
-                ->lockForUpdate()
-                ->get();
-            foreach ($seguimientos as $seguimiento) {
-                $seguimiento->estadoNotificacionId = EstadoNotificacion::idDe(EstadoNotificacion::NOTIFICADO);
-                $seguimiento->fechaEnvioCorreo = now();
-                $seguimiento->save();
-            }
-
-            return $seguimientos;
+            return $this->seguimientos->prepararAvisos($libro->libroId);
         });
 
         // Los correos salen después de confirmar la transacción: si el servidor de
         // correo falla, las existencias ya quedaron sumadas y se registra el error.
-        foreach ($avisos as $seguimiento) {
-            try {
-                Mail::to($seguimiento->cliente->correo)->send(new LibroDisponibleMail($seguimiento));
-            } catch (\Throwable $e) {
-                Log::warning('No se pudo enviar el aviso de disponibilidad.', [
-                    'seguimiento' => $seguimiento->codigoSolicitud,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
+        $this->seguimientos->enviarAvisos($avisos);
 
         return [$this->cargar(ReposicionInventario::findOrFail($id)), $avisos->count()];
     }
