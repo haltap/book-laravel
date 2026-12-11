@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tienda\RegistroRequest;
 use App\Models\User;
+use App\Services\AccionPendiente;
 use App\Services\CarritoService;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
@@ -48,6 +49,10 @@ class CuentaController extends Controller
         $request->fulfill();
         if (! $request->user()->esAdmin()) {
             $carrito->fichaCliente($request->user());
+        }
+
+        if ($pendiente = app(AccionPendiente::class)->completar($request->user())) {
+            return $pendiente;
         }
 
         return redirect()->intended(route('tienda.index'))->with('status', 'Correo confirmado. Ya puede comprar.');

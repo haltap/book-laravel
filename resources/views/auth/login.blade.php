@@ -45,7 +45,8 @@
             </button>
         </form>
 
-        <p class="mt-4 text-center text-sm">¿No tiene cuenta? <a href="{{ route('registro') }}" class="font-medium text-amber-800 underline">Regístrese</a></p>
+        <p class="mt-4 text-center text-sm"><a href="{{ route('password.request') }}" class="text-amber-800 underline">¿Olvidó su contraseña?</a></p>
+        <p class="mt-2 text-center text-sm">¿No tiene cuenta? <a href="{{ route('registro') }}" class="font-medium text-amber-800 underline">Regístrese</a></p>
         <p class="mt-2 text-center text-sm"><a href="{{ route('tienda.index') }}" class="text-stone-600 underline">Seguir viendo el catálogo sin cuenta</a></p>
     </div>
 @endsection

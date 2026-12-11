@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\AccionPendiente;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Un visitante que quiso agregar o guardar un libro lo conserva al entrar.
+        $middleware->redirectGuestsTo(function (Request $request) {
+            AccionPendiente::recordar($request);
+
+            return route('login');
+        });
         // Quien ya inició sesión y visita /login o /registro va a su sección.
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->esAdmin() ? '/inicio' : '/');
     })

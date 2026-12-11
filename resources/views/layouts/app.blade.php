@@ -66,7 +66,7 @@
                         @if (auth()->user()->foto)
                             <img src="{{ route('perfil.foto') }}" alt="" class="size-8 rounded-full object-cover">
                         @endif
-                        <span class="hidden text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
+                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="rounded-lg px-3 py-2 font-medium text-stone-700 hover:bg-amber-50 aria-[current=page]:bg-amber-100 aria-[current=page]:text-amber-900">Mi cuenta</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>

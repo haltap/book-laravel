@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\AccionPendiente;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,18 +46,26 @@ class AuthController extends Controller
             $request->session()->forget('url.intended');
         }
 
+        if ($pendiente = app(AccionPendiente::class)->completar($request->user())) {
+            $request->session()->forget('url.intended');
+
+            return $pendiente;
+        }
+
         return redirect()->intended(route('tienda.index'));
     }
 
     /** POST /logout */
     public function destroy(Request $request): RedirectResponse
     {
+        $esAdmin = (bool) $request->user()?->esAdmin();
         Auth::guard('web')->logout();
 
         // Invalida la sesión y genera un nuevo token CSRF.
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        // El cliente vuelve a la tienda; el personal, al inicio de sesión.
+        return redirect()->route($esAdmin ? 'login' : 'tienda.index');
     }
 }

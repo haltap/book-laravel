@@ -4,11 +4,13 @@ use App\Catalogos\Catalogo;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarritoController;
 use App\Http\Controllers\Web\CatalogoController;
+use App\Http\Controllers\Web\ContrasenaController;
 use App\Http\Controllers\Web\CuentaController;
 use App\Http\Controllers\Web\EstanteriaController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
+use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\ReposicionController;
 use App\Http\Controllers\Web\SeguimientoController;
 use App\Http\Controllers\Web\TiendaController;
@@ -33,6 +35,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/registro', [CuentaController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('registro.store');
+    Route::controller(ContrasenaController::class)->group(function () {
+        Route::get('/olvide-contrasena', 'solicitar')->name('password.request');
+        Route::post('/olvide-contrasena', 'enviar')->middleware('throttle:3,1')->name('password.email');
+        Route::get('/restablecer-contrasena/{token}', 'formulario')->name('password.reset');
+        Route::post('/restablecer-contrasena', 'restablecer')->middleware('throttle:6,1')->name('password.update');
+    });
 });
 
 // Cualquier cuenta con sesión.
@@ -57,6 +65,12 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     Route::delete('/carrito/{linea}', [CarritoController::class, 'quitar'])->name('carrito.quitar');
     Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
     Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
+
+    Route::controller(PerfilController::class)->group(function () {
+        Route::get('/mi-cuenta', 'edit')->name('perfil.edit');
+        Route::put('/mi-cuenta', 'update')->name('perfil.update');
+        Route::put('/mi-cuenta/contrasena', 'contrasena')->middleware('throttle:6,1')->name('perfil.contrasena');
+    });
 
     // Estantería: libros digitales, facturas, favoritos y lista de espera propios.
     Route::controller(EstanteriaController::class)->group(function () {

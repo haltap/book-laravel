@@ -57,6 +57,13 @@ Cada cliente con el correo confirmado ve solo lo suyo:
 - **Favoritos y lista de espera:** se agregan desde la ficha del libro («Avisarme cuando haya
   existencias» aparece si está agotado).
 
+### Cuenta del cliente
+
+- **¿Olvidó su contraseña?** (en el login): enlace por correo de un solo uso, válido 60 minutos.
+- **Mi cuenta** (`/mi-cuenta`): nombre, teléfono, dirección, imagen y contraseña. El correo no cambia.
+- Si un visitante pulsa agregar o guardar, la acción se completa al iniciar sesión.
+- Al cerrar sesión, el cliente vuelve al catálogo y el personal al inicio de sesión.
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que
