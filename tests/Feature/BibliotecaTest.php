@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Libro;
 use App\Models\LicenciaLectura;
+use App\Models\OrdenVenta;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +39,7 @@ class BibliotecaTest extends TestCase
         $this->assertSame(["{$libro->libroId}-DIGITAL" => 1], session('carrito'));
         $this->get("/tienda/{$libro->libroId}")->assertSee('ya está en su', false)->assertDontSee('Agregar versión digital');
 
-        $this->post('/carrito/pedido')->assertRedirect(route('estanteria.biblioteca'));
+        $this->post('/carrito/pedido')->assertRedirect(route('pago.show', OrdenVenta::max('ordenVentaId')));
         $this->get('/mi-biblioteca')->assertOk()->assertSee('Esperando pago')->assertSee($libro->titulo);
         $this->post('/carrito', $datos)->assertSessionHasErrors('carrito');
         $this->get("/tienda/{$libro->libroId}")->assertSee('Se activará al registrar el pago')->assertDontSee('Agregar versión digital');

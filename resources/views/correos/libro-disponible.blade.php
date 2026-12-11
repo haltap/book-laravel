@@ -1,21 +1,25 @@
-<!DOCTYPE html>
-<html lang="es">
-<body style="margin:0;background:#FAF8F2;font-family:Arial,Helvetica,sans-serif;color:#1F3A26">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px">
-        <tr><td align="center">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:12px;padding:28px">
-                <tr><td>
-                    <p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.5px">B<span style="color:#B08968">.</span>O<span style="color:#B08968">.</span>O<span style="color:#B08968">.</span>K<span style="color:#B08968">.</span></p>
-                    <h1 style="font-size:18px;margin:20px 0 8px">Hola, {{ $seguimiento->cliente->nombreCompleto }}</h1>
-                    <p style="font-size:15px;line-height:1.6;margin:0 0 16px">
-                        El libro que esperaba volvió a nuestro inventario:
-                    </p>
-                    <p style="font-size:16px;font-weight:bold;margin:0 0 4px">{{ $seguimiento->libro->titulo }}</p>
-                    <p style="font-size:13px;color:#4f5f52;margin:0 0 20px">ISBN {{ $seguimiento->libro->isbn }} · L {{ number_format($seguimiento->libro->precioVenta, 2) }}</p>
-                    <p style="font-size:15px;line-height:1.6;margin:0">Las existencias son limitadas. Su solicitud {{ $seguimiento->codigoSolicitud }} queda marcada como notificada.</p>
-                </td></tr>
-            </table>
-        </td></tr>
+@extends('correos.base')
+@section('asunto', 'Su libro ya está disponible')
+@section('previa', 'Su libro en espera volvió a nuestro inventario.')
+@section('contenido')
+    @php $libro = $seguimiento->libro; @endphp
+    <h1 style="font-size:22px;margin:0 0 10px;color:#386641">Buenas noticias, {{ $seguimiento->cliente->nombreCompleto }}</h1>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 18px">El libro que esperaba volvió a nuestro inventario.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F7E8;border:1px solid #DCE8B4;border-radius:8px;margin:0 0 22px">
+        <tr>
+            @if ($rutaPortada)
+                <td width="96" valign="top" style="padding:14px 0 14px 14px"><img src="{{ $message->embed($rutaPortada) }}" alt="Portada de {{ $libro->titulo }}" width="82" style="display:block;width:82px;height:auto;border-radius:4px;border:1px solid #DCE8B4"></td>
+            @endif
+            <td valign="top" style="padding:14px 16px">
+                <p style="margin:0 0 4px;font-size:17px;font-weight:bold;color:#1F3A26">{{ $libro->titulo }}</p>
+                @if ($libro->autores->isNotEmpty())<p style="margin:0 0 6px;font-size:13px;color:#4f5f52">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>@endif
+                <p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#B08968">L {{ number_format($libro->precioVenta, 2) }}</p>
+                <p style="margin:0;font-size:12px;color:#4f5f52">ISBN {{ $libro->isbn }} · Solicitud {{ $seguimiento->codigoSolicitud }}</p>
+            </td>
+        </tr>
     </table>
-</body>
-</html>
+    <table role="presentation" class="boton" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td style="background:#386641;border-radius:8px">
+        <a href="{{ route('tienda.show', $libro->libroId) }}" style="display:inline-block;padding:14px 24px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px">Ver el libro y comprarlo</a>
+    </td></tr></table>
+    <p style="font-size:13px;color:#4f5f52;margin:0">Las existencias son limitadas. Su solicitud queda marcada como notificada.</p>
+@endsection

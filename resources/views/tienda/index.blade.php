@@ -41,17 +41,18 @@
         @endforeach
     </nav>
 
-    <section class="tarjeta mt-3 p-4">
+    <section class="tarjeta mt-3 p-4" aria-labelledby="titulo-filtros">
+        <h2 id="titulo-filtros" class="sr-only">Buscar y filtrar libros</h2>
         <form method="GET" action="{{ route('tienda.index') }}" data-list-form data-region="catalogo-region"
-              class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6" role="search" aria-label="Buscar libros">
-            <div class="sm:col-span-2">
+              class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search" aria-label="Buscar libros">
+            <div class="sm:col-span-2 lg:col-span-4">
                 <label for="q" class="etiqueta">Buscar</label>
                 <div class="relative">
                     <x-heroicon-o-magnifying-glass class="pointer-events-none absolute left-3 top-1/2 mt-0.5 size-5 -translate-y-1/2 text-stone-500" aria-hidden="true" />
-                    <input id="q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Título, autor o ISBN" class="campo pl-10" autocomplete="off">
+                    <input id="q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Título, autor, editorial o ISBN" class="campo pl-10" autocomplete="off">
                 </div>
             </div>
-            <div>
+            <div class="lg:col-span-2">
                 <label for="categoria" class="etiqueta">Categoría</label>
                 <select id="categoria" name="categoria" class="campo">
                     <option value="">Todas</option>
@@ -60,22 +61,51 @@
                     @endforeach
                 </select>
             </div>
-            <div>
-                <label for="disponibles" class="etiqueta">Mostrar</label>
-                <select id="disponibles" name="disponibles" class="campo">
-                    <option value="">Todo el catálogo</option>
-                    <option value="1" @selected(($filtros['disponibles'] ?? '') == 1)>Solo disponibles</option>
-                </select>
-            </div>
-            <div>
-                <label for="orden" class="etiqueta">Ordenar</label>
-                <select id="orden" name="orden" class="campo">
-                    @foreach ($ordenes as $valor => $texto)
-                        <option value="{{ $valor === 'titulo' ? '' : $valor }}" @selected(($filtros['orden'] ?? '') === $valor)>{{ $texto }}</option>
+            <div class="lg:col-span-2">
+                <label for="formato" class="etiqueta">Formato</label>
+                <select id="formato" name="formato" class="campo">
+                    <option value="">Todos</option>
+                    @foreach ($formatos as $valor => $texto)
+                        <option value="{{ $valor }}" @selected(($filtros['formato'] ?? '') === $valor)>{{ $texto }}</option>
                     @endforeach
                 </select>
             </div>
-            <div>
+            <div class="lg:col-span-2">
+                <label for="disponibilidad" class="etiqueta">Disponibilidad</label>
+                <select id="disponibilidad" name="disponibilidad" class="campo">
+                    <option value="">Cualquiera</option>
+                    @foreach ($disponibilidades as $valor => $texto)
+                        <option value="{{ $valor }}" @selected(($filtros['disponibilidad'] ?? '') === $valor)>{{ $texto }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="lg:col-span-2">
+                <label for="orden" class="etiqueta">Ordenar por</label>
+                <select id="orden" name="orden" class="campo">
+                    @foreach ($ordenes as $valor => $texto)
+                        <option value="{{ $valor === 'titulo' ? '' : $valor }}" @selected(($filtros['orden'] ?? 'titulo') === $valor)>{{ $texto }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="lg:col-span-2">
+                <label for="precio_min" class="etiqueta">Precio desde (L)</label>
+                <input id="precio_min" type="number" name="precio_min" value="{{ $filtros['precio_min'] ?? '' }}" min="0" step="1" inputmode="numeric" class="campo" placeholder="0">
+            </div>
+            <div class="lg:col-span-2">
+                <label for="precio_max" class="etiqueta">Precio hasta (L)</label>
+                <input id="precio_max" type="number" name="precio_max" value="{{ $filtros['precio_max'] ?? '' }}" min="0" step="1" inputmode="numeric" class="campo" placeholder="Sin límite" @error('precio_max') aria-invalid="true" aria-describedby="error-precio" @enderror>
+                @error('precio_max')<p id="error-precio" class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
+            </div>
+            <div class="lg:col-span-2">
+                <label for="anio" class="etiqueta">Año de publicación</label>
+                <select id="anio" name="anio" class="campo">
+                    <option value="">Cualquiera</option>
+                    @foreach ($anios as $anio)
+                        <option value="{{ $anio }}" @selected((string) ($filtros['anio'] ?? '') === (string) $anio)>{{ $anio }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="lg:col-span-2">
                 <label for="per_page" class="etiqueta">Por página</label>
                 <select id="per_page" name="per_page" class="campo">
                     @foreach ($porPagina as $n)
@@ -83,12 +113,12 @@
                     @endforeach
                 </select>
             </div>
-            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-6 lg:justify-end">
+            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4 lg:justify-end">
                 <button type="submit" class="boton-primario"><x-heroicon-o-magnifying-glass class="size-4" aria-hidden="true" />Buscar</button>
-                <a href="{{ route('tienda.index') }}" class="boton-secundario" data-list-limpiar>Limpiar</a>
+                <a href="{{ route('tienda.index') }}" class="boton-secundario" data-list-limpiar>Limpiar filtros</a>
             </div>
         </form>
-        <p data-list-status aria-live="polite" class="mt-2 min-h-5 text-xs text-stone-500"></p>
+        <p data-list-status role="status" aria-live="polite" class="mt-2 min-h-5 text-xs text-stone-500"></p>
     </section>
 
     <div id="catalogo-region" data-list-region class="mt-4">

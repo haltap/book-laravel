@@ -96,6 +96,23 @@ La **portada** (JPG, PNG o WebP, hasta 5 MB) es opcional; sin imagen se muestra 
 Para subir archivos grandes, PHP necesita `upload_max_filesize=700M` y `post_max_size=720M`.
 Con Apache (XAMPP) ya van en `public/.htaccess`.
 
+### Catálogo, filtros y pago de prueba
+
+- **Filtros del catálogo:** búsqueda (título, autor, editorial, ISBN), categoría, formato, disponibilidad
+  (incluye «Ya en mi biblioteca»), rango de precio, año y orden. Trabajan juntos, se muestran como
+  «Filtros activos» y se conservan al paginar. La biblioteca digital también se filtra.
+- **Libros físicos:** guardan editorial, año y páginas (obligatorios si el formato incluye lo físico).
+- **Pago con tarjeta de prueba:** al finalizar la compra se paga en `/pagar/{pedido}`. No hay cobro real
+  ni se guarda el número de tarjeta. `4242 4242 4242 4242` se aprueba; `4000 0000 0000 0002` se
+  rechaza; `4000 0000 0000 9995` simula fondos insuficientes. Un pago aprobado confirma, factura y
+  paga el pedido (y activa lo digital). «Pagar después» deja el pedido pendiente.
+- **Panel del administrador:** ventas por mes y libros más vendidos (físicos y digitales).
+- **Miniaturas:** al subir una portada se genera una miniatura; `php artisan portadas:miniaturas`
+  las crea para las portadas ya cargadas (requiere la extensión `gd` de PHP).
+- **Seguridad:** contraseñas de 10 o más caracteres con mayúsculas, minúsculas y números; cinco
+  intentos fallidos bloquean la cuenta unos minutos.
+- **Pruebas en XAMPP:** ver [docs/GUIA_PRUEBAS_XAMPP.md](docs/GUIA_PRUEBAS_XAMPP.md).
+
 ### Envío real de correos
 
 Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que

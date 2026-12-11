@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Rules\ContrasenaSegura;
 use App\Services\CarritoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /** «Mi cuenta» del cliente. El correo (su usuario) no se cambia aquí. */
@@ -59,7 +59,7 @@ class PerfilController extends Controller
     {
         $datos = $request->validate([
             'actual' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'max:72', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'max:72', ContrasenaSegura::regla()],
         ], attributes: ['actual' => 'contraseña actual', 'password' => 'contraseña nueva']);
 
         $request->user()->forceFill(['password' => $datos['password'], 'remember_token' => Str::random(60)])->save();

@@ -8,6 +8,8 @@ use App\Services\AccionPendiente;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -27,11 +29,22 @@ class AuthController extends Controller
     {
         $credenciales = $request->validated();
 
+        // Cinco fallos seguidos bloquean esa cuenta desde esa dirección por dos minutos.
+        $clave = Str::lower($credenciales['email']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($clave, 5)) {
+            $segundos = RateLimiter::availableIn($clave);
+            throw ValidationException::withMessages([
+                'email' => "Demasiados intentos fallidos. Espere {$segundos} segundos para volver a intentarlo.",
+            ]);
+        }
+
         if (! Auth::attempt($credenciales, $request->boolean('remember'))) {
+            RateLimiter::hit($clave, 120);
             throw ValidationException::withMessages([
                 'email' => 'Credenciales incorrectas.',
             ]);
         }
+        RateLimiter::clear($clave);
 
         // Nuevo id de sesión al entrar: evita la fijación de sesión.
         $request->session()->regenerate();

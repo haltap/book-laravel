@@ -51,7 +51,7 @@ class TiendaTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('Registrarse')->assertDontSee('Facturación');
         $this->get('/?q='.urlencode($libro->titulo))->assertOk()->assertSee($libro->titulo);
-        $this->get('/?q=zzzzzz')->assertOk()->assertSee('No se encontraron libros');
+        $this->get('/?q=zzzzzz')->assertOk()->assertSee('No hay libros que cumplan');
         $this->get("/tienda/{$libro->libroId}")->assertOk()->assertSee($libro->titulo)->assertSee('Agregar libro físico');
         $this->get('/tienda/999999')->assertNotFound();
     }
@@ -170,7 +170,7 @@ class TiendaTest extends TestCase
             ->assertRedirect("/tienda/{$libro->libroId}");
         $this->get('/carrito')->assertOk()->assertSee($libro->titulo);
         $this->post('/carrito/pedido', [])->assertSessionHasErrors('direccionEnvio');
-        $this->post('/carrito/pedido', ['direccionEnvio' => 'Barrio El Centro, Choluteca'])->assertRedirect(route('pedidos.index'));
+        $this->post('/carrito/pedido', ['direccionEnvio' => 'Barrio El Centro, Choluteca'])->assertRedirect(route('pago.show', OrdenVenta::max('ordenVentaId')));
 
         $orden = OrdenVenta::with('estado')->where('clienteId', $usuario->clienteId)->firstOrFail();
         $this->assertSame('PENDIENTE', $orden->estado->codigo);

@@ -16,7 +16,7 @@
             <div>
                 <label for="password" class="etiqueta">Contraseña nueva</label>
                 <input id="password" name="password" type="password" required autocomplete="new-password" class="campo">
-                <p class="mt-1 text-xs text-stone-600">Mínimo 8 caracteres, con letras y números.</p>
+                <p class="mt-1 text-xs text-stone-600">{{ \App\Rules\ContrasenaSegura::AYUDA }}</p>
                 @error('password')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
             </div>
             <div>

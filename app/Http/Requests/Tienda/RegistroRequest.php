@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Tienda;
 
+use App\Rules\ContrasenaSegura;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 /** Registro de un cliente: el correo es su nombre de usuario. */
 class RegistroRequest extends FormRequest
@@ -18,7 +18,7 @@ class RegistroRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'confirmed', 'max:72', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'max:72', ContrasenaSegura::regla()],
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }

@@ -35,7 +35,7 @@
 }
 
 /* Componentes reutilizados por todos los módulos (Tailwind 4: @utility admite @apply entre ellas). */
-@utility campo { @apply mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-bosque-600 focus:outline-none focus:ring-2 focus:ring-bosque-600/30; }
+@utility campo { @apply mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-bosque-700 focus:outline-none focus:ring-2 focus:ring-bosque-700; }
 @utility etiqueta { @apply block text-sm font-medium text-stone-700; }
 @utility boton { @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-lg transition-colors duration-200 px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-bosque-600 focus-visible:ring-offset-2; }
 @utility boton-primario { @apply boton bg-bosque-700 text-white hover:bg-bosque-800; }
@@ -326,3 +326,11 @@ button[aria-busy='true'] { cursor: progress; opacity: 0.7; }
 .lector-boton:hover { background: rgb(106 153 78 / 0.2); }
 .lector-boton:focus-visible, .lector-selector:focus-visible { outline: 2px solid #6A994E; outline-offset: 1px; }
 .lector-selector { min-width: 0; max-width: 11rem; height: 2.5rem; border: 1px solid var(--lector-borde); border-radius: 0.5rem; background: var(--lector-barra); padding: 0 0.5rem; font-size: 0.875rem; }
+
+/* Accesibilidad: foco siempre visible con teclado, y el encabezado fijo no tapa lo enfocado. */
+html { scroll-padding-top: 7rem; }
+a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-visible {
+    outline: 3px solid #386641;
+    outline-offset: 2px;
+    border-radius: .25rem;
+}

@@ -7,6 +7,7 @@ use App\Http\Requests\Licencia\AvanceLicenciaRequest;
 use App\Models\Catalogos\TipoSeguimiento;
 use App\Models\Cliente;
 use App\Models\Factura;
+use App\Models\Libro;
 use App\Models\LicenciaLectura;
 use App\Models\SeguimientoLibro;
 use App\Services\CarritoService;
@@ -55,10 +56,34 @@ class EstanteriaController extends Controller
         $clienteId = $this->cliente($request)->clienteId;
         $propias = $this->digitales->propias($clienteId);
 
+        $f = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'estado' => ['nullable', 'in:nuevo,leyendo,terminado'],
+            'orden' => ['nullable', 'in:reciente,titulo,avance'],
+        ]);
+        $texto = $f['q'] ?? null;
+
+        $licencias = LicenciaLectura::with(['libro.autores', 'libro.categoria'])
+            ->whereIn('licenciaLecturaId', $propias->values())
+            ->when($texto, fn ($q, string $t) => $q->whereHas('libro', fn ($l) => $l
+                ->where('titulo', 'like', "%{$t}%")
+                ->orWhereHas('autores', fn ($a) => $a->where('nombreCompleto', 'like', "%{$t}%"))))
+            ->when($f['estado'] ?? null, fn ($q, string $e) => match ($e) {
+                'nuevo' => $q->where('porcentajeAvance', '<=', 0),
+                'leyendo' => $q->where('porcentajeAvance', '>', 0)->where('porcentajeAvance', '<', 100),
+                default => $q->where('porcentajeAvance', '>=', 100),
+            })
+            ->tap(fn ($q) => match ($f['orden'] ?? 'reciente') {
+                'titulo' => $q->orderBy(Libro::select('titulo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
+                'avance' => $q->orderByDesc('porcentajeAvance'),
+                default => $q->orderByDesc('fechaUltimoAcceso'),
+            })
+            ->orderByDesc('licenciaLecturaId')->get();
+
         return view('estanteria.biblioteca', [
-            'licencias' => LicenciaLectura::with(['libro.autores', 'libro.categoria'])
-                ->whereIn('licenciaLecturaId', $propias->values())
-                ->orderByDesc('fechaUltimoAcceso')->orderByDesc('licenciaLecturaId')->get(),
+            'licencias' => $licencias,
+            'total' => $propias->count(),
+            'filtros' => $f,
             'enCurso' => $this->digitales->enCurso($clienteId),
         ]);
     }

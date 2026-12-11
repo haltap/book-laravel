@@ -19,7 +19,44 @@
         </section>
     @endif
 
-    @if ($licencias->isEmpty())
+    @if ($total > 0)
+        <form method="GET" action="{{ route('estanteria.biblioteca') }}" role="search" aria-label="Buscar en mi biblioteca" class="tarjeta mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
+            <div>
+                <label for="q" class="etiqueta">Buscar</label>
+                <input id="q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Título o autor" class="campo">
+            </div>
+            <div>
+                <label for="estado" class="etiqueta">Estado</label>
+                <select id="estado" name="estado" class="campo">
+                    <option value="">Todos</option>
+                    @foreach (['nuevo' => 'Sin empezar', 'leyendo' => 'Leyendo', 'terminado' => 'Terminados'] as $valor => $texto)
+                        <option value="{{ $valor }}" @selected(($filtros['estado'] ?? '') === $valor)>{{ $texto }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="orden" class="etiqueta">Ordenar por</label>
+                <select id="orden" name="orden" class="campo">
+                    @foreach (['reciente' => 'Leídos recientemente', 'titulo' => 'Título A–Z', 'avance' => 'Mayor avance'] as $valor => $texto)
+                        <option value="{{ $valor }}" @selected(($filtros['orden'] ?? 'reciente') === $valor)>{{ $texto }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="boton-primario">Filtrar</button>
+                @if (array_filter($filtros))
+                    <a href="{{ route('estanteria.biblioteca') }}" class="boton-secundario">Limpiar filtros</a>
+                @endif
+            </div>
+        </form>
+    @endif
+
+    @if ($licencias->isEmpty() && $total > 0)
+        <div class="tarjeta mt-6 grid justify-items-center gap-2 px-4 py-10 text-center">
+            <p class="font-medium">Ningún libro de su biblioteca coincide con esos filtros.</p>
+            <a href="{{ route('estanteria.biblioteca') }}" class="boton-primario">Ver todos mis libros</a>
+        </div>
+    @elseif ($licencias->isEmpty())
         <div class="tarjeta mt-6 grid justify-items-center gap-3 px-4 py-12 text-center">
             <span class="grid size-20 place-items-center rounded-full bg-bosque-100 text-bosque-700"><x-heroicon-o-book-open class="size-10" aria-hidden="true" /></span>
             <p class="font-medium">Todavía no tiene libros digitales.</p>

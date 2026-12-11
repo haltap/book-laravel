@@ -10,7 +10,12 @@ class Autor extends ModelBase
 
     protected $primaryKey = 'autorId';
 
-    protected $fillable = ['nombreCompleto', 'nacionalidad'];
+    protected $fillable = ['nombreCompleto', 'nacionalidad', 'biografia', 'anioNacimiento', 'activo'];
+
+    protected function casts(): array
+    {
+        return ['activo' => 'boolean'];
+    }
 
     /** N:M — un autor escribe 0..N libros (pivote librosAutores). */
     public function libros(): BelongsToMany

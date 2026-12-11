@@ -36,6 +36,37 @@
         @endforeach
     </dl>
 
+    @php $ventas = app(\App\Services\ResumenVentas::class); $porMes = $ventas->porMes(6); $top = $ventas->masVendidos(5); @endphp
+    <div class="mt-8 grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+        <section class="tarjeta p-5" aria-labelledby="titulo-ventas">
+            <h2 id="titulo-ventas" class="text-lg font-semibold">Ventas por mes</h2>
+            <x-grafico-ventas :meses="$porMes" />
+        </section>
+        <section class="tarjeta p-5" aria-labelledby="titulo-top">
+            <h2 id="titulo-top" class="text-lg font-semibold">Libros más vendidos</h2>
+            @if ($top->isEmpty())
+                <p class="mt-3 text-sm text-stone-600">Aún no hay facturas pagadas.</p>
+            @else
+                <ol class="mt-3 grid gap-3">
+                    @foreach ($top as $i => $libro)
+                        <li class="grid grid-cols-[1.75rem_1fr_auto] items-center gap-x-2 gap-y-1 text-sm">
+                            <span class="grid size-7 place-items-center rounded-full bg-bosque-100 text-xs font-semibold text-bosque-800">{{ $i + 1 }}</span>
+                            <span class="font-medium leading-snug">{{ $libro['titulo'] }}</span>
+                            <span class="tabular-nums font-semibold text-tinta">{{ $libro['unidades'] }} <span class="text-xs font-normal text-stone-600">uds.</span></span>
+                            <span></span>
+                            <span class="col-span-2 flex h-2 overflow-hidden rounded-full bg-stone-100" role="img" aria-label="{{ $libro['fisico'] }} físicas y {{ $libro['digital'] }} digitales">
+                                <span class="bg-tierra" style="width: {{ $libro['unidades'] ? 100 * $libro['fisico'] / $libro['unidades'] : 0 }}%"></span>
+                                <span class="bg-bosque-700" style="width: {{ $libro['unidades'] ? 100 * $libro['digital'] / $libro['unidades'] : 0 }}%"></span>
+                            </span>
+                            <span></span>
+                            <span class="col-span-2 text-xs text-stone-600">{{ $libro['fisico'] }} físicas · {{ $libro['digital'] }} digitales</span>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
+        </section>
+    </div>
+
     <h2 class="mt-10 text-xl font-semibold">Módulos</h2>
     <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($modulos as [$ruta, $titulo, $texto, $icono])

@@ -157,6 +157,8 @@ async function lector(raiz) {
         if (event.target.matches('select, input') || event.ctrlKey || event.metaKey) return;
         if (event.key === 'ArrowRight') ir(numero + 1);
         if (event.key === 'ArrowLeft') ir(numero - 1);
+        // Escape vuelve a la ficha del título (el avance ya se guarda al salir).
+        if (event.key === 'Escape') document.querySelector('a.lector-boton[href]')?.click();
     });
     let redimension;
     window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(mostrar, 200); });

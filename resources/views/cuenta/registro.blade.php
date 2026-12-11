@@ -15,7 +15,7 @@
                     <input id="{{ $campo }}" name="{{ $campo }}" type="{{ $tipo }}" autocomplete="{{ $auto }}" required class="campo"
                            @if ($tipo !== 'password') value="{{ old($campo) }}" @endif>
                     @error($campo)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-                    @if ($campo === 'password')<p class="mt-1 text-xs text-stone-500">Mínimo 8 caracteres, con letras y números.</p>@endif
+                    @if ($campo === 'password')<p class="mt-1 text-xs text-stone-500">{{ \App\Rules\ContrasenaSegura::AYUDA }}.</p>@endif
                 </div>
             @endforeach
             <div>

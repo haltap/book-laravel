@@ -44,7 +44,7 @@
                 <div class="h-1 w-full bg-bosque-100"><div data-barra class="h-1 bg-bosque-500 transition-[width] duration-300" style="width:0"></div></div>
                 <div class="flex items-center justify-between gap-3 px-3 py-2">
                     <button type="button" data-anterior class="boton-secundario"><x-heroicon-o-chevron-left class="size-5" aria-hidden="true" />Anterior</button>
-                    <p class="text-center text-sm"><span data-contador class="font-semibold tabular-nums"></span><span data-guardado role="status" class="block text-xs"></span></p>
+                    <p class="text-center text-sm"><span data-contador aria-live="polite" class="font-semibold tabular-nums"></span><span data-guardado role="status" class="block text-xs"></span></p>
                     <button type="button" data-siguiente class="boton-primario">Siguiente<x-heroicon-o-chevron-right class="size-5" aria-hidden="true" /></button>
                 </div>
             </footer>

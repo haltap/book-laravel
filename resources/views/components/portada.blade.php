@@ -1,7 +1,7 @@
 {{-- Portada ilustrativa mientras el libro no tenga imagen. Decorativa: el título ya está en la ficha.
      Proporción fija 3:4; dentro de un contenedor «group» se acerca suavemente al pasar el cursor.
      Cada par fondo/texto cumple contraste AA. --}}
-@props(['libro', 'mini' => false])
+@props(['libro', 'mini' => false, 'detalle' => false])
 @php
     $tonos = ['bg-bosque-100 text-tinta', 'bg-bosque-700 text-white', 'bg-tinta text-papel', 'bg-tierra-oscura text-white', 'bg-bosque-300 text-tinta', 'bg-bosque-800 text-white', 'bg-bosque-200 text-tinta', 'bg-[#5c4129] text-white'];
     $tono = $tonos[$libro->categoriaId % count($tonos)];
@@ -21,7 +21,7 @@
 <div aria-hidden="true" {{ $attributes->class(['relative aspect-[3/4] overflow-hidden rounded-r-lg rounded-l-sm bg-bosque-100 shadow-md']) }}>
     @if ($libro->rutaPortada)
         {{-- object-contain: la portada se ve completa aunque su proporción no sea 3:4. --}}
-        <img src="{{ route('portadas.show', $libro->libroId) }}?v={{ $libro->fechaActualizacion?->timestamp }}" alt="" loading="lazy" decoding="async"
+        <img src="{{ route('portadas.show', array_filter(['libro' => $libro->libroId, 'm' => $detalle ? null : 1, 'v' => $libro->fechaActualizacion?->timestamp])) }}" alt="" loading="lazy" decoding="async"
              class="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-105">
     @else
     <div @class(['flex h-full flex-col justify-between transition-transform duration-300 ease-out group-hover:scale-105', $tono, 'p-1.5 pl-3' => $mini, 'p-3 pl-5' => ! $mini])>

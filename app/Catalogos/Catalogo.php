@@ -75,6 +75,18 @@ abstract class Catalogo
         return $entrada;
     }
 
+    /** URL de la imagen de la ficha (portada, retrato…), o null. */
+    public function imagen(Model $registro): ?string
+    {
+        return null;
+    }
+
+    /** Registros vinculados que se listan en la ficha. @return array{titulo: string, items: array<int, array{texto: string, url?: ?string, nota?: string}>, vacio?: string}|null */
+    public function relacionados(Model $registro): ?array
+    {
+        return null;
+    }
+
     /** Detalle de la ficha; por defecto, las mismas columnas de la tabla. */
     public function detalle(Model $registro): array
     {

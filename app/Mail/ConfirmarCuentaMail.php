@@ -29,7 +29,7 @@ class ConfirmarCuentaMail extends Mailable
     {
         $disco = Storage::disk('local');
 
-        return new Content(view: 'correos.confirmar-cuenta', with: [
+        return new Content(view: 'correos.confirmar-cuenta', text: 'correos.texto.confirmar-cuenta', with: [
             'rutaFoto' => $this->usuario->foto && $disco->exists($this->usuario->foto) ? $disco->path($this->usuario->foto) : null,
         ]);
     }

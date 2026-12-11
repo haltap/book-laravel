@@ -7,6 +7,7 @@
     <title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="min-h-screen bg-papel text-stone-900 antialiased">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Saltar al contenido</a>
@@ -15,6 +16,7 @@
             $menu = [
                 ['ruta' => 'ordenes.index', 'icono' => 'clipboard-document-list', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de venta'],
                 ['ruta' => 'facturas.index', 'icono' => 'document-text', 'patron' => 'facturas.*', 'texto' => 'Facturación'],
+                ['ruta' => 'reportes.index', 'icono' => 'chart-bar', 'patron' => 'reportes.*', 'texto' => 'Reportes'],
                 ['ruta' => 'reposiciones.index', 'icono' => 'truck', 'patron' => 'reposiciones.*', 'texto' => 'Reposición'],
                 ['ruta' => 'licencias.index', 'icono' => 'key', 'patron' => 'licencias.*', 'texto' => 'Licencias'],
                 ['ruta' => 'seguimientos.index', 'icono' => 'heart', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],

@@ -22,6 +22,6 @@ class RestablecerContrasenaMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'correos.restablecer-contrasena');
+        return new Content(view: 'correos.restablecer-contrasena', text: 'correos.texto.restablecer-contrasena');
     }
 }

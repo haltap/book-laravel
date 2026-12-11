@@ -50,6 +50,7 @@ class CatalogosTest extends TestCase
             'libros' => [Libro::class, [
                 'isbn' => '978-99926-99-99-9', 'titulo' => 'Libro Nuevo', 'categoriaId' => Categoria::firstOrFail()->categoriaId,
                 'formatoLibroId' => Libro::firstOrFail()->formatoLibroId, 'precioVenta' => '150.50', 'existenciasFisicas' => 4,
+                'editorial' => 'Editorial de Prueba', 'anioPublicacion' => 2020, 'paginas' => 200,
                 'autores' => [Autor::firstOrFail()->autorId],
             ], 'titulo'],
         ];
@@ -150,6 +151,7 @@ class CatalogosTest extends TestCase
         $fisico = $base + ['formatoLibroId' => FormatoLibro::idDe('FISICO')];
         $digital = ['formatoLibroId' => FormatoLibro::idDe('DIGITAL')] + $base;
 
+        $this->post('/libros', Arr::except($fisico, ['editorial', 'anioPublicacion', 'paginas']))->assertSessionHasErrors(['editorial', 'anioPublicacion', 'paginas']);
         $this->post('/libros', $fisico)->assertSessionHasErrors('existenciasFisicas')->assertSessionDoesntHaveErrors('archivo');
         $this->post('/libros', $digital)->assertSessionHasErrors('archivo')->assertSessionDoesntHaveErrors('existenciasFisicas');
         $this->post('/libros', $digital + ['archivo' => UploadedFile::fake()->create('obra.pdf', 100, 'application/pdf')])->assertSessionHasNoErrors();

@@ -2,11 +2,31 @@
     $usuario = auth()->user();
     $comprador = $usuario && ! $usuario->esAdmin() && $usuario->hasVerifiedEmail();
 @endphp
+@if (count($activos))
+    <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filtros activos">
+        <span class="text-sm font-medium text-stone-700">Filtros activos:</span>
+        @foreach ($activos as $activo)
+            <a href="{{ $activo['quitar'] }}" class="insignia gap-1 border border-bosque-300 bg-bosque-100 px-3 py-1 text-bosque-800 hover:bg-bosque-200">
+                {{ $activo['etiqueta'] }}<x-heroicon-o-x-mark class="size-3.5" aria-hidden="true" /><span class="sr-only">Quitar este filtro</span>
+            </a>
+        @endforeach
+        <a href="{{ route('tienda.index') }}" class="text-sm font-medium text-bosque-800 underline">Limpiar filtros</a>
+    </div>
+@endif
 @if ($libros->isEmpty())
     <div class="tarjeta grid justify-items-center gap-2 px-4 py-12 text-center text-stone-600">
         <span class="grid size-16 place-items-center rounded-full bg-bosque-100 text-bosque-800"><x-heroicon-o-magnifying-glass class="size-8" aria-hidden="true" /></span>
-        <p class="font-medium">No se encontraron libros con esos criterios.</p>
-        <p class="text-sm">Cambie la búsqueda o use «Limpiar» para ver todos.</p>
+        <p class="font-medium">No hay libros que cumplan todos los filtros.</p>
+        <p class="max-w-md text-sm">
+            @if (count($activos) > 1)
+                Pruebe quitando alguno de los filtros activos de arriba: cada uno reduce el resultado.
+            @elseif (($filtros['disponibilidad'] ?? '') === 'biblioteca')
+                Todavía no tiene libros digitales en su biblioteca.
+            @else
+                Revise la ortografía o busque por el autor o la editorial.
+            @endif
+        </p>
+        <a href="{{ route('tienda.index') }}" class="boton-primario mt-2">Ver todo el catálogo</a>
     </div>
 @else
     <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">

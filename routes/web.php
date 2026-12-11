@@ -8,10 +8,13 @@ use App\Http\Controllers\Web\ContrasenaController;
 use App\Http\Controllers\Web\CuentaController;
 use App\Http\Controllers\Web\EstanteriaController;
 use App\Http\Controllers\Web\FacturaController;
+use App\Http\Controllers\Web\FotoAutorController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
+use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PortadaController;
+use App\Http\Controllers\Web\ReporteController;
 use App\Http\Controllers\Web\ReposicionController;
 use App\Http\Controllers\Web\SeguimientoController;
 use App\Http\Controllers\Web\TiendaController;
@@ -70,6 +73,8 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     Route::patch('/carrito/{linea}', [CarritoController::class, 'cambiar'])->name('carrito.cambiar');
     Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
     Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
+    Route::get('/pagar/{orden}', [PagoController::class, 'show'])->whereNumber('orden')->name('pago.show');
+    Route::post('/pagar/{orden}', [PagoController::class, 'store'])->whereNumber('orden')->middleware('throttle:10,1')->name('pago.store');
 
     Route::controller(PerfilController::class)->group(function () {
         Route::get('/mi-cuenta', 'edit')->name('perfil.edit');
@@ -94,6 +99,9 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
 // Administración: solo el personal.
 Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(function () {
     Route::view('/inicio', 'inicio')->name('inicio');
+
+    Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('/autores/{autor}/foto', FotoAutorController::class)->whereNumber('autor')->name('autores.foto');
 
     // Catálogos de datos maestros: un controlador común, definido por app/Catalogos.
     foreach (array_keys(Catalogo::TODOS) as $c) {

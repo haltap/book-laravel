@@ -89,4 +89,19 @@ class AutenticacionWebTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_cinco_fallos_bloquean_la_cuenta_un_rato(): void
+    {
+        $usuario = User::factory()->create(['password' => 'Secreto2026abc']);
+
+        foreach (range(1, 5) as $_) {
+            $this->post('/login', ['email' => $usuario->email, 'password' => 'incorrecta'])->assertSessionHasErrors('email');
+        }
+
+        // Aun con la contraseña correcta, la cuenta queda bloqueada.
+        $this->post('/login', ['email' => $usuario->email, 'password' => 'Secreto2026abc'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertStringContainsString('Demasiados intentos', session('errors')->first('email'));
+    }
 }

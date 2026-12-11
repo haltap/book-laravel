@@ -107,6 +107,10 @@ class DatosMaestrosSeeder extends Seeder
                 'formatoLibroId' => $formatoId,
                 'precioVenta' => $precio,
                 'existenciasFisicas' => $formato === 'DIGITAL' ? 0 : $existencias,
+                // Edición impresa de demostración (solo si el formato incluye lo físico).
+                'editorial' => $formato === 'DIGITAL' ? null : ['Ediciones Universitarias', 'Editorial Guaymuras', 'Casasola Editores', 'Ediciones Baktun'][$i % 4],
+                'anioPublicacion' => $formato === 'DIGITAL' ? null : 1990 + ($i * 7) % 35,
+                'paginas' => $formato === 'DIGITAL' ? null : 120 + ($i * 37) % 360,
                 'rutaArchivoDigital' => $formato === 'FISICO' ? null : 'libros/'.Str::slug($titulo).'.pdf',
             ]);
             foreach ($indicesAutores as $orden => $indice) {

@@ -5,6 +5,9 @@ namespace App\Catalogos;
 use App\Models\Autor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class CatalogoAutores extends Catalogo
 {
@@ -53,6 +56,11 @@ class CatalogoAutores extends Catalogo
         $paises = Autor::whereNotNull('nacionalidad')->distinct()->orderBy('nacionalidad')->pluck('nacionalidad');
 
         return [
+            'estado' => [
+                'etiqueta' => 'Estado',
+                'opciones' => ['1' => 'Activo', '0' => 'Inactivo'],
+                'aplicar' => fn (Builder $q, string $v) => $q->where('activo', $v === '1'),
+            ],
             'nacionalidad' => [
                 'etiqueta' => 'Nacionalidad',
                 'opciones' => $paises->combine($paises)->all(),
@@ -63,14 +71,23 @@ class CatalogoAutores extends Catalogo
 
     public function columnas(Model $registro): array
     {
-        return ['Nombre' => $registro->nombreCompleto, 'Nacionalidad' => $registro->nacionalidad, 'Libros' => $registro->libros_count];
+        return ['Nombre' => $registro->nombreCompleto, 'Nacionalidad' => $registro->nacionalidad, 'Nacimiento' => $registro->anioNacimiento, 'Libros' => $registro->libros_count, 'Estado' => $registro->activo ? 'Activo' : 'Inactivo'];
+    }
+
+    public function detalle(Model $registro): array
+    {
+        return $this->columnas($registro) + ['Biografía' => $registro->biografia];
     }
 
     public function campos(?Model $registro): array
     {
         return [
-            ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true],
-            ['nombre' => 'nacionalidad', 'etiqueta' => 'Nacionalidad', 'tipo' => 'text'],
+            ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true, 'max' => 150],
+            ['nombre' => 'nacionalidad', 'etiqueta' => 'País o nacionalidad', 'tipo' => 'text', 'max' => 80],
+            ['nombre' => 'anioNacimiento', 'etiqueta' => 'Año de nacimiento', 'tipo' => 'number', 'min' => 1000, 'ayuda' => 'Opcional.'],
+            ['nombre' => 'biografia', 'etiqueta' => 'Biografía o reseña editorial', 'tipo' => 'textarea', 'filas' => 5, 'max' => 2000, 'ayuda' => 'Opcional. Máximo 2000 caracteres.'],
+            ['nombre' => 'foto', 'etiqueta' => 'Retrato (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarFoto', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB.'],
+            ['nombre' => 'activo', 'etiqueta' => 'Autor activo (aparece al registrar libros)', 'tipo' => 'checkbox', 'porDefecto' => true],
         ];
     }
 
@@ -78,7 +95,45 @@ class CatalogoAutores extends Catalogo
     {
         return [
             'nombreCompleto' => ['required', 'string', 'max:150', $this->unico('nombreCompleto', $registro)],
-            'nacionalidad' => ['nullable', 'string', 'max:60'],
+            'nacionalidad' => ['nullable', 'string', 'max:80'],
+            'anioNacimiento' => ['nullable', 'integer', 'between:1000,'.date('Y')],
+            'biografia' => ['nullable', 'string', 'max:2000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'quitarFoto' => ['nullable', 'boolean'],
+            'activo' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function guardar(?Model $registro, array $datos): Model
+    {
+        return DB::transaction(function () use ($registro, $datos) {
+            $autor = $registro ?? new Autor;
+            $autor->fill($datos);
+            $quitar = filter_var($datos['quitarFoto'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            if (($datos['foto'] ?? null) instanceof UploadedFile) {
+                $autor->rutaFoto && Storage::disk('local')->delete($autor->rutaFoto);
+                $autor->rutaFoto = $datos['foto']->store('autores', 'local');
+            } elseif ($quitar && $autor->rutaFoto) {
+                Storage::disk('local')->delete($autor->rutaFoto);
+                $autor->rutaFoto = null;
+            }
+            $autor->save();
+
+            return $autor;
+        });
+    }
+
+    public function imagen(Model $registro): ?string
+    {
+        return $registro->rutaFoto ? route('autores.foto', ['autor' => $registro->autorId, 'v' => $registro->fechaActualizacion?->timestamp]) : null;
+    }
+
+    public function relacionados(Model $registro): ?array
+    {
+        return [
+            'titulo' => 'Libros del autor',
+            'vacio' => 'Todavía no tiene libros vinculados.',
+            'items' => $registro->libros()->orderBy('titulo')->get()->map(fn ($l) => ['texto' => $l->titulo, 'url' => route('libros.show', $l->libroId), 'nota' => 'L '.number_format((float) $l->precioVenta, 2)])->all(),
         ];
     }
 
@@ -88,6 +143,9 @@ class CatalogoAutores extends Catalogo
             'autorId' => $registro->autorId,
             'nombreCompleto' => $registro->nombreCompleto,
             'nacionalidad' => $registro->nacionalidad,
+            'anioNacimiento' => $registro->anioNacimiento,
+            'biografia' => $registro->biografia,
+            'activo' => $registro->activo,
             'libros' => $registro->libros_count,
         ];
     }

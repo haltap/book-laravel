@@ -14,7 +14,7 @@ class Proveedor extends ModelBase
 
     protected $fillable = [
         'codigo', 'razonSocial', 'rtn', 'nombreContacto',
-        'telefono', 'correo', 'estadoRegistroId',
+        'telefono', 'correo', 'direccion', 'ciudad', 'notas', 'estadoRegistroId',
     ];
 
     public function estado(): BelongsTo

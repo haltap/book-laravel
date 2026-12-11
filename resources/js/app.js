@@ -84,3 +84,68 @@ document.querySelectorAll('select[data-formatos]').forEach(select => {
     select.addEventListener('change', actualizar);
     actualizar();
 });
+
+// Pago simulado: da formato a la tarjeta y muestra el estado «procesando» antes de enviar.
+document.querySelectorAll('form[data-pago]').forEach(form => {
+    const numero = form.querySelector('#numero');
+    const vence = form.querySelector('#vence');
+    numero?.addEventListener('input', () => {
+        numero.value = numero.value.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+    });
+    vence?.addEventListener('input', () => {
+        const d = vence.value.replace(/\D/g, '').slice(0, 4);
+        vence.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    });
+    form.addEventListener('submit', evento => {
+        if (form.dataset.listo) return;
+        evento.preventDefault();
+        const boton = form.querySelector('[data-pago-boton]');
+        boton.disabled = true;
+        form.setAttribute('aria-busy', 'true');
+        form.querySelector('[data-pago-estado]').textContent = 'Procesando el pago de prueba…';
+        setTimeout(() => { form.dataset.listo = '1'; form.requestSubmit(); }, 1200);
+    });
+});
+
+// Selector de imagen: vista previa inmediata, validación de tipo/peso y opción de quitar.
+document.querySelectorAll('[data-vista]').forEach(caja => {
+    const entrada = caja.querySelector('input[type=file]');
+    const img = caja.querySelector('[data-vista-img]');
+    const vacio = caja.querySelector('[data-vista-vacio]');
+    const quitar = caja.querySelector('[data-vista-quitar]');
+    const marca = caja.querySelector('[data-vista-quitar-valor]');
+    const aviso = caja.querySelector('[data-vista-aviso]');
+    const original = img.dataset.actual ? img.src : null;
+    let temporal = null;
+
+    const mostrar = (url) => {
+        img.hidden = !url;
+        vacio.hidden = Boolean(url);
+        quitar.hidden = !url;
+        if (url) img.src = url;
+    };
+
+    entrada.addEventListener('change', () => {
+        aviso.textContent = '';
+        if (temporal) URL.revokeObjectURL(temporal);
+        temporal = null;
+        const archivo = entrada.files[0];
+        if (!archivo) { mostrar(marca.value === '1' ? null : original); return; }
+        if (!/^image\/(jpeg|png|webp)$/.test(archivo.type) || archivo.size > 5 * 1024 * 1024) {
+            aviso.textContent = 'Use una imagen JPG, PNG o WebP de hasta 5 MB.';
+            entrada.value = '';
+            mostrar(marca.value === '1' ? null : original);
+            return;
+        }
+        temporal = URL.createObjectURL(archivo);
+        marca.value = '0';
+        mostrar(temporal);
+    });
+
+    quitar.addEventListener('click', () => {
+        entrada.value = '';
+        marca.value = original ? '1' : '0';
+        mostrar(null);
+        entrada.focus();
+    });
+});

@@ -8,6 +8,8 @@ use App\Models\Categoria;
 use App\Models\Libro;
 use App\Services\ComprasDigitales;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\View\View;
 
 /** Catálogo público: se ve sin iniciar sesión. */
@@ -18,24 +20,16 @@ class TiendaController extends Controller
     public function index(CatalogoRequest $request): View
     {
         $filtros = $request->validated();
-        [$columna, $sentido] = match ($filtros['orden'] ?? null) {
-            'menor' => ['precioVenta', 'asc'],
-            'mayor' => ['precioVenta', 'desc'],
-            default => ['titulo', 'asc'],
-        };
+        // Los enlaces antiguos usaban disponibles=1.
+        if (($filtros['disponibles'] ?? false) && empty($filtros['disponibilidad'])) {
+            $filtros['disponibilidad'] = 'disponible';
+        }
+        unset($filtros['disponibles']);
 
-        $libros = Libro::query()
-            ->with(['formato', 'categoria', 'autores'])
-            ->when($filtros['q'] ?? null, fn (Builder $q, string $texto) => $q->where(fn (Builder $w) => $w
-                ->where('titulo', 'like', "%{$texto}%")
-                ->orWhere('isbn', 'like', "%{$texto}%")
-                ->orWhereHas('autores', fn (Builder $a) => $a->where('nombreCompleto', 'like', "%{$texto}%"))))
-            ->when($filtros['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoriaId', $id))
-            // Disponible: digital, o físico con existencias.
-            ->when($filtros['disponibles'] ?? false, fn (Builder $q) => $q->where(fn (Builder $w) => $w
-                ->where('existenciasFisicas', '>', 0)
-                ->orWhereHas('formato', fn (Builder $f) => $f->where('permiteDigital', true))))
-            ->orderBy($columna, $sentido)->orderBy('libroId')
+        $digitales = $this->digitales->de($request->user());
+        $categorias = Categoria::whereHas('libros')->orderBy('nombre')->get(['categoriaId', 'nombre']);
+
+        $libros = $this->consulta($filtros, $digitales)
             ->paginate((int) ($filtros['per_page'] ?? 15))
             ->appends(array_filter(array_diff_key($filtros, ['page' => null]), fn ($v) => $v !== null && $v !== ''));
 
@@ -43,17 +37,26 @@ class TiendaController extends Controller
         $nuevos = Libro::where('fechaCreacion', '>=', now()->subDays(30))
             ->orderByDesc('libroId')->limit(4)->pluck('libroId')->all();
 
-        if ($request->ajax()) {
-            return view('tienda._lista', compact('libros', 'nuevos') + ['digitales' => $this->digitales->de($request->user())]);
-        }
-
-        return view('tienda.index', [
+        $comun = [
             'libros' => $libros,
             'nuevos' => $nuevos,
-            'digitales' => $this->digitales->de($request->user()),
+            'digitales' => $digitales,
             'filtros' => $filtros,
-            'categorias' => Categoria::whereHas('libros')->orderBy('nombre')->get(['categoriaId', 'nombre']),
+            'activos' => $this->activos($filtros, $request, $categorias),
+        ];
+
+        if ($request->ajax()) {
+            return view('tienda._lista', $comun);
+        }
+
+        $esCliente = $request->user() && ! $request->user()->esAdmin();
+
+        return view('tienda.index', $comun + [
+            'categorias' => $categorias,
             'ordenes' => CatalogoRequest::ORDENES,
+            'formatos' => CatalogoRequest::FORMATOS,
+            'disponibilidades' => $esCliente ? CatalogoRequest::DISPONIBILIDAD : Arr::except(CatalogoRequest::DISPONIBILIDAD, 'biblioteca'),
+            'anios' => Libro::whereNotNull('anioPublicacion')->distinct()->orderByDesc('anioPublicacion')->pluck('anioPublicacion'),
             'porPagina' => CatalogoRequest::POR_PAGINA,
         ]);
     }
@@ -64,5 +67,89 @@ class TiendaController extends Controller
             'libro' => Libro::with(['formato', 'categoria', 'autores'])->findOrFail($libro),
             'digitales' => $this->digitales->de(auth()->user()),
         ]);
+    }
+
+    /** Todos los filtros trabajan juntos (Y lógico) y conviven con el orden y la paginación. */
+    private function consulta(array $f, array $digitales): Builder
+    {
+        $texto = $f['q'] ?? null;
+        $agotado = fn (Builder $w) => $w->where('existenciasFisicas', 0)
+            ->whereHas('formato', fn (Builder $x) => $x->where('permiteFisico', true));
+
+        return Libro::query()
+            ->with(['formato', 'categoria', 'autores'])
+            ->when($texto, fn (Builder $q, string $t) => $q->where(fn (Builder $w) => $w
+                ->where('titulo', 'like', "%{$t}%")
+                ->orWhere('isbn', 'like', "%{$t}%")
+                ->orWhere('editorial', 'like', "%{$t}%")
+                ->orWhereHas('autores', fn (Builder $a) => $a->where('nombreCompleto', 'like', "%{$t}%"))))
+            ->when($f['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoriaId', $id))
+            // Un libro híbrido aparece tanto en «Físico» como en «Digital».
+            ->when($f['formato'] ?? null, fn (Builder $q, string $formato) => $q->whereHas('formato',
+                fn (Builder $x) => $x->where($formato === 'FISICO' ? 'permiteFisico' : 'permiteDigital', true)))
+            ->when($f['disponibilidad'] ?? null, fn (Builder $q, string $d) => match ($d) {
+                // Disponible: digital, o físico con existencias.
+                'disponible' => $q->where(fn (Builder $w) => $w->where('existenciasFisicas', '>', 0)
+                    ->orWhereHas('formato', fn (Builder $x) => $x->where('permiteDigital', true))),
+                'agotado' => $q->where($agotado),
+                default => $q->whereIn('libroId', $digitales['propias']->keys()),
+            })
+            ->when($f['precio_min'] ?? null, fn (Builder $q, $v) => $q->where('precioVenta', '>=', $v))
+            ->when($f['precio_max'] ?? null, fn (Builder $q, $v) => $q->where('precioVenta', '<=', $v))
+            ->when($f['anio'] ?? null, fn (Builder $q, $v) => $q->where('anioPublicacion', $v))
+            ->tap(fn (Builder $q) => match ($f['orden'] ?? 'titulo') {
+                'menor' => $q->orderBy('precioVenta'),
+                'mayor' => $q->orderByDesc('precioVenta'),
+                'recientes' => $q->orderByDesc('libroId'),
+                'relevancia' => $texto
+                    ? $q->orderByRaw('CASE WHEN titulo LIKE ? THEN 0 WHEN titulo LIKE ? THEN 1 ELSE 2 END', ["{$texto}%", "%{$texto}%"])->orderBy('titulo')
+                    : $q->orderBy('titulo'),
+                default => $q->orderBy('titulo'),
+            })
+            ->orderBy('libroId');
+    }
+
+    /**
+     * Filtros en uso como etiquetas; cada una lleva el enlace que la quita
+     * sin perder los demás parámetros.
+     *
+     * @return array<int, array{etiqueta: string, quitar: string}>
+     */
+    private function activos(array $f, Request $request, $categorias): array
+    {
+        $base = Arr::except($request->query(), ['page', 'disponibles']);
+        $enlace = fn (array $claves) => route('tienda.index', Arr::except($base, $claves));
+        $activos = [];
+
+        if (($f['q'] ?? '') !== '') {
+            $activos[] = ['etiqueta' => "Búsqueda: «{$f['q']}»", 'quitar' => $enlace(['q'])];
+        }
+        if (! empty($f['categoria'])) {
+            $activos[] = ['etiqueta' => 'Categoría: '.$categorias->firstWhere('categoriaId', (int) $f['categoria'])?->nombre, 'quitar' => $enlace(['categoria'])];
+        }
+        if (! empty($f['formato'])) {
+            $activos[] = ['etiqueta' => 'Formato: '.CatalogoRequest::FORMATOS[$f['formato']], 'quitar' => $enlace(['formato'])];
+        }
+        if (! empty($f['disponibilidad'])) {
+            $activos[] = ['etiqueta' => CatalogoRequest::DISPONIBILIDAD[$f['disponibilidad']], 'quitar' => $enlace(['disponibilidad'])];
+        }
+        $min = $f['precio_min'] ?? null;
+        $max = $f['precio_max'] ?? null;
+        if ($min !== null || $max !== null) {
+            $rango = match (true) {
+                $min !== null && $max !== null => "L {$min} a L {$max}",
+                $min !== null => "desde L {$min}",
+                default => "hasta L {$max}",
+            };
+            $activos[] = ['etiqueta' => "Precio: {$rango}", 'quitar' => $enlace(['precio_min', 'precio_max'])];
+        }
+        if (! empty($f['anio'])) {
+            $activos[] = ['etiqueta' => "Año: {$f['anio']}", 'quitar' => $enlace(['anio'])];
+        }
+        if (! empty($f['orden']) && $f['orden'] !== 'titulo') {
+            $activos[] = ['etiqueta' => 'Orden: '.CatalogoRequest::ORDENES[$f['orden']], 'quitar' => $enlace(['orden'])];
+        }
+
+        return $activos;
     }
 }

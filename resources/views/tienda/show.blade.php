@@ -19,7 +19,7 @@
     @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <article class="tarjeta mt-3 grid max-w-4xl gap-8 p-6 sm:grid-cols-[16rem_1fr] sm:p-8">
-        <div class="group mx-auto w-48 self-start sm:w-full"><x-portada :libro="$libro" /></div>
+        <div class="group mx-auto w-48 self-start sm:w-full"><x-portada :libro="$libro" detalle /></div>
         <div>
         <p class="text-xs uppercase tracking-wide text-stone-500">{{ $libro->categoria->nombre }}</p>
         <h1 class="mt-1 text-3xl font-semibold">{{ $libro->titulo }}</h1>

@@ -69,16 +69,10 @@ class CarritoController extends Controller
             ['direccionEnvio' => [$hayFisicos ? 'required' : 'nullable', 'string', 'max:255']],
             attributes: ['direccionEnvio' => 'dirección de entrega'],
         );
-        $hayDigitales = $this->carrito->lineas()->contains('modalidad', ModalidadLibro::DIGITAL);
         $orden = $this->carrito->comprar($request->user(), $datos['direccionEnvio'] ?? null);
 
-        if ($hayDigitales) {
-            return redirect()->route('estanteria.biblioteca')
-                ->with('status', "Pedido {$orden->numeroOrden} recibido. Sus libros digitales se activarán aquí al registrarse el pago.");
-        }
-
-        return redirect()->route('pedidos.index')
-            ->with('status', "Pedido {$orden->numeroOrden} recibido. La librería lo confirmará y le indicará cómo pagar.");
+        return redirect()->route('pago.show', $orden->ordenVentaId)
+            ->with('status', "Pedido {$orden->numeroOrden} creado. Falta el pago para confirmarlo.");
     }
 
     public function pedidos(Request $request): View

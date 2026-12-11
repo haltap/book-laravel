@@ -3,16 +3,22 @@
 namespace App\Catalogos;
 
 use App\Models\Autor;
+use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Categoria;
 use App\Models\DetalleOrdenVenta;
 use App\Models\Libro;
 use App\Models\LicenciaLectura;
+use App\Services\MiniaturaPortada;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Las existencias solo se capturan al crear: después cambian con las órdenes y la
@@ -48,12 +54,13 @@ class CatalogoLibros extends Catalogo
     public function buscar(Builder $consulta, string $texto): void
     {
         $consulta->where(fn (Builder $w) => $w->where('titulo', 'like', "%{$texto}%")->orWhere('isbn', 'like', "%{$texto}%")
+            ->orWhere('editorial', 'like', "%{$texto}%")
             ->orWhereHas('autores', fn (Builder $a) => $a->where('nombreCompleto', 'like', "%{$texto}%")));
     }
 
     public function ayudaBusqueda(): string
     {
-        return 'Título, ISBN o autor';
+        return 'Título, ISBN, autor o editorial';
     }
 
     public function orden(): string
@@ -73,6 +80,11 @@ class CatalogoLibros extends Catalogo
                 'etiqueta' => 'Formato',
                 'opciones' => FormatoLibro::activos()->pluck('nombre', 'codigo')->all(),
                 'aplicar' => fn (Builder $q, string $codigo) => $q->where('formatoLibroId', FormatoLibro::idDe($codigo)),
+            ],
+            'anio' => [
+                'etiqueta' => 'Año',
+                'opciones' => Libro::whereNotNull('anioPublicacion')->distinct()->orderByDesc('anioPublicacion')->pluck('anioPublicacion', 'anioPublicacion')->all(),
+                'aplicar' => fn (Builder $q, string $anio) => $q->where('anioPublicacion', (int) $anio),
             ],
             'disponibilidad' => [
                 'etiqueta' => 'Disponibilidad',
@@ -102,6 +114,9 @@ class CatalogoLibros extends Catalogo
     {
         return $this->columnas($registro) + [
             'Autores' => $registro->autores->pluck('nombreCompleto')->join(', '),
+            'Editorial' => $registro->editorial ?: '—',
+            'Año de publicación' => $registro->anioPublicacion ?: '—',
+            'Páginas' => $registro->paginas ?: '—',
             'Sinopsis' => $registro->sinopsis ?: 'Sin sinopsis',
             'Archivo digital' => $registro->rutaArchivoDigital ? basename($registro->rutaArchivoDigital) : 'Sin archivo',
         ];
@@ -128,9 +143,13 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'titulo', 'etiqueta' => 'Título', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
+            ['nombre' => 'categoriaNueva', 'etiqueta' => '¿No está la categoría? Escriba una nueva', 'tipo' => 'text', 'max' => 60, 'ayuda' => 'Opcional. Se crea al guardar el libro y reemplaza a la categoría elegida arriba.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
                 'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
+            ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'text', 'solo' => 'fisico', 'requerido' => true],
+            ['nombre' => 'anioPublicacion', 'etiqueta' => 'Año de publicación', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true],
+            ['nombre' => 'paginas', 'etiqueta' => 'Páginas', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true],
         ];
         if ($registro === null) {
             $campos[] = ['nombre' => 'existenciasFisicas', 'etiqueta' => 'Existencias iniciales', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true, 'ayuda' => 'Ejemplares impresos que ingresan. Después se actualizan con órdenes y reposiciones.'];
@@ -138,8 +157,9 @@ class CatalogoLibros extends Catalogo
 
         return [
             ...$campos,
-            ['nombre' => 'portada', 'etiqueta' => 'Portada (imagen)', 'tipo' => 'file', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional. JPG, PNG o WebP de hasta 5 MB.'.($registro?->rutaPortada ? ' Deje vacío para conservar la actual.' : '')],
-            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'multiple', 'requerido' => true, 'opciones' => Autor::orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Ctrl + clic para elegir varios. Si falta uno, créelo en Autores.'],
+            ['nombre' => 'portada', 'etiqueta' => 'Portada (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarPortada', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB. Se guarda además una miniatura ligera para el catálogo.'],
+            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'multiple', 'requerido' => true, 'opciones' => Autor::where('activo', true)->when($registro, fn ($q) => $q->orWhereIn('autorId', $registro->autores->pluck('autorId')))->orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Ctrl + clic para elegir varios.'],
+            ['nombre' => 'autoresNuevos', 'etiqueta' => '¿Falta un autor? Escriba los nuevos', 'tipo' => 'text', 'max' => 500, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a los elegidos arriba.'],
             ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 700 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
     }
@@ -153,12 +173,19 @@ class CatalogoLibros extends Catalogo
             'isbn' => ['required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
             'titulo' => ['required', 'string', 'max:200'],
             'sinopsis' => ['nullable', 'string', 'max:2000'],
-            'categoriaId' => ['required', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
+            'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
+            'categoriaNueva' => ['nullable', 'string', 'max:60'],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            // Datos de la edición impresa: se exigen cuando el formato incluye lo físico.
+            'editorial' => [$formato?->permiteFisico ? 'required' : 'nullable', 'string', 'max:120'],
+            'anioPublicacion' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'between:1400,'.((int) date('Y') + 1)],
+            'paginas' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'between:1,20000'],
             ...($registro === null ? ['existenciasFisicas' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'min:0', 'max:100000']] : []),
             'portada' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'autores' => ['required', 'array', 'min:1', 'max:10'],
+            'quitarPortada' => ['nullable', 'boolean'],
+            'autores' => ['required_without:autoresNuevos', 'nullable', 'array', 'max:10'],
+            'autoresNuevos' => ['nullable', 'string', 'max:500'],
             'autores.*' => ['integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
             'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:716800'], // 700 MB
         ];
@@ -169,6 +196,9 @@ class CatalogoLibros extends Catalogo
         return DB::transaction(function () use ($registro, $datos) {
             $libro = $registro ?? new Libro;
             $formato = FormatoLibro::findOrFail($datos['formatoLibroId']);
+            if (filled($datos['categoriaNueva'] ?? null)) {
+                $datos['categoriaId'] = $this->categoriaNueva(trim($datos['categoriaNueva']))->categoriaId;
+            }
             $libro->fill($datos);
             if (! $libro->exists) {
                 $libro->existenciasFisicas = $formato->permiteFisico ? (int) ($datos['existenciasFisicas'] ?? 0) : 0;
@@ -177,15 +207,73 @@ class CatalogoLibros extends Catalogo
                 $libro->rutaArchivoDigital = $datos['archivo']->store('libros', 'local');
             }
             if (($datos['portada'] ?? null) instanceof UploadedFile) {
+                $this->borrarPortada($libro);
                 $libro->rutaPortada = $datos['portada']->store('portadas', 'local');
+                app(MiniaturaPortada::class)->generar($libro->rutaPortada);
+            } elseif (filter_var($datos['quitarPortada'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                $this->borrarPortada($libro);
+                $libro->rutaPortada = null;
             }
             $libro->save();
 
-            $libro->autores()->sync(collect($datos['autores'])->values()
-                ->mapWithKeys(fn ($id, $i) => [(int) $id => ['ordenAutoria' => $i + 1]])->all());
+            $ids = collect($datos['autores'] ?? [])->map(fn ($id) => (int) $id)
+                ->merge($this->autoresNuevos((string) ($datos['autoresNuevos'] ?? '')))->unique()->values();
+            if ($ids->isEmpty() || $ids->count() > 10) {
+                throw ValidationException::withMessages(['autores' => 'Indique entre 1 y 10 autores.']);
+            }
+            $libro->autores()->sync($ids->mapWithKeys(fn ($id, $i) => [$id => ['ordenAutoria' => $i + 1]])->all());
 
             return $libro;
         });
+    }
+
+    private function categoriaNueva(string $nombre): Categoria
+    {
+        $existente = Categoria::whereRaw('lower(nombre) = ?', [mb_strtolower($nombre)])->first();
+        if ($existente) {
+            return $existente;
+        }
+
+        $base = Str::upper(Str::substr(Str::ascii(preg_replace('/[^\pL\pN]/u', '', $nombre)), 0, 3)) ?: 'CAT';
+        $codigo = $base;
+        for ($i = 2; Categoria::withTrashed()->where('codigo', $codigo)->exists(); $i++) {
+            $codigo = $base.$i;
+        }
+
+        return Categoria::create([
+            'codigo' => $codigo, 'nombre' => $nombre,
+            'estadoRegistroId' => EstadoRegistro::idDe(EstadoRegistro::ACTIVO),
+        ]);
+    }
+
+    /** @return Collection<int, int> ids de los autores, creando los que no existan */
+    private function autoresNuevos(string $texto)
+    {
+        return collect(preg_split('/[,;\n]+/', $texto))->map(fn ($n) => trim((string) $n))->filter()->unique()
+            ->map(fn (string $nombre) => Autor::firstOrCreate(
+                ['nombreCompleto' => Str::limit($nombre, 150, '')],
+                ['nacionalidad' => null],
+            )->autorId);
+    }
+
+    private function borrarPortada(Libro $libro): void
+    {
+        if ($libro->rutaPortada) {
+            Storage::disk('local')->delete([$libro->rutaPortada, app(MiniaturaPortada::class)->ruta($libro->rutaPortada)]);
+        }
+    }
+
+    public function imagen(Model $registro): ?string
+    {
+        return $registro->rutaPortada ? route('portadas.show', ['libro' => $registro->libroId, 'v' => $registro->fechaActualizacion?->timestamp]) : null;
+    }
+
+    public function relacionados(Model $registro): ?array
+    {
+        return [
+            'titulo' => 'Autores',
+            'items' => $registro->autores->map(fn ($a) => ['texto' => $a->nombreCompleto, 'url' => route('autores.show', $a->autorId)])->all(),
+        ];
     }
 
     public function recurso(Model $registro): array
@@ -195,6 +283,9 @@ class CatalogoLibros extends Catalogo
             'isbn' => $registro->isbn,
             'titulo' => $registro->titulo,
             'sinopsis' => $registro->sinopsis,
+            'editorial' => $registro->editorial,
+            'anioPublicacion' => $registro->anioPublicacion,
+            'paginas' => $registro->paginas,
             'categoria' => ['categoriaId' => $registro->categoria->categoriaId, 'nombre' => $registro->categoria->nombre],
             'formato' => ['codigo' => $registro->formato->codigo, 'nombre' => $registro->formato->nombre],
             'precioVenta' => $registro->precioVenta,

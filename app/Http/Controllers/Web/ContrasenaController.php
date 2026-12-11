@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\ContrasenaSegura;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as ReglaContrasena;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -45,7 +45,7 @@ class ContrasenaController extends Controller
         $datos = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', 'max:72', ReglaContrasena::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'max:72', ContrasenaSegura::regla()],
         ], attributes: ['email' => 'correo electrónico', 'password' => 'contraseña']);
 
         $estado = Password::reset($datos, function (User $usuario, string $contrasena) {

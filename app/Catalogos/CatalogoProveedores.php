@@ -67,7 +67,13 @@ class CatalogoProveedores extends Catalogo
 
     public function detalle(Model $registro): array
     {
-        return $this->columnas($registro) + ['Contacto' => $registro->nombreContacto, 'Correo' => $registro->correo];
+        return $this->columnas($registro) + [
+            'Persona de contacto' => $registro->nombreContacto,
+            'Correo' => $registro->correo,
+            'Ciudad' => $registro->ciudad,
+            'Dirección' => $registro->direccion,
+            'Notas comerciales' => $registro->notas,
+        ];
     }
 
     public function campos(?Model $registro): array
@@ -76,9 +82,12 @@ class CatalogoProveedores extends Catalogo
             ['nombre' => 'codigo', 'etiqueta' => 'Código', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'razonSocial', 'etiqueta' => 'Nombre o razón social', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'rtn', 'etiqueta' => 'RTN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '14 dígitos.'],
-            ['nombre' => 'nombreContacto', 'etiqueta' => 'Contacto', 'tipo' => 'text'],
-            ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text'],
-            ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email'],
+            ['nombre' => 'nombreContacto', 'etiqueta' => 'Persona de contacto', 'tipo' => 'text', 'max' => 150],
+            ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text', 'max' => 20],
+            ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'max' => 150],
+            ['nombre' => 'ciudad', 'etiqueta' => 'Ciudad', 'tipo' => 'text', 'max' => 80],
+            ['nombre' => 'direccion', 'etiqueta' => 'Dirección', 'tipo' => 'text', 'max' => 255, 'ancho' => true],
+            ['nombre' => 'notas', 'etiqueta' => 'Notas comerciales', 'tipo' => 'textarea', 'max' => 1000, 'ayuda' => 'Condiciones de pago, tiempos de entrega, descuentos… Máximo 1000 caracteres.'],
             $this->campoEstado(),
         ];
     }
@@ -92,6 +101,9 @@ class CatalogoProveedores extends Catalogo
             'nombreContacto' => ['nullable', 'string', 'max:150'],
             'telefono' => ['nullable', 'string', 'max:20'],
             'correo' => ['nullable', 'email', 'max:150'],
+            'ciudad' => ['nullable', 'string', 'max:80'],
+            'direccion' => ['nullable', 'string', 'max:255'],
+            'notas' => ['nullable', 'string', 'max:1000'],
             'estadoRegistroId' => $this->reglaEstado(),
         ];
     }
@@ -106,7 +118,24 @@ class CatalogoProveedores extends Catalogo
             'nombreContacto' => $registro->nombreContacto,
             'telefono' => $registro->telefono,
             'correo' => $registro->correo,
+            'ciudad' => $registro->ciudad,
+            'direccion' => $registro->direccion,
+            'notas' => $registro->notas,
             'estado' => ['codigo' => $registro->estado->codigo, 'nombre' => $registro->estado->nombre],
+        ];
+    }
+
+    public function relacionados(Model $registro): ?array
+    {
+        return [
+            'titulo' => 'Últimas entradas de inventario',
+            'vacio' => 'Todavía no hay reposiciones de este proveedor.',
+            'items' => $registro->reposiciones()->with(['libro', 'estado'])->orderByDesc('reposicionInventarioId')->limit(8)->get()
+                ->map(fn ($r) => [
+                    'texto' => ($r->numeroEntrada ?? 'Entrada '.$r->getKey()).' · '.($r->libro?->titulo ?? '—'),
+                    'url' => route('reposiciones.show', $r->getKey()),
+                    'nota' => $r->cantidadRecibida.' uds. · '.($r->estado?->nombre ?? ''),
+                ])->all(),
         ];
     }
 

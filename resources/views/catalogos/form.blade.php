@@ -3,6 +3,7 @@
 @php
     $titulo = ($registro ? 'Editar ' : 'Agregar ').$catalogo->singular();
     $volver = $registro ? route($catalogo->clave().'.show', $registro->getKey()) : \App\Support\Listado::url($catalogo->clave());
+    $rotulos = ['fisico' => ['Edición impresa', 'book-open'], 'digital' => ['Libro digital', 'device-tablet']];
 @endphp
 
 @section('title', $titulo)
@@ -11,7 +12,16 @@
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
     <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $titulo }}</h1>
 
-    <form method="POST" enctype="multipart/form-data" novalidate class="tarjeta mt-4 grid max-w-3xl gap-4 p-5 sm:grid-cols-2"
+    @if ($errors->any())
+        <div role="alert" class="mt-4 max-w-3xl rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <p class="font-semibold">Revise {{ $errors->count() === 1 ? 'este dato' : 'estos '.$errors->count().' datos' }} antes de guardar:</p>
+            <ul class="mt-1 list-disc pl-5">
+                @foreach ($errors->all() as $mensaje)<li>{{ $mensaje }}</li>@endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta mt-4 grid max-w-3xl gap-4 p-5 sm:grid-cols-2"
           action="{{ $registro ? route($catalogo->clave().'.update', $registro->getKey()) : route($catalogo->clave().'.store') }}">
         @csrf
         @if ($registro) @method('PUT') @endif
@@ -20,40 +30,76 @@
             @php
                 $nombre = $campo['nombre'];
                 $tipo = $campo['tipo'];
-                $valor = old($nombre, $registro && $tipo !== 'file' ? $catalogo->valor($registro, $nombre) : null);
+                $valor = old($nombre, $registro && $tipo !== 'file' ? $catalogo->valor($registro, $nombre) : ($campo['porDefecto'] ?? null));
+                $solo = $campo['solo'] ?? null;
+                $error = $errors->first($nombre) ?: $errors->first($nombre.'.*');
             @endphp
-            <div @class(['sm:col-span-2' => in_array($tipo, ['textarea', 'multiple'], true)]) @isset($campo['solo']) data-solo="{{ $campo['solo'] }}" @endisset>
-                <label for="{{ $nombre }}" class="etiqueta">{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700">*</span>@endif</label>
+            <div @class([
+                    'sm:col-span-2' => in_array($tipo, ['textarea', 'multiple'], true) || ($campo['ancho'] ?? false) || $tipo === 'file',
+                    'rounded-lg bg-bosque-50 p-3 ring-1 ring-bosque-200' => $solo,
+                ])
+                 @if ($solo) data-solo="{{ $solo }}" @endif>
+                @if ($tipo === 'checkbox')
+                    <input type="hidden" name="{{ $nombre }}" value="0">
+                    <label class="flex items-center gap-2 text-sm font-medium">
+                        <input id="{{ $nombre }}" type="checkbox" name="{{ $nombre }}" value="1" @checked((bool) $valor) class="size-5 rounded border-stone-400 text-bosque-700">
+                        {{ $campo['etiqueta'] }}
+                    </label>
+                @else
+                    <label for="{{ $nombre }}" class="etiqueta flex flex-wrap items-center gap-2">
+                        <span>{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span>@endif</span>
+                        @if ($solo)<span class="insignia border border-bosque-300 bg-bosque-100 text-bosque-800"><x-dynamic-component :component="'heroicon-o-'.$rotulos[$solo][1]" class="size-3" aria-hidden="true" />{{ $rotulos[$solo][0] }}</span>@endif
+                    </label>
+                @endif
+
                 @if ($tipo === 'select')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset>
+                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
+                            @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                         <option value="">Seleccione…</option>
                         @foreach ($campo['opciones'] as $id => $texto)
                             <option value="{{ $id }}" @selected((string) $valor === (string) $id)>{{ $texto }}</option>
                         @endforeach
                     </select>
                 @elseif ($tipo === 'multiple')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}[]" class="campo" multiple size="7">
+                    <select id="{{ $nombre }}" name="{{ $nombre }}[]" class="campo" multiple size="7" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                         @foreach ($campo['opciones'] as $id => $texto)
                             <option value="{{ $id }}" @selected(in_array($id, array_map('intval', (array) $valor), true))>{{ $texto }}</option>
                         @endforeach
                     </select>
                 @elseif ($tipo === 'textarea')
-                    <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="3" class="campo">{{ $valor }}</textarea>
+                    <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="{{ $campo['filas'] ?? 3 }}" class="campo" @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
+                              @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>{{ $valor }}</textarea>
+                @elseif ($tipo === 'file' && ($campo['vista'] ?? false))
+                    {{-- Selector de imagen con vista previa inmediata, validación en el navegador y opción de quitar. --}}
+                    @php $actual = $registro && ! old($campo['quitar']) ? $catalogo->imagen($registro) : null; @endphp
+                    <div data-vista class="mt-1 flex flex-wrap items-start gap-4">
+                        <div class="relative grid aspect-[3/4] w-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-bosque-300 bg-bosque-100 text-center text-xs text-bosque-800">
+                            <img data-vista-img alt="Vista previa de la imagen elegida" @if ($actual) src="{{ $actual }}" data-actual="1" @else hidden @endif class="size-full object-contain">
+                            <span data-vista-vacio @if ($actual) hidden @endif class="grid justify-items-center gap-1 px-2"><x-heroicon-o-photo class="size-7" aria-hidden="true" />Sin imagen. Se mostrará una ilustrada.</span>
+                        </div>
+                        <div class="grid min-w-52 flex-1 gap-2">
+                            <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] }}" class="campo" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
+                            <input type="hidden" name="{{ $campo['quitar'] }}" value="0" data-vista-quitar-valor>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-vista-quitar class="boton-secundario" @if (! $actual) hidden @endif><x-heroicon-o-trash class="size-4" aria-hidden="true" />Quitar imagen</button>
+                            </div>
+                            <p data-vista-aviso role="alert" class="min-h-4 text-xs text-red-700"></p>
+                        </div>
+                    </div>
                 @elseif ($tipo === 'file')
-                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] ?? 'application/pdf' }}" class="campo">
-                @else
-                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ $valor }}" class="campo"
-                           @if ($tipo === 'number') min="0" step="{{ $campo['paso'] ?? '1' }}" @endif>
+                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] ?? 'application/pdf' }}" class="campo" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
+                @elseif ($tipo !== 'checkbox')
+                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ $valor }}" class="campo" @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
+                           @if ($tipo === 'number') min="{{ $campo['min'] ?? 0 }}" step="{{ $campo['paso'] ?? '1' }}" @endif
+                           @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                 @endif
                 @isset($campo['ayuda'])<p class="mt-1 text-xs text-stone-600">{{ $campo['ayuda'] }}</p>@endisset
-                @if ($errors->has($nombre) || $errors->has($nombre.'.*'))
-                    <p class="mt-1 text-sm text-red-700">{{ $errors->first($nombre) ?: $errors->first($nombre.'.*') }}</p>
-                @endif
+                @if ($error)<p id="error-{{ $nombre }}" class="mt-1 text-sm text-red-700">{{ $error }}</p>@endif
             </div>
         @endforeach
 
-        <div class="flex gap-2 sm:col-span-2">
-            <button type="submit" class="boton-primario">Guardar</button>
+        <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <button type="submit" class="boton-primario" data-una-vez-texto="Guardando…"><x-heroicon-o-check class="size-4" aria-hidden="true" />Guardar</button>
             <a href="{{ $volver }}" class="boton-secundario">Cancelar</a>
         </div>
     </form>

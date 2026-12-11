@@ -19,7 +19,7 @@
         {{-- Portada prominente sobre un fondo salvia; a la par del contenido en escritorio. --}}
         <div class="lg:sticky lg:top-24">
             <div class="rounded-2xl bg-linear-to-b from-bosque-200 to-bosque-50 px-10 py-8">
-                <x-portada :libro="$libro" class="mx-auto w-48 border border-bosque-900/20 shadow-xl sm:w-52" />
+                <x-portada :libro="$libro" detalle class="mx-auto w-48 border border-bosque-900/20 shadow-xl sm:w-52" />
             </div>
             @if ($hayArchivo)
                 <a href="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" class="boton-primario mt-4 w-full py-3 text-base">
