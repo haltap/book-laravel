@@ -14,7 +14,7 @@ Programación Web (UNAH Campus Choluteca).
 
 ```bash
 composer install
-cp .env.example .env          # luego ajuste DB_PASSWORD si su usuario lo necesita
+cp .env.example .env          # ajuste DB_PORT/DB_PASSWORD; zona horaria America/Tegucigalpa
 php artisan key:generate
 php artisan migrate --seed    # crea todas las tablas y carga catálogos y datos de demostración
 npm install
@@ -32,6 +32,26 @@ Para reconstruir la base desde cero (borra todos los datos de `book_db`):
 | `admin@book.test` | `Admin123*` |
 
 Solo se crea fuera de producción (`UsuarioDemoSeeder`).
+
+## Módulos
+
+Todos los listados tienen búsqueda (`q`), al menos un filtro, paginación en el servidor
+(`per_page` 10, 15, 25 o 50) que conserva los criterios, botón **Limpiar** y mensaje cuando no
+hay resultados. La tabla se actualiza sin recargar la página (300 ms después de escribir) y
+sigue funcionando sin JavaScript.
+
+### 1. Órdenes de venta (`/ordenes`, `/api/ordenes`)
+
+Pedidos de libros en modalidad física o digital.
+
+- **Ciclo:** PENDIENTE → CONFIRMADA → FACTURADA → ENVIADA → ENTREGADA; PENDIENTE o CONFIRMADA → CANCELADA.
+- **Confirmar** descuenta existencias físicas (se rechaza si no alcanzan); **cancelar** las devuelve.
+- La modalidad debe ser compatible con el formato del libro; los digitales llevan cantidad 1.
+- Solo se edita una orden PENDIENTE; solo se eliminan (borrado suave) las PENDIENTES o CANCELADAS.
+- Número correlativo `ORD-00000001`; el total lo suma la base de datos desde las líneas.
+- **Búsqueda:** número de orden, cliente o título del libro. **Filtros:** estado, modalidad y rango de fechas.
+- Reglas en `app/Services/OrdenVentaService.php`; listado en `app/Queries/OrdenVentaQuery.php`.
+- Demostración: 40 órdenes (`OrdenesVentaSeeder`) creadas con el mismo servicio.
 
 ## Modelo de datos
 
@@ -109,9 +129,25 @@ php artisan test
 Se ejecutan en SQLite en memoria (no tocan `book_db`). Cubren login válido e inválido,
 validación 422, límite de intentos (API y web), `me` sin token, con token válido y vencido,
 revocación en `logout`, sesión web, la auditoría de `ModelBase` (crear, editar, borrar suave
-y restaurar con usuarios distintos), los seeders, las relaciones y las restricciones únicas.
+y restaurar con usuarios distintos), los seeders, las relaciones, las restricciones únicas y
+el módulo de órdenes (CRUD web y API, filtros, paginación, existencias y transiciones de estado).
 
 ### Postman
 
-Importe `docs/postman/coleccion.json`, ajuste `base_url` y ejecute **Iniciar sesión**:
-el script guarda el token en la variable `token` para las demás peticiones.
+Importe `docs/postman/coleccion.json`, ajuste `base_url` (por defecto
+`http://127.0.0.1:8000/api`) y ejecute **Autenticación › Iniciar sesión**, que ya trae el
+usuario de demostración: el script guarda el token en la variable `token` para las demás
+peticiones. **Crear orden** guarda `ordenVentaId` para ver, editar, cambiar estado y eliminar.
+Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los errores
+(401, 404, 422).
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/api/ordenes?q=&estado=&modalidad=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/ordenes` | 201 creada, 422 validación |
+| GET | `/api/ordenes/{id}` | 200, 404 |
+| PUT | `/api/ordenes/{id}` | 200, 422 si no está pendiente |
+| PATCH | `/api/ordenes/{id}/estado` | 200, 422 transición o existencias |
+| DELETE | `/api/ordenes/{id}` | 204, 422 si no es pendiente/cancelada |
+
+Todas exigen `Authorization: Bearer {token}` (401 sin él) y permiten 60 solicitudes por minuto (429).

@@ -4,7 +4,12 @@
 
 @section('content')
     <h1 class="text-2xl font-semibold tracking-tight">Bienvenido, {{ auth()->user()->name }}</h1>
-    <p class="mt-2 text-stone-600">
-        Sesión iniciada en {{ config('app.name') }}. Los módulos del sistema aparecerán aquí a medida que se implementen.
-    </p>
+    <p class="mt-2 text-stone-600">Elija un módulo para comenzar.</p>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <a href="{{ route('ordenes.index') }}" class="tarjeta block p-5 hover:border-amber-400">
+            <h2 class="font-semibold">Órdenes de venta</h2>
+            <p class="mt-1 text-sm text-stone-600">Registre pedidos de libros físicos y digitales y controle su estado.</p>
+        </a>
+    </div>
 @endsection

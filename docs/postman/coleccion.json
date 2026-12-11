@@ -1,118 +1,1011 @@
 {
-  "info": {
-    "name": "B.O.O.K. API",
-    "description": "API de B.O.O.K. (Biblioteca Online de Obras y Kiosco Digital).\n\n1. Ajuste la variable base_url (por defecto http://localhost:8000/api).\n2. Ejecute Autenticación > Iniciar sesión con un usuario real: el script de prueba guarda el token en la variable token.\n3. Las demás peticiones envían Authorization: Bearer {{token}}. El token vence a las 2 horas.\n\nNo guarde tokens ni contraseñas reales en esta colección.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      { "key": "token", "value": "{{token}}", "type": "string" }
-    ]
-  },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost:8000/api", "type": "string" },
-    { "key": "token", "value": "", "type": "string" }
-  ],
-  "item": [
-    {
-      "name": "Autenticación",
-      "description": "Login público (6 intentos por minuto). me y logout requieren token (60 solicitudes por minuto).",
-      "item": [
+    "info": {
+        "name": "B.O.O.K. API",
+        "description": "API de B.O.O.K. (Biblioteca Online de Obras y Kiosco Digital).\n\n1. Ajuste la variable base_url (por defecto http://127.0.0.1:8000/api).\n2. Ejecute Autenticación > Iniciar sesión (trae el usuario de demostración admin@book.test que crean los seeders): el script de prueba guarda el token en la variable token.\n3. Las demás peticiones envían Authorization: Bearer {{token}}. El token vence a las 2 horas.\n\nNo guarde tokens ni contraseñas reales en esta colección.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
         {
-          "name": "Iniciar sesión",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    pm.collectionVariables.set('token', pm.response.json().token);",
-                  "}",
-                  "pm.test('Devuelve un token', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "    pm.expect(pm.response.json().token).to.be.a('string');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"email\": \"usuario@ejemplo.test\",\n    \"password\": \"su-contraseña\"\n}"
-            },
-            "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] },
-            "description": "Devuelve token (Bearer), token_type, expires_at (2 horas) y user. Credenciales incorrectas: 401 con mensaje genérico. Campos faltantes: 422. Más de 6 intentos por minuto: 429."
-          },
-          "response": [
-            {
-              "name": "401 Credenciales incorrectas",
-              "originalRequest": {
-                "method": "POST",
-                "header": [{ "key": "Accept", "value": "application/json" }],
-                "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n    \"message\": \"Credenciales incorrectas.\"\n}"
-            },
-            {
-              "name": "422 Validación",
-              "originalRequest": {
-                "method": "POST",
-                "header": [{ "key": "Accept", "value": "application/json" }],
-                "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
-              },
-              "status": "Unprocessable Content",
-              "code": 422,
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n    \"message\": \"The correo electrónico field is required. (and 1 more error)\",\n    \"errors\": {\n        \"email\": [\"The correo electrónico field is required.\"],\n        \"password\": [\"The contraseña field is required.\"]\n    }\n}"
-            }
-          ]
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000/api",
+            "type": "string"
         },
         {
-          "name": "Usuario actual",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/me", "host": ["{{base_url}}"], "path": ["me"] },
-            "description": "Devuelve el usuario dueño del token. Sin token, vencido o revocado: 401."
-          },
-          "response": [
-            {
-              "name": "401 Sin token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [{ "key": "Accept", "value": "application/json" }],
-                "url": { "raw": "{{base_url}}/me", "host": ["{{base_url}}"], "path": ["me"] }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
-            }
-          ]
+            "key": "token",
+            "value": "",
+            "type": "string"
         },
         {
-          "name": "Cerrar sesión",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/logout", "host": ["{{base_url}}"], "path": ["logout"] },
-            "description": "Revoca solo el token enviado en esta petición; otros tokens del usuario siguen vigentes."
-          },
-          "response": []
+            "key": "ordenVentaId",
+            "value": "1",
+            "type": "string"
         }
-      ]
-    }
-  ]
+    ],
+    "item": [
+        {
+            "name": "Autenticación",
+            "description": "Login público (6 intentos por minuto). me y logout requieren token (60 solicitudes por minuto).",
+            "item": [
+                {
+                    "name": "Iniciar sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    pm.collectionVariables.set('token', pm.response.json().token);",
+                                    "}",
+                                    "pm.test('Devuelve un token', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    pm.expect(pm.response.json().token).to.be.a('string');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@book.test\",\n    \"password\": \"Admin123*\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "description": "Devuelve token (Bearer), token_type, expires_at (2 horas) y user. Credenciales incorrectas: 401 con mensaje genérico. Campos faltantes: 422. Más de 6 intentos por minuto: 429."
+                    },
+                    "response": [
+                        {
+                            "name": "401 Credenciales incorrectas",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "login"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Credenciales incorrectas.\"\n}"
+                        },
+                        {
+                            "name": "422 Validación",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "login"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El campo correo electrónico es obligatorio. (y 1 error más)\",\n    \"errors\": {\n        \"email\": [\n            \"El campo correo electrónico es obligatorio.\"\n        ],\n        \"password\": [\n            \"El campo contraseña es obligatorio.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Usuario actual",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "me"
+                            ]
+                        },
+                        "description": "Devuelve el usuario dueño del token. Sin token, vencido o revocado: 401."
+                    },
+                    "response": [
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Cerrar sesión",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "description": "Revoca solo el token enviado en esta petición; otros tokens del usuario siguen vigentes."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Órdenes de venta",
+            "description": "Módulo 1. Pedidos de libros físicos y digitales.\n\nCiclo: PENDIENTE → CONFIRMADA (descuenta existencias físicas) → FACTURADA (la asigna Facturación) → ENVIADA → ENTREGADA. PENDIENTE o CONFIRMADA → CANCELADA (devuelve existencias).\n\nReglas: la modalidad debe ser compatible con el formato del libro, los digitales llevan cantidad 1, no se repite un libro con la misma modalidad, solo se edita una orden PENDIENTE y solo se eliminan (borrado suave) las PENDIENTES o CANCELADAS.\n\nmodalidadLibroId: 1 = física, 2 = digital.",
+            "item": [
+                {
+                    "name": "Listar órdenes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes?q=Zelaya&estado=PENDIENTE&modalidad=FISICA&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "Zelaya"
+                                },
+                                {
+                                    "key": "estado",
+                                    "value": "PENDIENTE"
+                                },
+                                {
+                                    "key": "modalidad",
+                                    "value": "FISICA"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-09-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada en el servidor. Parámetros opcionales: q (número de orden, cliente o título; máx. 100), estado (PENDIENTE, CONFIRMADA, FACTURADA, ENVIADA, ENTREGADA, CANCELADA), modalidad (FISICA, DIGITAL), fecha_desde, fecha_hasta (AAAA-MM-DD), page, per_page (10, 15, 25 o 50; por defecto 15). Responde 200 con data, links y meta."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista filtrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes?q=Zelaya&estado=PENDIENTE&modalidad=FISICA&fecha_desde=2026-09-01&fecha_hasta=2026-12-31&page=1&per_page=10",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "Zelaya"
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "PENDIENTE"
+                                        },
+                                        {
+                                            "key": "modalidad",
+                                            "value": "FISICA"
+                                        },
+                                        {
+                                            "key": "fecha_desde",
+                                            "value": "2026-09-01"
+                                        },
+                                        {
+                                            "key": "fecha_hasta",
+                                            "value": "2026-12-31"
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "10"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"ordenVentaId\": 40,\n            \"numeroOrden\": \"ORD-00000040\",\n            \"fechaOrden\": \"2026-11-29T16:27:00-06:00\",\n            \"estado\": {\n                \"codigo\": \"PENDIENTE\",\n                \"nombre\": \"Pendiente\"\n            },\n            \"cliente\": {\n                \"clienteId\": 9,\n                \"codigo\": \"CLI-000009\",\n                \"nombreCompleto\": \"Gabriela Zelaya Banegas\"\n            },\n            \"direccionEnvio\": \"Barrio Banegas, Tegucigalpa\",\n            \"montoTotal\": \"500.00\",\n            \"cantidadLineas\": 1,\n            \"fechaCreacion\": \"2026-12-11T00:55:46-06:00\",\n            \"fechaActualizacion\": \"2026-12-11T00:55:46-06:00\"\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"path\": \"http://127.0.0.1:8765/api/ordenes\",\n        \"per_page\": 10,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+                        },
+                        {
+                            "name": "422 Filtros no válidos",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes?per_page=7&estado=INVENTADO",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "7"
+                                        },
+                                        {
+                                            "key": "estado",
+                                            "value": "INVENTADO"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"El valor seleccionado en registros por página no es válido. (y 1 error más)\",\n    \"errors\": {\n        \"per_page\": [\n            \"El valor seleccionado en registros por página no es válido.\"\n        ],\n        \"estado\": [\n            \"El valor seleccionado en estado no es válido.\"\n        ]\n    }\n}"
+                        },
+                        {
+                            "name": "401 Sin token",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear orden",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes"
+                            ]
+                        },
+                        "description": "Crea una orden PENDIENTE con número correlativo ORD-########. Si direccionEnvio va vacía se usa la del cliente; si precioUnitario se omite se usa el precio de venta del libro. 201 al crear; 422 si falla la validación o una regla de negocio. El script guarda ordenVentaId para las peticiones siguientes.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": 1,\n    \"direccionEnvio\": \"Barrio El Centro, Choluteca\",\n    \"detalles\": [\n        {\n            \"libroId\": 1,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 2\n        },\n        {\n            \"libroId\": 6,\n            \"modalidadLibroId\": 2,\n            \"cantidad\": 1\n        }\n    ]\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creada",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"direccionEnvio\": \"Barrio El Centro, Choluteca\",\n    \"detalles\": [\n        {\n            \"libroId\": 1,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 2\n        },\n        {\n            \"libroId\": 6,\n            \"modalidadLibroId\": 2,\n            \"cantidad\": 1\n        }\n    ]\n}"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"ordenVentaId\": 45,\n        \"numeroOrden\": \"ORD-00000044\",\n        \"fechaOrden\": \"2026-12-10T19:02:08-06:00\",\n        \"estado\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\"\n        },\n        \"direccionEnvio\": \"Barrio El Centro, Choluteca\",\n        \"montoTotal\": \"1220.00\",\n        \"detalles\": [\n            {\n                \"detalleOrdenVentaId\": 87,\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"detalleOrdenVentaId\": 88,\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"fechaCreacion\": \"2026-12-10T19:02:08-06:00\",\n        \"fechaActualizacion\": \"2026-12-10T19:02:08-06:00\"\n    }\n}"
+                        },
+                        {
+                            "name": "422 Modalidad o cantidad no válida",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"detalles\": [\n        {\n            \"libroId\": 6,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 3\n        }\n    ]\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"«Bases de datos con MySQL» no se vende en modalidad compra física.\",\n    \"errors\": {\n        \"detalles.0.modalidadLibroId\": [\n            \"«Bases de datos con MySQL» no se vende en modalidad compra física.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('ordenVentaId', pm.response.json().data.ordenVentaId);",
+                                    "}",
+                                    "pm.test('Crea la orden', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver orden",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes/{{ordenVentaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes",
+                                "{{ordenVentaId}}"
+                            ]
+                        },
+                        "description": "Detalle con cliente, estado y líneas. 404 si no existe o fue eliminada."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"ordenVentaId\": 45,\n        \"numeroOrden\": \"ORD-00000044\",\n        \"fechaOrden\": \"2026-12-10T19:02:08-06:00\",\n        \"estado\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\"\n        },\n        \"direccionEnvio\": \"Barrio El Centro, Choluteca\",\n        \"montoTotal\": \"1220.00\",\n        \"detalles\": [\n            {\n                \"detalleOrdenVentaId\": 87,\n                \"libroId\": 1,\n                \"isbn\": \"9789992600001\",\n                \"titulo\": \"Prisión verde\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"350.00\",\n                \"subtotalLinea\": \"700.00\"\n            },\n            {\n                \"detalleOrdenVentaId\": 88,\n                \"libroId\": 6,\n                \"isbn\": \"9789992600006\",\n                \"titulo\": \"Bases de datos con MySQL\",\n                \"modalidad\": \"DIGITAL\",\n                \"cantidad\": 1,\n                \"precioUnitario\": \"520.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"fechaCreacion\": \"2026-12-10T19:02:08-06:00\",\n        \"fechaActualizacion\": \"2026-12-10T19:02:08-06:00\"\n    }\n}"
+                        },
+                        {
+                            "name": "404 No encontrada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/999999",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "999999"
+                                    ]
+                                }
+                            },
+                            "status": "Not Found",
+                            "code": 404,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\OrdenVenta] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar orden",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes/{{ordenVentaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes",
+                                "{{ordenVentaId}}"
+                            ]
+                        },
+                        "description": "Reemplaza cliente, dirección y todas las líneas. Solo para órdenes PENDIENTES (422 en otro estado).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"clienteId\": 1,\n    \"detalles\": [\n        {\n            \"libroId\": 3,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 2,\n            \"precioUnitario\": 260\n        }\n    ]\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizada",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"detalles\": [\n        {\n            \"libroId\": 3,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 2,\n            \"precioUnitario\": 260\n        }\n    ]\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"ordenVentaId\": 45,\n        \"numeroOrden\": \"ORD-00000044\",\n        \"fechaOrden\": \"2026-12-10T19:02:08-06:00\",\n        \"estado\": {\n            \"codigo\": \"PENDIENTE\",\n            \"nombre\": \"Pendiente\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\"\n        },\n        \"direccionEnvio\": \"Barrio Reyes, Choluteca\",\n        \"montoTotal\": \"520.00\",\n        \"detalles\": [\n            {\n                \"detalleOrdenVentaId\": 89,\n                \"libroId\": 3,\n                \"isbn\": \"9789992600003\",\n                \"titulo\": \"El vampiro\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"260.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"fechaCreacion\": \"2026-12-10T19:02:08-06:00\",\n        \"fechaActualizacion\": \"2026-12-10T19:02:10-06:00\"\n    }\n}"
+                        },
+                        {
+                            "name": "422 La orden ya no está pendiente",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"clienteId\": 1,\n    \"detalles\": [\n        {\n            \"libroId\": 3,\n            \"modalidadLibroId\": 1,\n            \"cantidad\": 2,\n            \"precioUnitario\": 260\n        }\n    ]\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se puede editar una orden pendiente.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se puede editar una orden pendiente.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirmar orden",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes/{{ordenVentaId}}/estado",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes",
+                                "{{ordenVentaId}}",
+                                "estado"
+                            ]
+                        },
+                        "description": "Cambia el estado. Valores: CONFIRMADA, CANCELADA, ENVIADA, ENTREGADA (FACTURADA la asigna Facturación). Confirmar descuenta existencias físicas (422 si no alcanzan); cancelar las devuelve.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"CONFIRMADA\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Confirmada",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45/estado",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45",
+                                        "estado"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"estado\": \"CONFIRMADA\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"ordenVentaId\": 45,\n        \"numeroOrden\": \"ORD-00000044\",\n        \"fechaOrden\": \"2026-12-10T19:02:08-06:00\",\n        \"estado\": {\n            \"codigo\": \"CONFIRMADA\",\n            \"nombre\": \"Confirmada\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\"\n        },\n        \"direccionEnvio\": \"Barrio Reyes, Choluteca\",\n        \"montoTotal\": \"520.00\",\n        \"detalles\": [\n            {\n                \"detalleOrdenVentaId\": 89,\n                \"libroId\": 3,\n                \"isbn\": \"9789992600003\",\n                \"titulo\": \"El vampiro\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"260.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"fechaCreacion\": \"2026-12-10T19:02:08-06:00\",\n        \"fechaActualizacion\": \"2026-12-10T19:02:10-06:00\"\n    }\n}"
+                        },
+                        {
+                            "name": "422 Transición no permitida",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45/estado",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45",
+                                        "estado"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"estado\": \"ENTREGADA\"\n}"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\OrdenVenta] 45\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"Illuminate\\\\Foundation\\\\Http\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"Illuminate\\\\Pipeline\\\\{closure}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n            \"line\": 1218,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\public\\\\index.php\",\n            \"line\": 20,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\osort\\\\OneDrive\\\\Escritorio\\\\book-laravel\\\\book-laravel\\\\book\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\resources\\\\server.php\",\n            \"line\": 23,\n            \"function\": \"require_once\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Cancelar orden",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes/{{ordenVentaId}}/estado",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes",
+                                "{{ordenVentaId}}",
+                                "estado"
+                            ]
+                        },
+                        "description": "Cancela una orden PENDIENTE o CONFIRMADA y devuelve las existencias descontadas.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"CANCELADA\"\n}"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Cancelada",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45/estado",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45",
+                                        "estado"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"estado\": \"CANCELADA\"\n}"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"ordenVentaId\": 45,\n        \"numeroOrden\": \"ORD-00000044\",\n        \"fechaOrden\": \"2026-12-10T19:02:08-06:00\",\n        \"estado\": {\n            \"codigo\": \"CANCELADA\",\n            \"nombre\": \"Cancelada\"\n        },\n        \"cliente\": {\n            \"clienteId\": 1,\n            \"codigo\": \"CLI-000001\",\n            \"nombreCompleto\": \"Carla Rivera Reyes\"\n        },\n        \"direccionEnvio\": \"Barrio Reyes, Choluteca\",\n        \"montoTotal\": \"520.00\",\n        \"detalles\": [\n            {\n                \"detalleOrdenVentaId\": 89,\n                \"libroId\": 3,\n                \"isbn\": \"9789992600003\",\n                \"titulo\": \"El vampiro\",\n                \"modalidad\": \"FISICA\",\n                \"cantidad\": 2,\n                \"precioUnitario\": \"260.00\",\n                \"subtotalLinea\": \"520.00\"\n            }\n        ],\n        \"fechaCreacion\": \"2026-12-10T19:02:08-06:00\",\n        \"fechaActualizacion\": \"2026-12-10T19:02:12-06:00\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar orden",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ordenes/{{ordenVentaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ordenes",
+                                "{{ordenVentaId}}"
+                            ]
+                        },
+                        "description": "Borrado suave de una orden PENDIENTE o CANCELADA. 204 sin cuerpo; 422 en otro estado; 404 si no existe."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "header": [],
+                            "body": ""
+                        },
+                        {
+                            "name": "422 Orden confirmada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/ordenes/45",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "ordenes",
+                                        "45"
+                                    ]
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Solo se pueden eliminar órdenes pendientes o canceladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar órdenes pendientes o canceladas.\"\n        ]\n    }\n}"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
 }

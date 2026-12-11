@@ -9,19 +9,34 @@
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
     @auth
+        @php
+            $menu = [
+                ['ruta' => 'ordenes.index', 'patron' => 'ordenes.*', 'texto' => 'Órdenes de venta'],
+            ];
+        @endphp
         <header class="border-b border-stone-200 bg-white">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <a href="{{ route('inicio') }}" class="text-lg font-semibold tracking-tight">{{ config('app.name') }}</a>
-                <div class="flex items-center gap-4 text-sm">
-                    <span class="text-stone-600">{{ auth()->user()->name }}</span>
+                <div class="flex items-center gap-3 text-sm">
+                    <span class="hidden text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit"
-                                class="rounded-md border border-stone-300 px-3 py-1.5 font-medium hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
-                            Cerrar sesión
-                        </button>
+                        <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>
                     </form>
                 </div>
+                <nav aria-label="Módulos" class="-mx-1 flex w-full gap-1 overflow-x-auto text-sm">
+                    @foreach ($menu as $item)
+                        <a href="{{ route($item['ruta']) }}"
+                           @class([
+                               'whitespace-nowrap rounded-md px-3 py-1.5 font-medium',
+                               'bg-amber-100 text-amber-900' => request()->routeIs($item['patron']),
+                               'text-stone-700 hover:bg-stone-100' => ! request()->routeIs($item['patron']),
+                           ])
+                           @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
+                            {{ $item['texto'] }}
+                        </a>
+                    @endforeach
+                </nav>
             </div>
         </header>
     @endauth
@@ -30,6 +45,12 @@
         @if (session('status'))
             <div role="status" class="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 {{ session('status') }}
+            </div>
+        @endif
+
+        @if ($errors->has('estado'))
+            <div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                {{ $errors->first('estado') }}
             </div>
         @endif
 

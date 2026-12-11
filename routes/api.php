@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\OrdenVentaController;
 use Illuminate\Support\Facades\Route;
 
 // Laravel agrega el prefijo /api a todas las rutas de este archivo.
@@ -15,5 +16,12 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
 
-    // Aquí se agregan las rutas API de cada módulo de B.O.O.K.
+    // Módulo 1: órdenes de venta.
+    Route::apiResource('ordenes', OrdenVentaController::class)
+        ->parameters(['ordenes' => 'orden'])
+        ->whereNumber('orden')
+        ->names('api.ordenes');
+    Route::patch('/ordenes/{orden}/estado', [OrdenVentaController::class, 'cambiarEstado'])
+        ->whereNumber('orden')
+        ->name('api.ordenes.estado');
 });

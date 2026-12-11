@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\OrdenVentaController;
 use Illuminate\Support\Facades\Route;
 
 // Solo visitantes sin sesión.
@@ -17,5 +18,11 @@ Route::middleware('auth')->group(function () {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
-    // Aquí se agregan las pantallas de cada módulo de B.O.O.K.
+    // Módulo 1: órdenes de venta.
+    Route::resource('ordenes', OrdenVentaController::class)
+        ->parameters(['ordenes' => 'orden'])
+        ->whereNumber('orden');
+    Route::patch('/ordenes/{orden}/estado', [OrdenVentaController::class, 'cambiarEstado'])
+        ->whereNumber('orden')
+        ->name('ordenes.estado');
 });
