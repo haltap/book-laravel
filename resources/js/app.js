@@ -1,8 +1,12 @@
 import { iniciarListado } from './listado-dinamico';
 import { iniciarLineas } from './lineas-documento';
+import { iniciarSplash } from './splash';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
+
+const splash = document.getElementById('splash');
+if (splash) iniciarSplash(splash);
 
 // Confirmación antes de acciones destructivas (eliminar, cancelar).
 document.addEventListener('submit', event => {

@@ -23,6 +23,17 @@ class AutenticacionWebTest extends TestCase
         $this->get('/')->assertRedirect('/login');
     }
 
+    public function test_el_login_incluye_la_animacion_de_bienvenida(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('class="con-splash"', false)
+            ->assertSee('id="splash"', false)
+            ->assertSee('aria-hidden="true"', false)
+            ->assertSee('data-splash-personaje', false)
+            ->assertDontSee('splash-lema', false);
+    }
+
     public function test_se_muestra_el_formulario_de_login(): void
     {
         $this->get('/login')->assertOk()->assertSee('Iniciar sesión');

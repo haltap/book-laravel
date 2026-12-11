@@ -2,8 +2,12 @@
 
 @section('title', 'Iniciar sesión')
 
+@section('clase-html', 'con-splash')
+
 @section('content')
-    <div class="mx-auto mt-12 max-w-sm">
+    <x-splash />
+
+    <div class="entrada-login mx-auto mt-12 max-w-sm">
         <h1 class="text-2xl font-semibold tracking-tight">{{ config('app.name') }}</h1>
         <p class="mt-1 text-sm text-stone-600">Biblioteca Online de Obras y Kiosco Digital</p>
 

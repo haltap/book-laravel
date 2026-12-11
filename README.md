@@ -33,6 +33,24 @@ Para reconstruir la base desde cero (borra todos los datos de `book_db`):
 
 Solo se crea fuera de producción (`UsuarioDemoSeeder`).
 
+## Bienvenida
+
+Al abrir el login se muestra una animación de unos 6 segundos con **B.O.O.K.** Las letras suben
+una a una y las O se llenan de coral; desde ese momento las dos O son **ojos** que siguen a
+**Folio**, un libro de tapa dura (personaje original del proyecto). Folio entra caminando, se
+detiene a mirar la palabra, sube de un salto a la B y camina por encima, se asoma al borde, da una
+voltereta hasta la primera O y hace equilibrio, salta por encima de la otra O hasta la K, se
+desliza por su pierna, salta el último punto y hace una reverencia; al final las O miran al
+público y una de ellas **guiña**. Cada acción usa estiramiento y aplastamiento, y las letras
+reaccionan cuando él las pisa.
+
+- Archivos: `resources/views/components/splash.blade.php` (letras y personaje en SVG),
+  `resources/js/splash.js` (recorrido, medido en la página para cualquier tamaño de pantalla) y
+  `resources/css/app.css` (letras, colores y fundido).
+- Se muestra una vez por sesión del navegador y se salta con un clic o cualquier tecla.
+- Sin JavaScript se ven las letras sin el personaje; con «reducir movimiento» del sistema
+  queda un fundido corto.
+
 ## Módulos
 
 Todos los listados tienen búsqueda (`q`), al menos un filtro, paginación en el servidor

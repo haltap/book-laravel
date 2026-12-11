@@ -16,3 +16,239 @@
 @utility boton-secundario { @apply boton border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
 @utility boton-peligro { @apply boton border border-red-300 bg-white text-red-700 hover:bg-red-50; }
 @utility tarjeta { @apply rounded-lg border border-stone-200 bg-white shadow-sm; }
+
+/* ---------------------------------------------------------------------------
+ * Animación de bienvenida B.O.O.K. (components/splash.blade.php + js/splash.js)
+ * 0–0.9 s   las letras suben una a una y los puntos aparecen con rebote
+ * 0.7–1.9 s las O se llenan; desde ahí son ojos que siguen a Folio
+ * 0.9–5.2 s Folio camina, sube a la B, da una voltereta, hace equilibrio en
+ *           la O, salta hasta la K, se desliza y salta el último punto
+ * 5.3–6.0 s reverencia, saludo y guiño de la segunda O
+ * 6.0–6.6 s la escena se desvanece y entra el formulario de login
+ * ------------------------------------------------------------------------- */
+@property --llenado {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
+.splash {
+    --tinta: #2b1a2e;
+    --coral: #e4572e;
+    --miel: #f2b84b;
+    --papel: #fbf5ec;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fffaf3 0%, var(--papel) 55%, #f3e6d6 100%);
+    cursor: pointer;
+    animation: splash-salida 0.6s cubic-bezier(0.65, 0, 0.35, 1) 6s forwards;
+}
+
+/* Luz de escenario que se enciende al empezar. */
+.splash-foco {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 120%;
+    background: radial-gradient(38rem 26rem at 50% 52%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 70%);
+    opacity: 0;
+    animation: splash-aparecer 1.2s ease-out forwards;
+}
+
+.splash-escena {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.5rem;
+}
+
+.splash-palabra {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.03em;
+    padding: 0 0.6em; /* espacio para que Folio entre y salga */
+    font-size: clamp(3.2rem, 14vw, 8.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+    user-select: none;
+}
+
+.splash-letra {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    text-shadow: 0 0.04em 0 rgb(43 26 46 / 0.12);
+    animation: splash-subir 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) calc(var(--i) * 0.09s) forwards;
+}
+
+.splash-punto {
+    display: inline-block;
+    width: 0.17em;
+    height: 0.17em;
+    margin: 0 0.03em 0.02em;
+    border-radius: 9999px;
+    background: var(--coral);
+    box-shadow: inset 0 -0.03em 0 rgb(0 0 0 / 0.15);
+    opacity: 0;
+    transform: scale(0);
+    transform-origin: 50% 100%;
+    animation: splash-rebote 0.5s cubic-bezier(0.34, 1.8, 0.64, 1) calc(0.25s + var(--i) * 0.09s) forwards;
+}
+
+/* Las O: anillo de tinta que se llena de coral como un reloj de carga. */
+.splash-o {
+    position: relative;
+    width: 0.74em;
+    height: 0.74em;
+    margin: 0 0.03em 0.01em;
+    border: 0.13em solid currentColor;
+    border-radius: 9999px;
+    box-shadow: 0 0.04em 0 rgb(43 26 46 / 0.12);
+}
+
+.splash-o::after {
+    content: '';
+    position: absolute;
+    inset: 0.09em;
+    border-radius: 9999px;
+    background: conic-gradient(var(--coral) calc(var(--llenado) * 1%), rgb(228 87 46 / 0.08) 0);
+    animation: splash-llenar 1s cubic-bezier(0.65, 0, 0.35, 1) var(--retraso-llenado) forwards;
+}
+
+/* Folio y su sombra: los mueve splash.js; sin JS quedan ocultos. */
+.splash-personaje {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.5em;
+    height: 0.8em;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.splash-cuerpo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 50% 98%;
+}
+
+.splash-cuerpo * {
+    transform-box: fill-box;
+}
+
+.splash-pierna { transform-origin: 50% 0%; }
+.splash-brazo-izq { transform-origin: 100% 0%; }
+.splash-brazo-der { transform-origin: 0% 0%; }
+
+.splash-ojos {
+    transform-origin: 50% 50%;
+    animation: splash-parpadeo 2.4s ease-in-out 1.2s infinite;
+}
+
+.splash-separador {
+    transform-origin: 50% 0%;
+    animation: splash-cinta 0.6s ease-in-out infinite alternate;
+}
+
+.splash-sombra {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.42em;
+    height: 0.07em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(43 26 46 / 0.9), rgb(43 26 46 / 0));
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Línea de escenario que se dibuja bajo la palabra. */
+.splash-subrayado {
+    height: 0.35rem;
+    margin: 0.9rem 0.6em 0;
+    margin-inline: calc(clamp(3.2rem, 14vw, 8.5rem) * 0.6);
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--tinta), var(--coral) 70%, var(--miel));
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: splash-barrer 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.6s forwards;
+}
+
+.splash.splash-saltar {
+    animation: splash-salida 0.3s ease-in forwards;
+}
+
+/* El formulario de login entra cuando termina la bienvenida. */
+.entrada-login {
+    animation: splash-entrada 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.con-splash .entrada-login {
+    animation-delay: 6.25s;
+}
+
+.con-splash.splash-saltado .entrada-login {
+    animation-delay: 0.15s;
+}
+
+@keyframes splash-subir {
+    from { opacity: 0; transform: translateY(0.5em) rotate(-8deg); filter: blur(8px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes splash-rebote {
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splash-llenar {
+    to { --llenado: 100; }
+}
+
+@keyframes splash-barrer {
+    to { transform: scaleX(1); }
+}
+
+@keyframes splash-parpadeo {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+}
+
+@keyframes splash-cinta {
+    from { transform: rotate(-10deg); }
+    to { transform: rotate(10deg); }
+}
+
+@keyframes splash-salida {
+    to { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+}
+
+@keyframes splash-entrada {
+    from { opacity: 0; transform: translateY(1.25rem); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes splash-aparecer {
+    to { opacity: 1; transform: none; }
+}
+
+/* Movimiento reducido: sin personaje ni desplazamientos, solo un fundido breve. */
+@media (prefers-reduced-motion: reduce) {
+    .splash { animation-delay: 1.2s; animation-duration: 0.4s; }
+    .splash-letra, .splash-punto, .splash-subrayado {
+        animation: splash-aparecer 0.4s ease-out forwards;
+    }
+    .splash-subrayado { transform: none; opacity: 0; }
+    .splash-o::after { animation: none; --llenado: 100; }
+    .splash-personaje, .splash-sombra { display: none; }
+    .con-splash .entrada-login { animation: none; }
+}
