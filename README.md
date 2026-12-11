@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# B.O.O.K. — Biblioteca Online de Obras y Kiosco Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web de venta y facturación de libros físicos y digitales, reposición de inventario,
+lectura virtual protegida y lista de espera con aviso por correo. Proyecto final de ISC-305
+Programación Web (UNAH Campus Choluteca).
 
-## About Laravel
+## Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 o superior y Composer
+- MySQL 8.0.16+ o MariaDB 10.4+ (probado con MariaDB 10.11 de XAMPP en el puerto 3307)
+- Node.js y npm (Tailwind CSS 4 con Vite)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalación local
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env          # luego ajuste DB_PASSWORD si su usuario lo necesita
+php artisan key:generate
+php artisan migrate --seed    # crea todas las tablas y carga catálogos y datos de demostración
+npm install
+npm run build                 # o: npm run dev
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Para reconstruir la base desde cero (borra todos los datos de `book_db`):
+`php artisan migrate:fresh --seed`.
 
-## Contributing
+### Credenciales de demostración
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Correo | Contraseña |
+|---|---|
+| `admin@book.test` | `Admin123*` |
 
-## Code of Conduct
+Solo se crea fuera de producción (`UsuarioDemoSeeder`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Modelo de datos
 
-## Security Vulnerabilities
+Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Grupo | Tablas |
+|---|---|
+| Catálogos de valores | `estadosRegistro`, `formatosLibro`, `modalidadesLibro`, `estadosOrden`, `estadosFactura`, `metodosPago`, `estadosReposicion`, `estadosLicencia`, `tiposSeguimiento`, `estadosNotificacion`, `secuenciasDocumento` |
+| Catálogos de apoyo | `categorias`, `autores`, `libros`, `librosAutores` (N:M), `clientes`, `proveedores` |
+| Módulos principales | `ordenesVenta` + `detalleOrdenesVenta`, `facturas` + `detalleFacturas`, `reposicionesInventario`, `licenciasLectura`, `seguimientosLibro` |
+| Laravel | `users`, `personal_access_tokens` (Sanctum), `sessions`, `cache`, `jobs` |
 
-## License
+- **Valores calculados:** `subtotalLinea`, `impuesto` (ISV 15 %), `total` y `costoTotal` son columnas
+  generadas por la base de datos. La disponibilidad del libro y la etapa de lectura se calculan
+  en los modelos, no se guardan.
+- **Copias históricas:** los precios del detalle y los datos del cliente en la factura se copian
+  a propósito, para conservar la información con que se vendió y facturó.
+- **Restricciones:** llaves foráneas con `restrictOnDelete`, índices únicos (ISBN, códigos,
+  números de documento, correo) y restricciones `CHECK` en MySQL/MariaDB (ISBN, RTN, montos y
+  porcentajes).
+- **Numeración correlativa:** `NumeracionService` asigna `CLI-000001`, `ORD-00000001`,
+  `000-001-01-00000001`, `REP-…` y `SOL-…`, bloqueando la secuencia dentro de la transacción.
+- **Referencia SQL:** `database/sql/book_db.sql` es un volcado de la base ya migrada y sembrada,
+  solo para consulta. La fuente de verdad son las migraciones y seeders.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Base ISC305
+
+Preparada con la skill `isc305` (Laravel 13.46, PHP 8.3, Sanctum 4).
+
+| Elemento | Ubicación |
+|---|---|
+| Modelo base con SoftDeletes y auditoría (`creadoPor`, `actualizadoPor`, `eliminadoPor`) | `app/Models/ModelBase.php` |
+| Login, `me` y `logout` de la API con tokens personales de 2 horas | `app/Http/Controllers/Api/AuthController.php`, `routes/api.php` |
+| Login y logout web con sesión y CSRF | `app/Http/Controllers/Web/AuthController.php`, `routes/web.php` |
+| Validación compartida del login | `app/Http/Requests/Auth/LoginRequest.php` |
+| Vistas Blade | `resources/views/layouts/app.blade.php`, `auth/login.blade.php`, `inicio.blade.php` |
+| Colección Postman v2.1 | `docs/postman/coleccion.json` |
+
+### Seguridad
+
+- `POST /api/login` es público y admite 6 intentos por minuto; responde 401 con un mensaje
+  genérico si el correo o la contraseña no coinciden.
+- `GET /api/me` y `POST /api/logout` requieren `Authorization: Bearer <token>` y admiten
+  60 solicitudes por minuto. `logout` revoca solo el token usado.
+- Las pantallas web exigen sesión (`auth`); `POST /login` también se limita a 6 intentos por minuto.
+- No hay registro público ni roles: todo usuario autenticado comparte el mismo acceso.
+
+### Auditoría
+
+Cada entidad de negocio extiende `ModelBase` y su migración incluye (en camelCase, a
+diferencia de la convención `created_by` de la skill, para ser coherente con el modelo de datos):
+
+```php
+$table->integer('creadoPor');
+$table->integer('eliminadoPor')->nullable();
+$table->integer('actualizadoPor')->nullable();
+$table->dateTime('fechaCreacion')->nullable();
+$table->dateTime('fechaActualizacion')->nullable();
+$table->softDeletes('fechaEliminacion');
+```
+
+Excepciones explícitas: los catálogos de valores (datos de referencia), la pivote simple
+`librosAutores` y las líneas de detalle de órdenes y facturas (pertenecen a su documento)
+no extienden `ModelBase`.
+
+Los responsables se toman del usuario autenticado (sesión o token), nunca del formulario o JSON.
+Guardan el creador y los últimos responsables, no un historial completo de cambios.
+
+### Pruebas
+
+```bash
+php artisan test
+```
+
+Se ejecutan en SQLite en memoria (no tocan `book_db`). Cubren login válido e inválido,
+validación 422, límite de intentos (API y web), `me` sin token, con token válido y vencido,
+revocación en `logout`, sesión web, la auditoría de `ModelBase` (crear, editar, borrar suave
+y restaurar con usuarios distintos), los seeders, las relaciones y las restricciones únicas.
+
+### Postman
+
+Importe `docs/postman/coleccion.json`, ajuste `base_url` y ejecute **Iniciar sesión**:
+el script guarda el token en la variable `token` para las demás peticiones.

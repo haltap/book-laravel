@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "B.O.O.K. API",
+    "description": "API de B.O.O.K. (Biblioteca Online de Obras y Kiosco Digital).\n\n1. Ajuste la variable base_url (por defecto http://localhost:8000/api).\n2. Ejecute Autenticación > Iniciar sesión con un usuario real: el script de prueba guarda el token en la variable token.\n3. Las demás peticiones envían Authorization: Bearer {{token}}. El token vence a las 2 horas.\n\nNo guarde tokens ni contraseñas reales en esta colección.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Autenticación",
+      "description": "Login público (6 intentos por minuto). me y logout requieren token (60 solicitudes por minuto).",
+      "item": [
+        {
+          "name": "Iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}",
+                  "pm.test('Devuelve un token', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().token).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"usuario@ejemplo.test\",\n    \"password\": \"su-contraseña\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] },
+            "description": "Devuelve token (Bearer), token_type, expires_at (2 horas) y user. Credenciales incorrectas: 401 con mensaje genérico. Campos faltantes: 422. Más de 6 intentos por minuto: 429."
+          },
+          "response": [
+            {
+              "name": "401 Credenciales incorrectas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n    \"message\": \"Credenciales incorrectas.\"\n}"
+            },
+            {
+              "name": "422 Validación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n    \"message\": \"The correo electrónico field is required. (and 1 more error)\",\n    \"errors\": {\n        \"email\": [\"The correo electrónico field is required.\"],\n        \"password\": [\"The contraseña field is required.\"]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Usuario actual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/me", "host": ["{{base_url}}"], "path": ["me"] },
+            "description": "Devuelve el usuario dueño del token. Sin token, vencido o revocado: 401."
+          },
+          "response": [
+            {
+              "name": "401 Sin token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/me", "host": ["{{base_url}}"], "path": ["me"] }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/logout", "host": ["{{base_url}}"], "path": ["logout"] },
+            "description": "Revoca solo el token enviado en esta petición; otros tokens del usuario siguen vigentes."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
