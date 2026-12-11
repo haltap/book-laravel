@@ -23,7 +23,7 @@ class Libro extends ModelBase
 
     protected $fillable = [
         'isbn', 'titulo', 'sinopsis', 'categoriaId', 'formatoLibroId',
-        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo',
+        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo', 'clasificacionEdad', 'etiquetas',
     ];
 
     protected function casts(): array
@@ -32,6 +32,20 @@ class Libro extends ModelBase
             'precioVenta' => 'decimal:2',
             'existenciasFisicas' => 'integer',
         ];
+    }
+
+    public const CLASIFICACIONES = [
+        0 => 'Todo público',
+        7 => 'Más de 7 años',
+        13 => 'Más de 13 años',
+        16 => 'Más de 16 años',
+        18 => 'Más de 18 años',
+    ];
+
+    /** Etiquetas del libro como lista limpia (sin vacías ni repetidas). @return array<int, string> */
+    public function listaEtiquetas(): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $this->etiquetas)))));
     }
 
     /** N:1 — cada libro exige una categoría. */

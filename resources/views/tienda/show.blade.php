@@ -19,14 +19,17 @@
 
     @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
 
-    {{-- Cabecera: portada enmarcada sobre fondo difuminado + datos principales --}}
-    <article class="mt-3 grid max-w-5xl gap-6 sm:grid-cols-[19rem_1fr] sm:gap-10">
-        <div class="group relative isolate grid place-items-center self-start overflow-hidden rounded-2xl bg-gradient-to-br from-bosque-200 via-bosque-100 to-[#EADBC9] px-6 py-8">
-            @if ($libro->rutaPortada)
-                <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt="" aria-hidden="true"
-                     class="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-70 blur-2xl">
-            @endif
-            <div class="w-48 rounded-md ring-4 ring-white/90 shadow-xl"><x-portada :libro="$libro" detalle /></div>
+    {{-- Cabecera: portada enmarcada sobre su propia imagen muy difuminada + datos principales --}}
+    <article class="mt-3 grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-10">
+        <div class="group relative pb-6">
+            <div class="absolute inset-x-0 top-0 bottom-20 overflow-hidden rounded-2xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-tierra">
+                @if ($libro->rutaPortada)
+                    <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt="" aria-hidden="true"
+                         class="size-full scale-150 object-cover blur-2xl saturate-[1.6]">
+                    <span class="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25"></span>
+                @endif
+            </div>
+            <div class="relative mx-auto mt-8 w-52 border-2 border-tinta bg-white shadow-2xl sm:w-56"><x-portada :libro="$libro" detalle class="!rounded-none !shadow-none" /></div>
         </div>
 
         <div class="min-w-0">
@@ -38,9 +41,21 @@
             <ul class="mt-3 flex flex-wrap gap-2 text-sm" aria-label="Etiquetas del libro">
                 <li class="insignia border border-bosque-300 bg-bosque-100 text-bosque-900"><x-heroicon-o-tag class="size-3.5" aria-hidden="true" />{{ $libro->categoria->nombre }}</li>
                 <li class="insignia border border-bosque-300 bg-white text-bosque-900">{{ $libro->formato->nombre }}</li>
+                @foreach ($libro->listaEtiquetas() as $etiqueta)<li class="insignia border border-stone-300 bg-white text-stone-800">{{ $etiqueta }}</li>@endforeach
                 @if ($libro->saga)<li class="insignia border border-tierra bg-[#F3E9DF] text-tierra-oscura"><x-heroicon-o-rectangle-stack class="size-3.5" aria-hidden="true" />Tomo {{ $libro->numeroTomo }} · {{ $libro->saga }}</li>@endif
-                @if ($libro->editorial)<li class="insignia border border-stone-300 bg-white text-stone-700">{{ $libro->editorial }}@if ($libro->anioPublicacion) · {{ $libro->anioPublicacion }}@endif</li>@endif
             </ul>
+
+            @if ($libro->clasificacionEdad !== null)
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <span class="rounded-md bg-tinta px-3 py-1 text-sm font-extrabold uppercase tracking-wide text-white">{{ \App\Models\Libro::CLASIFICACIONES[$libro->clasificacionEdad] }}</span>
+                    <details class="relative text-sm">
+                        <summary class="inline-flex min-h-8 items-center gap-1 text-bosque-700 underline">Acerca de la clasificación <x-heroicon-o-question-mark-circle class="size-4" aria-hidden="true" /></summary>
+                        <div class="absolute left-0 z-10 mt-2 w-72 rounded-lg border border-bosque-300 bg-white p-3 text-xs leading-relaxed text-stone-700 shadow-lg">
+                            La clasificación orienta sobre la edad recomendada según el contenido (violencia, lenguaje o temas sensibles). La define la tienda a partir de la edición y es solo una guía para madres, padres y lectores.
+                        </div>
+                    </details>
+                </div>
+            @endif
 
             <div class="mt-4 flex flex-wrap items-center gap-3">
                 <span @class(['inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-bold uppercase tracking-wide', 'bg-bosque-700 text-white' => ! $agotado, 'bg-red-800 text-white' => $agotado])>
@@ -112,13 +127,39 @@
                     <p class="mt-2 text-xs text-stone-600">Para comprar necesita <a href="{{ route('login') }}" class="underline">iniciar sesión</a> o <a href="{{ route('registro') }}" class="underline">registrarse</a>.</p>
                 @endguest
             @endif
+
+            <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                @foreach ([
+                    ['Editorial', $libro->editorial ?: '—', 'building-library'],
+                    ['Año', $libro->anioPublicacion ?: '—', 'calendar-days'],
+                    ['Páginas', $libro->paginas ?: '—', 'document-text'],
+                    ['Formato', $libro->formato->nombre, 'book-open'],
+                ] as [$rotulo, $valor, $icono])
+                    <div class="rounded-xl border border-bosque-300 bg-bosque-50 p-3">
+                        <dt class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-bosque-800"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4 text-bosque-500" aria-hidden="true" />{{ $rotulo }}</dt>
+                        <dd class="mt-1 font-semibold text-tinta">{{ $valor }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+
+            <ul class="mt-4 grid gap-2 text-sm text-stone-800 sm:grid-cols-2">
+                @if ($libro->formato->permiteFisico)
+                    <li class="flex items-start gap-2"><x-heroicon-o-truck class="mt-0.5 size-5 shrink-0 text-bosque-500" aria-hidden="true" />Envío a la dirección que indique al finalizar el pedido.</li>
+                    <li class="flex items-start gap-2"><x-heroicon-o-archive-box class="mt-0.5 size-5 shrink-0 text-bosque-500" aria-hidden="true" />Existencias actualizadas al instante con cada compra.</li>
+                @endif
+                @if ($libro->formato->permiteDigital)
+                    <li class="flex items-start gap-2"><x-heroicon-o-device-tablet class="mt-0.5 size-5 shrink-0 text-bosque-500" aria-hidden="true" />Lectura en línea protegida desde su biblioteca.</li>
+                    <li class="flex items-start gap-2"><x-heroicon-o-bookmark class="mt-0.5 size-5 shrink-0 text-bosque-500" aria-hidden="true" />Retome la lectura donde la dejó, en cualquier dispositivo.</li>
+                @endif
+                <li class="flex items-start gap-2"><x-heroicon-o-shield-check class="mt-0.5 size-5 shrink-0 text-bosque-500" aria-hidden="true" />Pago de prueba seguro: no se guarda su tarjeta.</li>
+            </ul>
         </div>
     </article>
 
     {{-- Resumen --}}
-    <section class="mt-8 max-w-5xl" aria-labelledby="t-resumen">
+    <section class="mt-8" aria-labelledby="t-resumen">
         <h2 id="t-resumen" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-document-magnifying-glass class="size-7 text-bosque-500" aria-hidden="true" />Resumen</h2>
-        <div class="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem]">
+        <div class="mt-3 grid gap-5 lg:grid-cols-[1fr_20rem]">
             <p class="max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis ?: 'Este libro todavía no tiene una sinopsis.' }}</p>
             <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm">
                 <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
@@ -130,7 +171,7 @@
     </section>
 
     {{-- Saga: los demás tomos (o aviso de obra única) --}}
-    <section id="saga" class="mt-8 max-w-5xl scroll-mt-24 rounded-2xl bg-bosque-50 p-4 sm:p-6" aria-labelledby="t-saga">
+    <section id="saga" class="mt-8 scroll-mt-24 rounded-2xl bg-bosque-50 p-4 sm:p-6" aria-labelledby="t-saga">
         @if ($tomos->count() > 1)
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="t-saga" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-rectangle-stack class="size-7 text-bosque-500" aria-hidden="true" />Saga «{{ $libro->saga }}»</h2>
@@ -166,9 +207,9 @@
 
     {{-- Libros recomendados --}}
     @if ($recomendados->isNotEmpty())
-        <section class="mt-8 max-w-5xl" aria-labelledby="t-rec">
+        <section class="mt-8" aria-labelledby="t-rec">
             <h2 id="t-rec" class="text-2xl font-semibold">Libros recomendados</h2>
-            <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($recomendados as $rec)
                     <li class="group relative flex gap-3 rounded-xl border border-stone-200 bg-white p-2.5 transition-colors hover:bg-bosque-50">
                         <div class="w-20 shrink-0"><x-portada :libro="$rec" mini /></div>

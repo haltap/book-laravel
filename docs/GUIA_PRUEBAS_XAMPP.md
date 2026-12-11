@@ -102,3 +102,7 @@ y no suba nada con rutas personales. Verifique con `composer show laravel/boost`
 4. **Correos:** con `MAIL_MAILER=log` el HTML y el texto quedan en `storage/logs/laravel.log`; con Gmail, regístrese con un correo real, use «Olvidé mi contraseña» y ponga un libro físico agotado en espera y repóngalo.
 5. **Reportes:** menú Reportes (solo administrador). Cambie fechas, formato y categoría; pruebe «Exportar CSV» e «Imprimir» (vista previa de impresión sin menús). Cada gráfico tiene su tabla de datos.
 6. Tras `npm run build` (incluye Chart.js) no hace falta nada más; `php artisan migrate` agrega las columnas nuevas de autores y proveedores.
+
+## Lote de tomos físicos (manga)
+
+`php artisan db:seed --class=TomosFisicosSeeder` agrega 24 tomos de 5 sagas (Chainsaw Man, Call of the Night, The Promised Neverland, Soul Eater y Neon Genesis Evangelion) en la categoría «Manga y cómic». Es repetible. Las portadas van en `storage/app/private/portadas/<ISBN>.jpg`; luego ejecute `php artisan portadas:miniaturas`. Si falta una, el tomo muestra la portada ilustrada y puede subirla desde Libros → Editar.
