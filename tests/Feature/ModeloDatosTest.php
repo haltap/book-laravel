@@ -35,7 +35,7 @@ class ModeloDatosTest extends TestCase
         $this->assertSame(6, SecuenciaDocumento::count());
         $this->assertSame(8, Categoria::count());
         $this->assertSame(30, Libro::count());
-        $this->assertSame(25, Cliente::count());
+        $this->assertSame(26, Cliente::count()); // 25 de datos maestros y el de la tienda
         $this->assertSame(6, Proveedor::count());
         $this->assertTrue(User::where('email', UsuarioDemoSeeder::CORREO)->exists());
     }
@@ -63,10 +63,10 @@ class ModeloDatosTest extends TestCase
     public function test_los_codigos_de_cliente_son_correlativos(): void
     {
         $this->assertSame('CLI-000001', Cliente::orderBy('clienteId')->first()->codigo);
-        $this->assertSame('CLI-000025', Cliente::orderByDesc('clienteId')->first()->codigo);
+        $this->assertSame('CLI-000026', Cliente::orderByDesc('clienteId')->first()->codigo);
 
         $siguiente = DB::transaction(fn () => app(NumeracionService::class)->siguiente(SecuenciaDocumento::CLIENTES));
-        $this->assertSame('CLI-000026', $siguiente);
+        $this->assertSame('CLI-000027', $siguiente);
     }
 
     public function test_el_isbn_es_unico(): void

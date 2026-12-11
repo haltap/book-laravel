@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('title', $libro->titulo)
+
+@php
+    $opciones = array_filter([
+        'FISICA' => $libro->formato->permiteFisico && $libro->existenciasFisicas > 0 ? 'Agregar libro físico' : null,
+        'DIGITAL' => $libro->formato->permiteDigital ? 'Agregar versión digital' : null,
+    ]);
+@endphp
+
+@section('content')
+    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('tienda') }}" class="hover:underline">Catálogo</a> /</nav>
+
+    @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
+
+    <article class="tarjeta mt-3 grid max-w-3xl gap-6 p-6 sm:grid-cols-[14rem_1fr]">
+        <x-portada :libro="$libro" class="mx-auto w-48 self-start sm:w-full" />
+        <div>
+        <p class="text-xs uppercase tracking-wide text-stone-500">{{ $libro->categoria->nombre }}</p>
+        <h1 class="mt-1 text-3xl font-semibold">{{ $libro->titulo }}</h1>
+        <p class="text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
+        <p class="mt-3 text-sm text-stone-500">ISBN {{ $libro->isbn }} · {{ $libro->formato->nombre }} · {{ $libro->textoExistencias }}</p>
+        <p class="mt-3 text-2xl font-semibold tabular-nums">L {{ number_format($libro->precioVenta, 2) }}</p>
+        <p class="text-xs text-stone-500">El ISV se calcula en la factura.</p>
+
+        @if (auth()->user()?->esAdmin())
+            <p class="mt-4 text-sm text-stone-600">Está en una cuenta del personal: las compras se hacen con una cuenta de cliente.</p>
+        @else
+            <div class="mt-4 flex flex-wrap gap-2">
+                @forelse ($opciones as $modalidad => $texto)
+                    {{-- Sin sesión, el servidor pide iniciarla y luego regresa a este libro. --}}
+                    <form method="POST" action="{{ route('carrito.agregar') }}">
+                        @csrf
+                        <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                        <input type="hidden" name="modalidad" value="{{ $modalidad }}">
+                        <button type="submit" class="{{ $loop->first ? 'boton-primario' : 'boton-secundario' }}">{{ $texto }}</button>
+                    </form>
+                @empty
+                    <p class="text-sm text-stone-600">Este libro está agotado.</p>
+                @endforelse
+            </div>
+            @guest
+                <p class="mt-2 text-xs text-stone-500">Para comprar necesita <a href="{{ route('login') }}" class="underline">iniciar sesión</a> o <a href="{{ route('registro') }}" class="underline">registrarse</a>.</p>
+            @endguest
+        @endif
+        </div>
+    </article>
+@endsection

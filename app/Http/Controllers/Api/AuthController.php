@@ -31,6 +31,10 @@ class AuthController extends Controller
             return response()->json(['message' => 'Credenciales incorrectas.'], 401);
         }
 
+        if (! $usuario->esAdmin()) {
+            return response()->json(['message' => 'Esta cuenta no tiene acceso a la API de administración.'], 403);
+        }
+
         $expira = now()->addHours(self::HORAS_TOKEN);
         $token = $usuario->createToken('api', ['*'], $expira);
 

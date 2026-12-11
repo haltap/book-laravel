@@ -22,9 +22,11 @@ class UsuarioDemoSeeder extends Seeder
         }
 
         // El cast "hashed" del modelo User guarda la contraseña con bcrypt.
-        User::updateOrCreate(['email' => self::CORREO], [
+        $admin = User::updateOrCreate(['email' => self::CORREO], [
             'name' => 'Administrador B.O.O.K.',
             'password' => 'Admin123*',
         ]);
+        // rol no es asignable en masa.
+        $admin->forceFill(['rol' => User::ADMIN, 'email_verified_at' => now()])->save();
     }
 }

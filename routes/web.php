@@ -1,13 +1,24 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CarritoController;
+use App\Http\Controllers\Web\CuentaController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\ReposicionController;
 use App\Http\Controllers\Web\SeguimientoController;
+use App\Http\Controllers\Web\TiendaController;
 use App\Http\Middleware\RecordarListado;
+use App\Http\Middleware\SoloAdmin;
+use App\Http\Middleware\SoloCliente;
 use Illuminate\Support\Facades\Route;
+
+// Tienda pública: se puede ver el catálogo sin iniciar sesión.
+Route::middleware(RecordarListado::class)->group(function () {
+    Route::get('/', [TiendaController::class, 'index'])->name('tienda.index');
+    Route::get('/tienda/{libro}', [TiendaController::class, 'show'])->whereNumber('libro')->name('tienda.show');
+});
 
 // Solo visitantes sin sesión.
 Route::middleware('guest')->group(function () {
@@ -15,13 +26,39 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('login.store');
+    Route::get('/registro', [CuentaController::class, 'create'])->name('registro');
+    Route::post('/registro', [CuentaController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('registro.store');
 });
 
-// Área privada: requiere sesión iniciada.
-Route::middleware(['auth', RecordarListado::class])->group(function () {
-    Route::get('/', fn () => redirect()->route('inicio'));
-    Route::view('/inicio', 'inicio')->name('inicio');
+// Cualquier cuenta con sesión.
+Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::get('/perfil/foto', [CuentaController::class, 'foto'])->name('perfil.foto');
+
+    // Confirmación del correo.
+    Route::get('/correo/confirmar', [CuentaController::class, 'aviso'])->name('verification.notice');
+    Route::get('/correo/confirmar/{id}/{hash}', [CuentaController::class, 'confirmar'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/correo/reenviar', [CuentaController::class, 'reenviar'])
+        ->middleware('throttle:3,1')
+        ->name('verification.send');
+});
+
+// Carrito y compras: clientes con el correo confirmado.
+Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
+    Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
+    Route::post('/carrito', [CarritoController::class, 'agregar'])->name('carrito.agregar');
+    Route::delete('/carrito/{linea}', [CarritoController::class, 'quitar'])->name('carrito.quitar');
+    Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
+    Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
+});
+
+// Administración: solo el personal.
+Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(function () {
+    Route::view('/inicio', 'inicio')->name('inicio');
 
     // Módulo 1: órdenes de venta.
     Route::resource('ordenes', OrdenVentaController::class)

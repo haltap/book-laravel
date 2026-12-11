@@ -27,11 +27,33 @@ Para reconstruir la base desde cero (borra todos los datos de `book_db`):
 
 ### Credenciales de demostración
 
-| Correo | Contraseña |
-|---|---|
-| `admin@book.test` | `Admin123*` |
+| Correo | Contraseña | Tipo |
+|---|---|---|
+| `admin@book.test` | `Admin123*` | Personal (administración y API) |
+| `cliente@book.test` | `Cliente123*` | Cliente de la tienda |
 
-Solo se crea fuera de producción (`UsuarioDemoSeeder`).
+Solo se crean fuera de producción (`UsuarioDemoSeeder`, `ClienteDemoSeeder`).
+
+## Tienda y cuentas de cliente
+
+- **Sin sesión** se ve el catálogo (`/`) y cada libro (`/tienda/{id}`), con búsqueda, filtros y orden.
+- **Para agregar al carrito o comprar** hay que iniciar sesión; al entrar se regresa al mismo libro.
+- **Registro** (`/registro`): nombre, correo (es el usuario), contraseña e imagen (JPG, PNG o WebP,
+  máximo 2 MB, guardada en disco privado). Llega un correo con la imagen, el usuario y un enlace de
+  confirmación de 60 minutos. La contraseña **no** se envía por correo.
+- Hasta confirmar el correo no se puede comprar. Al confirmarlo se crea la ficha de cliente (o se
+  enlaza la que ya tenía ese correo).
+- **Pedido:** el carrito genera una orden de venta **pendiente**; el personal la confirma y factura.
+  El cliente la sigue en **Mis pedidos**.
+- **Roles** (`users.rol`): `ADMIN` entra a los módulos y a la API; `CLIENTE` solo a la tienda (recibe 403
+  en lo demás). El registro siempre crea clientes.
+
+### Envío real de correos
+
+Con `MAIL_MAILER=log` (valor por defecto) el correo queda en `storage/logs/laravel.log`. Para que
+llegue al buzón, configure en `.env` los datos SMTP de su proveedor (`MAIL_MAILER=smtp`,
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`) y ajuste `APP_URL`
+para que el enlace apunte a su sitio.
 
 ## Bienvenida
 

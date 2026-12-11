@@ -20,7 +20,7 @@ class AutenticacionWebTest extends TestCase
     public function test_el_area_privada_redirige_al_login_sin_sesion(): void
     {
         $this->get('/inicio')->assertRedirect('/login');
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/ordenes')->assertRedirect('/login');
     }
 
     public function test_el_login_incluye_la_animacion_de_bienvenida(): void

@@ -35,7 +35,17 @@ class AuthController extends Controller
         // Nuevo id de sesión al entrar: evita la fijación de sesión.
         $request->session()->regenerate();
 
-        return redirect()->intended(route('inicio'));
+        if ($request->user()->esAdmin()) {
+            return redirect()->intended(route('inicio'));
+        }
+
+        // Un cliente no debe volver a una pantalla del personal que visitó antes.
+        $destino = (string) parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH);
+        if (preg_match('#/(inicio|ordenes|facturas|reposiciones|licencias|seguimientos)(/|$)#', $destino)) {
+            $request->session()->forget('url.intended');
+        }
+
+        return redirect()->intended(route('tienda.index'));
     }
 
     /** POST /logout */

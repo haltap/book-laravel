@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
             $this->call(ReposicionesSeeder::class);
             $this->call(LicenciasSeeder::class);
             $this->call(SeguimientosSeeder::class);
+            $this->call(ClienteDemoSeeder::class);
         } finally {
             Auth::forgetGuards();
         }
