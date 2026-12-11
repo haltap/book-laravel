@@ -5,6 +5,9 @@ import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
 
+// Sin descarga completa por adelantado: solo los rangos que se van mostrando.
+const abrir = (url) => pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true }).promise;
+
 /** Capítulos de los marcadores del PDF; sin ellos, sus páginas (en bloques si es largo). */
 async function partes(doc) {
     const marcadores = [];
@@ -39,7 +42,7 @@ function dibujar(pagina, canvas, ancho) {
 async function ficha(raiz) {
     const lista = raiz.querySelector('[data-partes]');
     const plantilla = raiz.querySelector('template');
-    const doc = await pdfjs.getDocument({ url: raiz.dataset.archivo }).promise;
+    const doc = await abrir(raiz.dataset.archivo);
     const actual = Number(raiz.dataset.pagina) || 0;
     const leidas = Math.round((Number(raiz.dataset.porcentaje) / 100) * doc.numPages);
 
@@ -79,7 +82,7 @@ async function lector(raiz) {
     const $ = (nombre) => raiz.querySelector(`[data-${nombre}]`);
     const canvas = $('hoja');
     const selector = $('selector');
-    const doc = await pdfjs.getDocument({ url: raiz.dataset.archivo }).promise;
+    const doc = await abrir(raiz.dataset.archivo);
     const secciones = await partes(doc);
     const pedida = Number(new URLSearchParams(window.location.search).get('pagina')) || Number(raiz.dataset.pagina) || 1;
     let numero = Math.min(doc.numPages, Math.max(1, pedida));

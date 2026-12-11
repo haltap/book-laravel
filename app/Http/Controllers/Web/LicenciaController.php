@@ -15,7 +15,7 @@ use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Pantallas Blade de licencias de lectura y lector virtual. */
 class LicenciaController extends Controller
@@ -117,7 +117,7 @@ class LicenciaController extends Controller
     }
 
     /** Archivo del libro, servido solo con licencia válida; nunca desde una ruta pública. */
-    public function archivo(int $licencia): StreamedResponse
+    public function archivo(int $licencia): BinaryFileResponse
     {
         $licencia = LicenciaLectura::with(['estado', 'factura.estado', 'libro'])->findOrFail($licencia);
         abort_unless($this->servicio->puedeLeer($licencia), 403, 'La licencia no permite leer este libro.');
@@ -125,7 +125,8 @@ class LicenciaController extends Controller
         $ruta = $licencia->libro->rutaArchivoDigital;
         abort_unless($ruta !== null && Storage::disk('local')->exists($ruta), 404);
 
-        return Storage::disk('local')->response($ruta, basename($ruta), [
+        // response()->file admite peticiones por rangos: importa en libros pesados.
+        return response()->file(Storage::disk('local')->path($ruta), [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.basename($ruta).'"',
             'Cache-Control' => 'private, no-store',

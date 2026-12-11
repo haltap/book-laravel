@@ -23,3 +23,10 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Libros digitales de hasta 700 MB (Apache con mod_php, p. ej. XAMPP).
+<IfModule php_module>
+    php_value upload_max_filesize 700M
+    php_value post_max_size 720M
+    php_value max_input_time 3600
+</IfModule>

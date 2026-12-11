@@ -138,8 +138,9 @@ class CatalogoLibros extends Catalogo
 
         return [
             ...$campos,
+            ['nombre' => 'portada', 'etiqueta' => 'Portada (imagen)', 'tipo' => 'file', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional. JPG, PNG o WebP de hasta 5 MB.'.($registro?->rutaPortada ? ' Deje vacío para conservar la actual.' : '')],
             ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'multiple', 'requerido' => true, 'opciones' => Autor::orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Ctrl + clic para elegir varios. Si falta uno, créelo en Autores.'],
-            ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 10 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
+            ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 700 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
     }
 
@@ -156,9 +157,10 @@ class CatalogoLibros extends Catalogo
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             ...($registro === null ? ['existenciasFisicas' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'min:0', 'max:100000']] : []),
+            'portada' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'autores' => ['required', 'array', 'min:1', 'max:10'],
             'autores.*' => ['integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
-            'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:10240'],
+            'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:716800'], // 700 MB
         ];
     }
 
@@ -173,6 +175,9 @@ class CatalogoLibros extends Catalogo
             }
             if (($datos['archivo'] ?? null) instanceof UploadedFile && $formato->permiteDigital) {
                 $libro->rutaArchivoDigital = $datos['archivo']->store('libros', 'local');
+            }
+            if (($datos['portada'] ?? null) instanceof UploadedFile) {
+                $libro->rutaPortada = $datos['portada']->store('portadas', 'local');
             }
             $libro->save();
 

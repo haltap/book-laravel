@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\PerfilController;
+use App\Http\Controllers\Web\PortadaController;
 use App\Http\Controllers\Web\ReposicionController;
 use App\Http\Controllers\Web\SeguimientoController;
 use App\Http\Controllers\Web\TiendaController;
@@ -57,6 +58,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:3,1')
         ->name('verification.send');
 });
+
+// Portadas: públicas, como el catálogo.
+Route::get('/portadas/{libro}', PortadaController::class)->whereNumber('libro')->name('portadas.show');
 
 // Carrito y compras: clientes con el correo confirmado.
 Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {

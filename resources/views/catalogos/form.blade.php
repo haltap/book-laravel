@@ -40,7 +40,7 @@
                 @elseif ($tipo === 'textarea')
                     <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="3" class="campo">{{ $valor }}</textarea>
                 @elseif ($tipo === 'file')
-                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="application/pdf" class="campo">
+                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] ?? 'application/pdf' }}" class="campo">
                 @else
                     <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ $valor }}" class="campo"
                            @if ($tipo === 'number') min="0" step="{{ $campo['paso'] ?? '1' }}" @endif>

@@ -88,8 +88,13 @@ usa un archivo `.mjs`; el servidor web debe entregarlo como JavaScript.
 En **Catálogos → Libros → Agregar**, el formulario pide datos según el formato:
 
 - **Físico:** existencias iniciales.
-- **Digital:** el archivo PDF del libro (hasta 10 MB), obligatorio.
+- **Digital:** el archivo PDF del libro (hasta 700 MB), obligatorio.
 - **Híbrido:** ambos.
+
+La **portada** (JPG, PNG o WebP, hasta 5 MB) es opcional; sin imagen se muestra una ilustrada.
+
+Para subir archivos grandes, PHP necesita `upload_max_filesize=700M` y `post_max_size=720M`.
+Con Apache (XAMPP) ya van en `public/.htaccess`.
 
 ### Envío real de correos
 

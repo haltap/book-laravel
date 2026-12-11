@@ -19,7 +19,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Estantería del cliente: sus libros digitales, facturas y libros guardados.
@@ -84,14 +84,15 @@ class EstanteriaController extends Controller
         ]);
     }
 
-    public function archivo(Request $request, int $licencia): StreamedResponse
+    public function archivo(Request $request, int $licencia): BinaryFileResponse
     {
         $registro = $this->licenciaPropia($request, $licencia);
         abort_unless($this->licencias->puedeLeer($registro), 403, 'La licencia no permite leer este libro.');
         $ruta = $registro->libro->rutaArchivoDigital;
         abort_unless($ruta !== null && Storage::disk('local')->exists($ruta), 404);
 
-        return Storage::disk('local')->response($ruta, basename($ruta), [
+        // response()->file admite peticiones por rangos: importa en libros pesados.
+        return response()->file(Storage::disk('local')->path($ruta), [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.basename($ruta).'"',
             'Cache-Control' => 'private, no-store',

@@ -155,4 +155,21 @@ class CatalogosTest extends TestCase
         $this->post('/libros', $digital + ['archivo' => UploadedFile::fake()->create('obra.pdf', 100, 'application/pdf')])->assertSessionHasNoErrors();
         $this->assertNotNull(Libro::where('titulo', $base['titulo'])->firstOrFail()->rutaArchivoDigital);
     }
+
+    public function test_limite_del_pdf_y_portada_del_libro(): void
+    {
+        Storage::fake('local');
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+        $datos = ['formatoLibroId' => FormatoLibro::idDe('DIGITAL')] + Arr::except($this->casos()['libros'][1], ['existenciasFisicas']);
+        $pdf = fn (int $kb) => UploadedFile::fake()->create('obra.pdf', $kb, 'application/pdf');
+
+        $this->post('/libros', $datos + ['archivo' => $pdf(716801)])->assertSessionHasErrors('archivo');
+        $this->post('/libros', $datos + ['archivo' => $pdf(716800), 'portada' => UploadedFile::fake()->image('tapa.jpg', 300, 450)])->assertSessionHasNoErrors();
+        $libro = Libro::where('titulo', $datos['titulo'])->firstOrFail();
+        Storage::disk('local')->assertExists($libro->rutaPortada);
+
+        auth()->logout();
+        $this->get("/portadas/{$libro->libroId}")->assertOk();
+        $this->get('/portadas/999999')->assertNotFound();
+    }
 }
