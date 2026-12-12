@@ -87,7 +87,7 @@
             }
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
-            <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+            <div class="mx-auto flex {{ request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl' }} items-center gap-3 px-4 py-2">
                 <a href="{{ route('tienda.index') }}" class="py-1 font-display text-2xl font-bold text-tinta md:mr-4"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Tienda" class="nav-cliente" data-menu-panel>
@@ -159,7 +159,7 @@
         </dialog>
     @endif
 
-    <main id="contenido" class="mx-auto {{ auth()->user()?->esAdmin() ? 'max-w-7xl' : 'max-w-6xl' }} px-4 py-8 sm:px-6">
+    <main id="contenido" class="mx-auto {{ auth()->user()?->esAdmin() ? 'max-w-7xl' : (request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl') }} px-4 py-8 sm:px-6">
         @if (session('status'))
             <x-aviso tipo="exito" class="mb-6">{{ session('status') }}</x-aviso>
         @endif

@@ -29,7 +29,7 @@
         <a href="{{ route('tienda.index') }}" class="boton-primario mt-2">Ver todo el catálogo</a>
     </div>
 @else
-    <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+    <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
         @foreach ($libros as $libro)
             @php
                 $hayFisico = $libro->formato->permiteFisico && $libro->existenciasFisicas > 0;

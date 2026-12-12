@@ -42,7 +42,7 @@
     </nav>
 
     {{-- Escritorio: filtros en una columna lateral fija. Móvil y tableta: un botón los despliega sobre la lista. --}}
-    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-6">
         <aside aria-labelledby="titulo-filtros" class="lg:sticky lg:top-20">
             <h2 id="titulo-filtros" class="sr-only">Buscar y filtrar libros</h2>
             <button type="button" data-filtros-boton aria-expanded="false" aria-controls="panel-filtros" class="boton-secundario w-full justify-between lg:hidden">
