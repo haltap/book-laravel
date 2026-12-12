@@ -14,7 +14,7 @@
                 @if ($registro instanceof \App\Models\Libro)
                     <x-portada :libro="$registro" detalle />
                 @else
-                    <img src="{{ $imagen }}" alt="Retrato de {{ $catalogo->nombre($registro) }}" class="aspect-[3/4] w-full rounded-lg border border-stone-200 object-cover shadow-sm">
+                    <img src="{{ $imagen }}" alt="Retrato de {{ $catalogo->nombre($registro) }}" width="352" height="469" loading="lazy" decoding="async" class="aspect-[3/4] w-full rounded-xl bg-bosque-100 object-cover shadow-md ring-1 ring-black/10 dark:ring-white/15">
                 @endif
             </div>
         @endif

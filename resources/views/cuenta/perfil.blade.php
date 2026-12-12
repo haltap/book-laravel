@@ -18,6 +18,14 @@
                     @error($campo)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
             @endforeach
+            <div class="flex items-center gap-4">
+                @if ($usuario->foto)
+                    <img src="{{ route('perfil.foto') }}" alt="Su imagen de perfil actual" width="80" height="80" loading="lazy" class="size-20 shrink-0 rounded-full object-cover shadow-md ring-2 ring-bosque-300">
+                @else
+                    <span class="grid size-20 shrink-0 place-items-center rounded-full bg-bosque-100 text-bosque-700 ring-2 ring-bosque-300"><x-heroicon-o-user-circle class="size-12" aria-hidden="true" /></span>
+                @endif
+                <p class="text-sm text-stone-600">Imagen actual. JPG, PNG o WebP; la imagen se recorta en círculo.</p>
+            </div>
             <div>
                 <label for="foto" class="etiqueta">Cambiar imagen de perfil</label>
                 <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="campo">

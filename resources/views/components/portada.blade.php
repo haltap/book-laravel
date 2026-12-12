@@ -18,7 +18,7 @@
     ];
     $motivo = $motivos[$libro->categoriaId % count($motivos)];
 @endphp
-<div aria-hidden="true" {{ $attributes->class(['relative aspect-[2/3] overflow-hidden rounded-r-lg rounded-l-sm bg-bosque-100 shadow-md']) }}>
+<div aria-hidden="true" {{ $attributes->class(['relative aspect-[2/3] overflow-hidden rounded-r-lg rounded-l-sm bg-bosque-100 shadow-md ring-1 ring-black/10 dark:ring-white/15']) }}>
     @if ($libro->rutaPortada)
         {{-- object-cover sobre una caja 2:3 (proporción de libro): sin franjas ni deformación. --}}
         <img src="{{ route('portadas.show', array_filter(['libro' => $libro->libroId, 'm' => $detalle ? null : 1, 'v' => $libro->fechaActualizacion?->timestamp])) }}" alt="" loading="lazy" decoding="async"

@@ -9,7 +9,7 @@
     <div class="tarjeta overflow-x-auto">
         <table class="min-w-full divide-y divide-stone-200 text-sm">
             <caption class="sr-only">{{ $catalogo->titulo() }}</caption>
-            <thead class="sticky top-0 bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
                 <tr>
                     @foreach (array_keys($catalogo->columnas($registros->first())) as $columna)
                         <th scope="col" class="px-4 py-3">{{ $columna }}</th>

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class MiniaturaPortada
 {
-    public const ANCHO = 260;
+    public const ANCHO = 420;
 
     public function ruta(string $original): string
     {
@@ -47,7 +47,7 @@ class MiniaturaPortada
         imagecopyresampled($lienzo, $origen, 0, 0, 0, 0, $nuevoAncho, $nuevoAlto, $ancho, $alto);
 
         ob_start();
-        imagejpeg($lienzo, null, 82);
+        imagejpeg($lienzo, null, 86);
         $jpg = (string) ob_get_clean();
 
         $disco->put($destino = $this->ruta($original), $jpg);

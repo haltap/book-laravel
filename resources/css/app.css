@@ -569,3 +569,15 @@ html:has(.confirmar[open]) { overflow: hidden; }
     html.dark .contador-nav { background: #786A34; color: #fff; box-shadow: 0 0 0 2px #003232; }
     html.dark .contador-nav-aviso { background: #D1B766; color: #003232; box-shadow: none; }
 }
+
+/* Barras de filtros: controles de la misma altura, etiquetas alineadas y botones proporcionados. */
+[data-list-form] .campo { min-height: 2.75rem; }
+[data-list-form] .etiqueta { font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #57534e; }
+[data-list-form] .boton-primario, [data-list-form] .boton-secundario { min-height: 2.75rem; }
+[data-list-form] select.campo { padding-right: 2rem; text-overflow: ellipsis; }
+[data-list-form] input[type="date"].campo { padding-block: .25rem; }
+[data-chips] > * { max-width: 100%; }
+@media screen {
+    html.dark [data-list-form] .etiqueta { color: #C9D3AE; }
+    html.dark img.bg-bosque-100 { background-color: #18462C; }
+}

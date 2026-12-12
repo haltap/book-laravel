@@ -157,7 +157,7 @@
         </dialog>
     @endif
 
-    <main id="contenido" class="mx-auto max-w-6xl px-4 py-8">
+    <main id="contenido" class="mx-auto {{ auth()->user()?->esAdmin() ? 'max-w-7xl' : 'max-w-6xl' }} px-4 py-8 sm:px-6">
         @if (session('status'))
             <x-aviso tipo="exito" class="mb-6">{{ session('status') }}</x-aviso>
         @endif
