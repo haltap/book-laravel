@@ -19,7 +19,7 @@
                 <button type="submit" name="cantidad" value="{{ $linea['cantidad'] - 1 }}" class="boton-icono" @disabled($linea['cantidad'] <= 1)>
                     <x-heroicon-o-minus class="size-4" aria-hidden="true" /><span class="sr-only">Quitar una unidad de {{ $libro->titulo }}</span>
                 </button>
-                <span class="min-w-8 text-center tabular-nums"><span class="sr-only">Cantidad: </span>{{ $linea['cantidad'] }}</span>
+                <span class="min-w-8 text-center font-semibold tabular-nums text-stone-900"><span class="sr-only">Cantidad: </span>{{ $linea['cantidad'] }}</span>
                 <button type="submit" name="cantidad" value="{{ $linea['cantidad'] + 1 }}" class="boton-icono" @disabled($linea['cantidad'] >= $maximo)>
                     <x-heroicon-o-plus class="size-4" aria-hidden="true" /><span class="sr-only">Agregar una unidad de {{ $libro->titulo }}</span>
                 </button>

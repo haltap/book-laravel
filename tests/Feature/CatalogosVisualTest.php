@@ -28,15 +28,24 @@ class CatalogosVisualTest extends TestCase
         }
     }
 
-    public function test_la_ficha_del_libro_ya_no_usa_el_fondo_difuminado(): void
+    public function test_la_ficha_del_libro_conserva_el_fondo_difuminado_de_la_portada(): void
     {
         $libro = Libro::firstOrFail();
-        $this->get('/tienda/'.$libro->libroId)->assertOk()->assertDontSee('blur-2xl', false);
+        $libro->forceFill(['rutaPortada' => 'portadas/prueba.jpg'])->saveQuietly();
+        $this->get('/tienda/'.$libro->libroId)->assertOk()->assertSee('blur-3xl', false)->assertSee('dark:opacity-70', false);
     }
 
     public function test_mi_cuenta_muestra_el_avatar_actual(): void
     {
         $this->actingAs(User::where('email', 'cliente@book.test')->firstOrFail());
         $this->get('/mi-cuenta')->assertOk()->assertSee('Imagen actual');
+    }
+
+    public function test_la_orden_nueva_y_los_reportes_ofrecen_listas_con_busqueda_y_resumen(): void
+    {
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+        $this->get('/ordenes/create')->assertOk()->assertSee('data-buscable="Buscar cliente', false)->assertSee('data-buscable="Buscar libro', false)
+            ->assertSee('data-orden-resumen', false)->assertSee('data-precio', false);
+        $this->get('/reportes')->assertOk()->assertSee('Rango rápido')->assertSee('data-buscable="Buscar categoría', false);
     }
 }

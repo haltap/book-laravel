@@ -6,9 +6,13 @@ import { iniciarConfirmacion } from './confirmacion';
 import { iniciarTema } from './tema';
 import { iniciarBuscadores } from './buscador-opciones';
 import { iniciarCuenta } from './cuenta-formularios';
+import { iniciarFechas } from './fechas-calendario';
+import { iniciarRangos } from './rango-doble';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
+iniciarFechas();
+iniciarRangos();
 
 const splash = document.getElementById('splash');
 if (splash) iniciarSplash(splash);

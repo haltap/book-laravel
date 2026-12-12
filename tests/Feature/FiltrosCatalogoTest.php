@@ -79,4 +79,22 @@ class FiltrosCatalogoTest extends TestCase
 
         $this->assertTrue($this->libros('q='.urlencode($libro->editorial))->contains('libroId', $libro->libroId));
     }
+
+    public function test_el_anio_se_filtra_por_rango_y_no_hay_selector_por_pagina(): void
+    {
+        $anios = Libro::whereNotNull('anioPublicacion')->distinct()->pluck('anioPublicacion')->sort()->values();
+        [$a, $b] = [$anios->first(), $anios->last()];
+
+        $this->assertTrue($this->libros("anio_desde={$b}")->every(fn (Libro $l) => $l->anioPublicacion >= $b));
+        $this->assertTrue($this->libros("anio_hasta={$a}")->every(fn (Libro $l) => $l->anioPublicacion <= $a));
+        // Con los extremos invertidos se intercambian en lugar de dar error.
+        $this->assertTrue($this->libros("anio_desde={$b}&anio_hasta={$a}")->every(fn (Libro $l) => $l->anioPublicacion >= $a && $l->anioPublicacion <= $b));
+
+        $this->get('/?anio_desde=abc')->assertSessionHasErrors('anio_desde');
+        $this->get('/?anio_hasta=3000')->assertSessionHasErrors('anio_hasta');
+
+        $this->get('/')->assertOk()
+            ->assertDontSee('Por página')->assertDontSee('name="per_page"', false)
+            ->assertSee('name="anio_desde"', false)->assertSee('name="anio_hasta"', false);
+    }
 }

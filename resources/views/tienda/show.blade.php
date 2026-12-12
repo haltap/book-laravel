@@ -19,10 +19,15 @@
 
     @error('carrito')<x-aviso tipo="error" class="mt-3">{{ $message }}</x-aviso>@enderror
 
-    {{-- Cabecera: portada enmarcada sobre un fondo suave de la paleta + datos principales --}}
+    {{-- Cabecera: portada enmarcada sobre su propia imagen muy difuminada (claro y oscuro) + datos principales --}}
     <article class="mt-3 grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-10">
         <div class="group relative self-start pb-2 lg:sticky lg:top-4">
-            <div class="absolute inset-x-0 top-0 bottom-14 rounded-3xl bg-gradient-to-br from-bosque-100 via-bosque-50 to-[#EADBC9] ring-1 ring-black/10 dark:to-[#2B5027]" aria-hidden="true"></div>
+            <div class="absolute inset-x-0 top-0 bottom-14 overflow-hidden rounded-3xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-[#EADBC9] ring-1 ring-black/10 dark:from-[#4F6432] dark:via-[#18462C] dark:to-[#2B5027] dark:ring-white/10" aria-hidden="true">
+                @if ($libro->rutaPortada)
+                    <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt=""
+                         class="size-full scale-125 object-cover blur-3xl saturate-[1.8] brightness-95 contrast-110 dark:opacity-70 dark:brightness-75">
+                @endif
+            </div>
             <div class="relative mx-auto mt-10 w-48 overflow-hidden rounded-md border-2 border-white shadow-[0_22px_40px_-14px_rgba(31,58,38,.65)] ring-1 ring-tinta/70 sm:w-52"><x-portada :libro="$libro" detalle class="!rounded-none !shadow-none" /></div>
         </div>
 
@@ -155,8 +160,8 @@
         <h2 id="t-resumen" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-document-magnifying-glass class="size-7 text-bosque-500" aria-hidden="true" />Resumen</h2>
         <div class="mt-3 grid gap-5 lg:grid-cols-[1fr_20rem]">
             <p class="max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis ?: 'Este libro todavía no tiene una sinopsis.' }}</p>
-            <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm">
-                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
+            <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm dark:bg-[#18462C] dark:text-[#F1F5E4]">
+                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura dark:text-[#D1B766]">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
                 @if ($libro->editorial)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Editorial</dt><dd class="font-medium">{{ $libro->editorial }}</dd></div>@endif
                 @if ($libro->anioPublicacion)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Año</dt><dd class="font-medium">{{ $libro->anioPublicacion }}</dd></div>@endif
                 <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Formato</dt><dd class="font-medium">{{ $libro->formato->nombre }}</dd></div>

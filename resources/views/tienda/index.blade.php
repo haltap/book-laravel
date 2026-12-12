@@ -87,33 +87,13 @@
                     @endforeach
                 </select>
             </div>
-            <div class="lg:col-span-2">
-                <label for="precio_min" class="etiqueta">Precio desde (L)</label>
-                <input id="precio_min" type="number" name="precio_min" value="{{ $filtros['precio_min'] ?? '' }}" min="0" step="1" inputmode="numeric" class="campo" placeholder="0">
-            </div>
-            <div class="lg:col-span-2">
-                <label for="precio_max" class="etiqueta">Precio hasta (L)</label>
-                <input id="precio_max" type="number" name="precio_max" value="{{ $filtros['precio_max'] ?? '' }}" min="0" step="1" inputmode="numeric" class="campo" placeholder="Sin límite" @error('precio_max') aria-invalid="true" aria-describedby="error-precio" @enderror>
-                @error('precio_max')<p id="error-precio" class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
-            </div>
-            <div class="lg:col-span-2">
-                <label for="anio" class="etiqueta">Año de publicación</label>
-                <select id="anio" name="anio" class="campo">
-                    <option value="">Cualquiera</option>
-                    @foreach ($anios as $anio)
-                        <option value="{{ $anio }}" @selected((string) ($filtros['anio'] ?? '') === (string) $anio)>{{ $anio }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="lg:col-span-2">
-                <label for="per_page" class="etiqueta">Por página</label>
-                <select id="per_page" name="per_page" class="campo">
-                    @foreach ($porPagina as $n)
-                        <option value="{{ $n }}" @selected((int) ($filtros['per_page'] ?? 15) === $n)>{{ $n }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4 lg:justify-end">
+            <x-rango-doble class="sm:col-span-2 lg:col-span-4" titulo="Precio (L)" nombre-min="precio_min" nombre-max="precio_max"
+                etiqueta-min="Precio desde (L)" etiqueta-max="Precio hasta (L)" :min="0" :max="$precioTope" :paso="10"
+                :valor-min="$filtros['precio_min'] ?? null" :valor-max="$filtros['precio_max'] ?? null" prefijo="L" />
+            <x-rango-doble class="sm:col-span-2 lg:col-span-4" titulo="Año de publicación" nombre-min="anio_desde" nombre-max="anio_hasta"
+                etiqueta-min="Año desde" etiqueta-max="Año hasta" :min="$anioTope[0]" :max="$anioTope[1]" :paso="1"
+                :valor-min="$filtros['anio_desde'] ?? null" :valor-max="$filtros['anio_hasta'] ?? null" />
+            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4 lg:justify-end lg:self-end">
                 <button type="submit" class="boton-primario"><x-heroicon-o-magnifying-glass class="size-4" aria-hidden="true" />Buscar</button>
                 <a href="{{ route('tienda.index') }}" class="boton-secundario" data-list-limpiar>Limpiar filtros</a>
             </div>

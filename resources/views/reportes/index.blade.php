@@ -34,7 +34,24 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ route('reportes.index') }}" class="tarjeta no-imprimir mt-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filtros del reporte">
+    @php
+        $rangos = [
+            'Este mes' => [now()->startOfMonth(), now()],
+            'Últimos 30 días' => [now()->subDays(29), now()],
+            'Últimos 6 meses' => [now()->subMonths(6)->addDay(), now()],
+            'Este año' => [now()->startOfYear(), now()],
+        ];
+    @endphp
+    <div class="no-imprimir mt-4 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Rangos rápidos">
+        <span class="font-medium text-stone-600">Rango rápido:</span>
+        @foreach ($rangos as $texto => [$d, $h])
+            @php $activo = $f['desde'] === $d->format('Y-m-d') && $f['hasta'] === $h->format('Y-m-d'); @endphp
+            <a href="{{ route('reportes.index', array_filter(['desde' => $d->format('Y-m-d'), 'hasta' => $h->format('Y-m-d'), 'formato' => $f['formato'] ?: null, 'categoria' => $f['categoria'] ?: null])) }}"
+               @class(['pedido-pestana', 'pedido-pestana-activa' => $activo]) @if ($activo) aria-current="true" @endif>{{ $texto }}</a>
+        @endforeach
+    </div>
+
+    <form method="GET" action="{{ route('reportes.index') }}" class="tarjeta no-imprimir mt-3 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-start" aria-label="Filtros del reporte">
         <div><label for="desde" class="etiqueta">Desde</label><input id="desde" name="desde" type="date" value="{{ $f['desde'] }}" class="campo"></div>
         <div><label for="hasta" class="etiqueta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ $f['hasta'] }}" class="campo"></div>
         <div>
@@ -45,12 +62,12 @@
         </div>
         <div>
             <label for="categoria" class="etiqueta">Categoría</label>
-            <select id="categoria" name="categoria" class="campo">
+            <select id="categoria" name="categoria" class="campo" data-buscable="Buscar categoría…">
                 <option value="">Todas</option>
                 @foreach ($categorias as $id => $nombre)<option value="{{ $id }}" @selected((int) $f['categoria'] === $id)>{{ $nombre }}</option>@endforeach
             </select>
         </div>
-        <div class="flex items-end gap-2">
+        <div class="flex items-end gap-2 lg:pt-6">
             <button type="submit" class="boton-primario"><x-heroicon-o-funnel class="size-4" aria-hidden="true" />Aplicar</button>
             <a href="{{ route('reportes.index') }}" class="boton-secundario">Limpiar</a>
         </div>

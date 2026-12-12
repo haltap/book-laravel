@@ -17,6 +17,9 @@ use Illuminate\View\View;
 /** Catálogo público: se ve sin iniciar sesión. */
 class TiendaController extends Controller
 {
+    /** Tamaño de página fijo (la cuadrícula admite 2, 3 y 4 columnas sin filas incompletas). */
+    private const POR_PAGINA_FIJA = 12;
+
     public function __construct(private ComprasDigitales $digitales) {}
 
     public function index(CatalogoRequest $request): View
@@ -27,12 +30,17 @@ class TiendaController extends Controller
             $filtros['disponibilidad'] = 'disponible';
         }
         unset($filtros['disponibles']);
+        // Un año suelto de enlaces antiguos equivale al rango de ese mismo año.
+        if (! empty($filtros['anio']) && empty($filtros['anio_desde']) && empty($filtros['anio_hasta'])) {
+            $filtros['anio_desde'] = $filtros['anio_hasta'] = $filtros['anio'];
+        }
+        unset($filtros['anio']);
 
         $digitales = $this->digitales->de($request->user());
         $categorias = Categoria::whereHas('libros')->orderBy('nombre')->get(['categoriaId', 'nombre']);
 
         $libros = $this->consulta($filtros, $digitales)
-            ->paginate((int) ($filtros['per_page'] ?? 15))
+            ->paginate((int) ($filtros['per_page'] ?? self::POR_PAGINA_FIJA))
             ->appends(array_filter(array_diff_key($filtros, ['page' => null]), fn ($v) => $v !== null && $v !== ''));
 
         // Insignia «Nuevo»: como máximo los cuatro últimos agregados en el mes.
@@ -58,8 +66,12 @@ class TiendaController extends Controller
             'ordenes' => CatalogoRequest::ORDENES,
             'formatos' => CatalogoRequest::FORMATOS,
             'disponibilidades' => $esCliente ? CatalogoRequest::DISPONIBILIDAD : Arr::except(CatalogoRequest::DISPONIBILIDAD, 'biblioteca'),
-            'anios' => Libro::whereNotNull('anioPublicacion')->distinct()->orderByDesc('anioPublicacion')->pluck('anioPublicacion'),
-            'porPagina' => CatalogoRequest::POR_PAGINA,
+            // Extremos reales del catálogo: la barra nunca ofrece valores que no existen.
+            'precioTope' => max(50, (int) (ceil((float) Libro::max('precioVenta') / 50) * 50)),
+            'anioTope' => [
+                (int) (Libro::whereNotNull('anioPublicacion')->min('anioPublicacion') ?: 1900),
+                (int) (Libro::whereNotNull('anioPublicacion')->max('anioPublicacion') ?: date('Y')),
+            ],
         ]);
     }
 
@@ -139,7 +151,8 @@ class TiendaController extends Controller
             })
             ->when($f['precio_min'] ?? null, fn (Builder $q, $v) => $q->where('precioVenta', '>=', $v))
             ->when($f['precio_max'] ?? null, fn (Builder $q, $v) => $q->where('precioVenta', '<=', $v))
-            ->when($f['anio'] ?? null, fn (Builder $q, $v) => $q->where('anioPublicacion', $v))
+            ->when($f['anio_desde'] ?? null, fn (Builder $q, $v) => $q->where('anioPublicacion', '>=', $v))
+            ->when($f['anio_hasta'] ?? null, fn (Builder $q, $v) => $q->where('anioPublicacion', '<=', $v))
             ->tap(fn (Builder $q) => match ($f['orden'] ?? 'titulo') {
                 'menor' => $q->orderBy('precioVenta'),
                 'mayor' => $q->orderByDesc('precioVenta'),
@@ -186,8 +199,16 @@ class TiendaController extends Controller
             };
             $activos[] = ['etiqueta' => "Precio: {$rango}", 'quitar' => $enlace(['precio_min', 'precio_max'])];
         }
-        if (! empty($f['anio'])) {
-            $activos[] = ['etiqueta' => "Año: {$f['anio']}", 'quitar' => $enlace(['anio'])];
+        $desde = $f['anio_desde'] ?? null;
+        $hasta = $f['anio_hasta'] ?? null;
+        if ($desde || $hasta) {
+            $rango = match (true) {
+                $desde && $hasta && $desde == $hasta => "{$desde}",
+                $desde && $hasta => "{$desde} a {$hasta}",
+                (bool) $desde => "desde {$desde}",
+                default => "hasta {$hasta}",
+            };
+            $activos[] = ['etiqueta' => "Año: {$rango}", 'quitar' => $enlace(['anio_desde', 'anio_hasta', 'anio'])];
         }
         if (! empty($f['orden']) && $f['orden'] !== 'titulo') {
             $activos[] = ['etiqueta' => 'Orden: '.CatalogoRequest::ORDENES[$f['orden']], 'quitar' => $enlace(['orden'])];

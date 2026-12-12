@@ -26,7 +26,9 @@ function crearBuscador(control, etiqueta) {
 
 // <select> simple o múltiple: se reconstruyen las opciones y se conservan siempre las elegidas.
 function iniciarSelect(select) {
-    const todas = [...select.options].map(o => ({ value: o.value, text: o.textContent, selected: o.selected, vacia: o.value === '' }));
+    if (select.dataset.buscadorListo) return;
+    select.dataset.buscadorListo = '1';
+    const todas = [...select.options].map(o => ({ value: o.value, text: o.textContent, selected: o.selected, vacia: o.value === '', datos: { ...o.dataset } }));
     const { caja, entrada, estado } = crearBuscador(select, select.dataset.buscable);
     const tamano = select.multiple ? select.size : 0;
     select.before(caja);
@@ -44,6 +46,7 @@ function iniciarSelect(select) {
         const coincidencias = todas.filter(o => !o.vacia && q !== '' && normalizar(o.text).includes(q)).length;
         select.replaceChildren(...visibles.map(o => {
             const opcion = new Option(o.text, o.value, false, o.selected);
+            Object.assign(opcion.dataset, o.datos);
             return opcion;
         }));
         if (!select.multiple) {
@@ -58,6 +61,8 @@ function iniciarSelect(select) {
 
 // Pastillas (casillas): se ocultan las que no coinciden, las marcadas siguen visibles.
 function iniciarPastillas(grupo) {
+    if (grupo.dataset.buscadorListo) return;
+    grupo.dataset.buscadorListo = '1';
     const items = [...grupo.querySelectorAll('.chip-opcion')];
     const { caja, entrada, estado } = crearBuscador(grupo, grupo.dataset.buscablePastillas);
     grupo.before(caja);
@@ -75,7 +80,7 @@ function iniciarPastillas(grupo) {
     });
 }
 
-export function iniciarBuscadores() {
-    document.querySelectorAll('select[data-buscable]').forEach(iniciarSelect);
-    document.querySelectorAll('[data-buscable-pastillas]').forEach(iniciarPastillas);
+export function iniciarBuscadores(raiz = document) {
+    raiz.querySelectorAll('select[data-buscable]').forEach(iniciarSelect);
+    raiz.querySelectorAll('[data-buscable-pastillas]').forEach(iniciarPastillas);
 }

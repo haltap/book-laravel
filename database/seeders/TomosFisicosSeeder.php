@@ -74,6 +74,48 @@ class TomosFisicosSeeder extends Seeder
             'precio' => 325,
             'tomos' => [1 => ['9781591164005', 2004, 192], 4 => ['9781591164029', 2004, 192], 5 => ['9781591164036', 2004, 192], 6 => ['9781591164043', 2004, 181], 7 => ['9781591164050', 2004, 200]],
         ],
+        'Tokyo Ghoul' => [
+            'edad' => 18,
+            'etiquetas' => 'Acción, Sobrenatural, Terror, Psicológico, Serie completa',
+            'autores' => ['Sui Ishida'],
+            'editorial' => 'VIZ Media',
+            'resumen' => 'Ken Kaneki es un estudiante tímido que sobrevive al ataque de una ghoul, criatura que se alimenta de carne humana, y despierta convertido en mitad humano y mitad ghoul. Atrapado entre dos mundos, deberá aprender a vivir en las sombras de Tokio. Terror, drama y dilemas morales de principio a fin.',
+            'precio' => 295,
+            // Páginas aproximadas en los tomos 1 a 4; ajústelas con la edición en mano.
+            'tomos' => [1 => ['9781421580364', 2015, 224], 2 => ['9781421580371', 2015, 192], 3 => ['9781421580388', 2015, 192], 4 => ['9781421580395', 2015, 192], 5 => ['9781421580401', 2016, 198]],
+        ],
+        'Fire Force' => [
+            'edad' => 16,
+            'etiquetas' => 'Acción, Sobrenatural, Comedia, Serie en curso',
+            'autores' => ['Atsushi Ohkubo'],
+            'editorial' => 'Kodansha Comics',
+            'resumen' => 'En un mundo donde la gente puede arder espontáneamente y convertirse en «infernales», la Octava Brigada de bomberos especiales apaga el fuego y da descanso a sus almas. Shinra Kusakabe, el «héroe del diablo», se une a ellos buscando la verdad detrás de su pasado. Acción, humor y misterio del creador de Soul Eater.',
+            'precio' => 290,
+            // El ISBN del tomo 5 conviene confirmarlo con la edición en mano (sin portada hasta entonces).
+            'tomos' => [1 => ['9781632363305', 2016, 189], 2 => ['9781632363312', 2016, 197], 3 => ['9781632363787', 2017, 193], 4 => ['9781632364319', 2017, 191], 5 => ['9781632364326', 2017, 191]],
+        ],
+        'Harry Potter' => [
+            'categoria' => ['codigo' => 'FAN', 'nombre' => 'Fantasía', 'descripcion' => 'Fantasía épica, oscura y juvenil', 'seccionTienda' => 'Pasillo F'],
+            'nacionalidad' => 'Británica',
+            'edad' => 7,
+            'etiquetas' => 'Fantasía, Magia, Aventura, Juvenil',
+            'autores' => ['J. K. Rowling'],
+            'editorial' => 'Scholastic',
+            'resumen' => 'Harry descubre en su undécimo cumpleaños que es un mago y que lo espera un lugar en el Colegio Hogwarts de Magia y Hechicería. Entre clases, amistades y secretos, año tras año se acerca al enfrentamiento con quien mató a sus padres. La saga de fantasía juvenil más leída del mundo, en edición original en inglés.',
+            'precio' => 380,
+            'tomos' => [1 => ['9780590353427', 1999, 309], 2 => ['9780439064873', 2000, 341], 3 => ['9780439136365', 1999, 435], 4 => ['9780439139601', 2002, 734]],
+        ],
+        'Percy Jackson y los dioses del Olimpo' => [
+            'categoria' => ['codigo' => 'FAN', 'nombre' => 'Fantasía', 'descripcion' => 'Fantasía épica, oscura y juvenil', 'seccionTienda' => 'Pasillo F'],
+            'nacionalidad' => 'Estadounidense',
+            'edad' => 13,
+            'etiquetas' => 'Fantasía, Mitología, Aventura, Juvenil',
+            'autores' => ['Rick Riordan'],
+            'editorial' => 'Disney Hyperion',
+            'resumen' => 'Percy Jackson descubre que es hijo de un dios griego y que los monstruos del Olimpo caminan entre los mortales. Con ayuda de sus amigos del Campamento Mestizo emprende misiones para evitar una guerra entre los dioses. Humor, mitología y aventura, en edición original en inglés.',
+            'precio' => 340,
+            'tomos' => [1 => ['9780786838653', 2006, 416], 2 => ['9781423103349', 2007, 320], 3 => ['9781423101451', 2007, 312]],
+        ],
         'El pecado original de Takopi' => [
             'autores' => ['Taizan5'],
             'editorial' => 'Distrito Manga',
@@ -94,13 +136,19 @@ class TomosFisicosSeeder extends Seeder
 
         DB::transaction(function () {
             $formato = FormatoLibro::idDe('FISICO');
-            $categoria = Categoria::firstOrCreate(
+            $activo = EstadoRegistro::idDe(EstadoRegistro::ACTIVO);
+            $manga = Categoria::firstOrCreate(
                 ['codigo' => 'CAT-MAN'],
-                ['nombre' => 'Manga y cómic', 'descripcion' => 'Tomos de manga y novela gráfica', 'seccionTienda' => 'Pasillo G', 'estadoRegistroId' => EstadoRegistro::idDe(EstadoRegistro::ACTIVO)],
+                ['nombre' => 'Manga y cómic', 'descripcion' => 'Tomos de manga y novela gráfica', 'seccionTienda' => 'Pasillo G', 'estadoRegistroId' => $activo],
             );
 
             foreach (self::SAGAS as $saga => $datos) {
-                $autores = collect($datos['autores'])->map(fn (string $n) => Autor::firstOrCreate(['nombreCompleto' => $n], ['nacionalidad' => 'Japonesa']));
+                // Por defecto manga; las sagas de novela indican su propia categoría.
+                $categoria = isset($datos['categoria'])
+                    ? Categoria::firstOrCreate(['codigo' => $datos['categoria']['codigo']], $datos['categoria'] + ['estadoRegistroId' => $activo])
+                    : $manga;
+                $nacionalidad = $datos['nacionalidad'] ?? 'Japonesa';
+                $autores = collect($datos['autores'])->map(fn (string $n) => Autor::firstOrCreate(['nombreCompleto' => $n], ['nacionalidad' => $nacionalidad]));
 
                 foreach ($datos['tomos'] as $numero => [$isbn, $anio, $paginas]) {
                     $libro = Libro::firstOrNew(['isbn' => $isbn]);
