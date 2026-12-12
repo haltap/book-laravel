@@ -12,6 +12,7 @@ use App\Models\Libro;
 use App\Models\LicenciaLectura;
 use App\Services\MiniaturaPortada;
 use App\Support\Busqueda;
+use App\Support\Isbn;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -160,7 +161,9 @@ class CatalogoLibros extends Catalogo
     public function campos(?Model $registro): array
     {
         $campos = [
-            ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '10 o 13 caracteres; se aceptan guiones.'],
+            $registro === null
+                ? ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'generar' => route('libros.isbn-nuevo'), 'ayuda' => '10 o 13 caracteres; se aceptan guiones. Si no tiene uno (p. ej. una edición digital propia), deje el campo vacío o pulse «Generar»: se asigna un ISBN interno válido.']
+                : ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '10 o 13 caracteres; se aceptan guiones.'],
             ['nombre' => 'titulo', 'etiqueta' => 'Título', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
@@ -220,7 +223,8 @@ class CatalogoLibros extends Catalogo
         $formato = FormatoLibro::find($entrada['formatoLibroId'] ?? null);
 
         return [
-            'isbn' => ['required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
+            // Al crear puede quedar vacío: se asigna un ISBN interno (ver guardar()).
+            'isbn' => [$registro === null ? 'nullable' : 'required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
             'titulo' => ['required', 'string', 'max:200'],
             'sinopsis' => ['nullable', 'string', 'max:2000'],
             'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
@@ -274,6 +278,9 @@ class CatalogoLibros extends Catalogo
             $formato = FormatoLibro::findOrFail($datos['formatoLibroId']);
             if (filled($datos['categoriaNueva'] ?? null)) {
                 $datos['categoriaId'] = $this->categoriaNueva(trim($datos['categoriaNueva']))->categoriaId;
+            }
+            if ($registro === null && blank($datos['isbn'] ?? null)) {
+                $datos['isbn'] = Isbn::siguienteInterno();
             }
             $libro->fill($datos);
             $nuevoVinculo = $formato->permiteFisico !== $formato->permiteDigital && filled($datos['edicionVinculadaId'] ?? null)

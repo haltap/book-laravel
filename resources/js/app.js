@@ -109,6 +109,30 @@ document.querySelectorAll('[data-depende-de]').forEach(grupo => {
     actualizar();
 });
 
+// «Generar» en el formulario de libros: pide al servidor el siguiente ISBN interno libre.
+document.querySelectorAll('[data-generar]').forEach(boton => {
+    const campo = document.getElementById(boton.dataset.generarDestino);
+    const aviso = document.createElement('p');
+    aviso.setAttribute('role', 'alert');
+    aviso.className = 'mt-1 text-sm text-red-700';
+    boton.parentElement.after(aviso);
+    boton.addEventListener('click', async () => {
+        boton.disabled = true;
+        try {
+            const respuesta = await fetch(boton.dataset.generar, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!respuesta.ok) throw new Error();
+            aviso.textContent = '';
+            campo.value = (await respuesta.json()).isbn;
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+            campo.focus();
+        } catch {
+            aviso.textContent = 'No se pudo generar el ISBN. Intente de nuevo.';
+        } finally {
+            boton.disabled = false;
+        }
+    });
+});
+
 // Pago simulado: da formato a la tarjeta y muestra el estado «procesando» antes de enviar.
 document.querySelectorAll('form[data-pago]').forEach(form => {
     const numero = form.querySelector('#numero');

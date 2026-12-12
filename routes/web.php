@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\EstanteriaController;
 use App\Http\Controllers\Web\EtiquetaLibroController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\FotoAutorController;
+use App\Http\Controllers\Web\IsbnNuevoController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
 use App\Http\Controllers\Web\PagoController;
@@ -105,6 +106,8 @@ Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(fun
     Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/pdf/{tipo}', [ReporteController::class, 'pdf'])->whereIn('tipo', array_keys(ReporteController::PDF))->name('reportes.pdf');
     Route::get('/autores/{autor}/foto', FotoAutorController::class)->whereNumber('autor')->name('autores.foto');
+
+    Route::get('/libros/isbn-nuevo', IsbnNuevoController::class)->name('libros.isbn-nuevo');
 
     // Catálogos de datos maestros: un controlador común, definido por app/Catalogos.
     foreach (array_keys(Catalogo::TODOS) as $c) {

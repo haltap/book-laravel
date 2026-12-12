@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Libro;
 use App\Models\User;
+use App\Support\Isbn;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -95,5 +96,29 @@ class EdicionesVinculadasTest extends TestCase
     {
         $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
         $this->get('/libros/create')->assertOk()->assertSee('Vincular con la otra edición')->assertSee('name="edicionVinculadaId"', false);
+    }
+
+    public function test_el_isbn_se_genera_solo_cuando_se_deja_vacio_y_es_valido(): void
+    {
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+        $base = $this->fisico();
+
+        $propuesto = $this->getJson('/libros/isbn-nuevo')->assertOk()->json('isbn');
+        $this->assertTrue(Isbn::esValido13($propuesto));
+        $this->assertStringStartsWith(Isbn::PREFIJO_INTERNO, $propuesto);
+
+        $this->post('/libros', $this->datosDigital($base, ['isbn' => '']))->assertSessionHasNoErrors();
+        $this->post('/libros', $this->datosDigital($base, ['isbn' => '', 'titulo' => 'Otra edición digital']))->assertSessionHasNoErrors();
+
+        $generados = Libro::where('isbn', 'like', Isbn::PREFIJO_INTERNO.'%')->pluck('isbn');
+        $this->assertCount(2, $generados);
+        $this->assertCount(2, $generados->unique());
+        $this->assertTrue($generados->every(fn ($isbn) => Isbn::esValido13($isbn)));
+
+        // Al editar, el ISBN sigue siendo obligatorio.
+        $libro = Libro::where('isbn', $propuesto)->first() ?? Libro::where('isbn', $generados->first())->firstOrFail();
+        $this->put("/libros/{$libro->libroId}", $this->datosDigital($base, ['isbn' => '', 'edicionVinculadaId' => '']))->assertSessionHasErrors('isbn');
+
+        $this->get('/libros/create')->assertOk()->assertSee('data-generar', false)->assertSee('Generar');
     }
 }

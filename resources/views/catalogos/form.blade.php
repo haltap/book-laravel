@@ -105,9 +105,16 @@
                 @elseif ($tipo === 'file')
                     <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] ?? 'application/pdf' }}" class="campo" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                 @elseif ($tipo !== 'checkbox')
+                    @isset($campo['generar'])
+                        <div class="flex gap-2">
+                    @endisset
                     <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ $valor }}" class="campo" @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
                            @if ($tipo === 'number') min="{{ $campo['min'] ?? 0 }}" step="{{ $campo['paso'] ?? '1' }}" @endif
                            @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
+                    @isset($campo['generar'])
+                            <button type="button" class="boton-secundario shrink-0" data-generar="{{ $campo['generar'] }}" data-generar-destino="{{ $nombre }}"><x-heroicon-o-sparkles class="size-4" aria-hidden="true" />Generar</button>
+                        </div>
+                    @endisset
                 @endif
                 @isset($campo['ayuda'])<p class="mt-1 text-xs text-stone-600">{{ $campo['ayuda'] }}</p>@endisset
                 @if ($error)<p id="error-{{ $nombre }}" class="mt-1 text-sm text-red-700">{{ $error }}</p>@endif
