@@ -77,7 +77,7 @@ class TiendaController extends Controller
 
     public function show(Request $request, int $libro): View
     {
-        $libro = Libro::with(['formato', 'categoria', 'autores', 'etiquetas'])->findOrFail($libro);
+        $libro = Libro::with(['formato', 'categoria', 'autores', 'etiquetas', 'edicionVinculada.formato'])->findOrFail($libro);
         $descendente = $request->query('orden') === 'final';
 
         return view('tienda.show', [

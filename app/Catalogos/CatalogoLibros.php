@@ -175,6 +175,9 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'requerido' => true, 'dependeDe' => ['saga', 'sagaNueva'], 'ayuda' => 'Posición dentro de la saga (1 a 99); no se repite en la misma saga.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
                 'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
+            ['nombre' => 'edicionVinculadaId', 'etiqueta' => 'Vincular con la otra edición', 'tipo' => 'select', 'vacio' => 'Sin vincular', 'buscable' => true,
+                'opciones' => $this->candidatosVinculo($registro),
+                'ayuda' => 'Opcional. Si este libro es la edición impresa (o la digital) de otro ya registrado, vincúlelos: en la tienda el cliente podrá cambiar entre ambas. Solo aplica a formato Físico o Digital, no Híbrido.'],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
             ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'text', 'max' => 120, 'nota' => 'obligatorio en edición impresa'],
             ['nombre' => 'anioPublicacion', 'etiqueta' => 'Año de publicación', 'tipo' => 'number', 'min' => 1400, 'nota' => 'obligatorio en edición impresa'],
@@ -191,6 +194,24 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'autoresNuevos', 'etiqueta' => '¿Falta un autor? Escriba los nuevos', 'tipo' => 'text', 'max' => 500, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a los elegidos arriba.'],
             ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 700 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
+    }
+
+    /**
+     * Libros que pueden ser la otra edición: de formato distinto (impreso ↔ digital), no híbridos y
+     * sin otro vínculo (salvo el que ya tiene este libro).
+     *
+     * @return array<int, string> id => texto
+     */
+    private function candidatosVinculo(?Model $registro): array
+    {
+        return Libro::with('formato')
+            ->whereHas('formato', fn (Builder $f) => $f->whereColumn('permiteFisico', '!=', 'permiteDigital'))
+            ->when($registro, fn (Builder $q) => $q->where('libroId', '!=', $registro->libroId))
+            ->where(fn (Builder $q) => $q->whereNull('edicionVinculadaId')
+                ->when($registro, fn (Builder $w) => $w->orWhere('edicionVinculadaId', $registro->libroId)))
+            ->orderBy('titulo')->get()
+            ->mapWithKeys(fn (Libro $l) => [$l->libroId => "{$l->titulo} · ".($l->formato->permiteFisico ? 'Físico' : 'Digital')." · ISBN {$l->isbn}"])
+            ->all();
     }
 
     /** Lo físico pide existencias; lo digital, el archivo del libro; el híbrido, ambos. */
@@ -214,6 +235,24 @@ class CatalogoLibros extends Catalogo
                     ->ignore($registro?->getKey(), 'libroId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            'edicionVinculadaId' => ['nullable', 'integer', function (string $atributo, mixed $valor, \Closure $falla) use ($registro, $formato) {
+                $otro = Libro::with('formato')->find($valor);
+                if ($otro === null) {
+                    return $falla('El libro elegido no existe.');
+                }
+                if ($registro && $otro->is($registro)) {
+                    return $falla('Un libro no puede vincularse consigo mismo.');
+                }
+                if (! $formato || $formato->permiteFisico === $formato->permiteDigital || ! $otro->admiteVinculo()) {
+                    return $falla('Solo se vinculan libros de formato Físico con libros de formato Digital (no Híbrido).');
+                }
+                if ($formato->permiteFisico === $otro->formato->permiteFisico) {
+                    return $falla('La otra edición debe tener el formato contrario: '.($formato->permiteFisico ? 'Digital' : 'Físico').'.');
+                }
+                if ($otro->edicionVinculadaId !== null && $otro->edicionVinculadaId !== $registro?->libroId) {
+                    return $falla('Ese libro ya está vinculado con otra edición.');
+                }
+            }],
             // Datos de la edición impresa: se exigen cuando el formato incluye lo físico.
             'editorial' => [$formato?->permiteFisico ? 'required' : 'nullable', 'string', 'max:120'],
             'anioPublicacion' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'between:1400,'.((int) date('Y') + 1)],
@@ -237,6 +276,10 @@ class CatalogoLibros extends Catalogo
                 $datos['categoriaId'] = $this->categoriaNueva(trim($datos['categoriaNueva']))->categoriaId;
             }
             $libro->fill($datos);
+            $nuevoVinculo = $formato->permiteFisico !== $formato->permiteDigital && filled($datos['edicionVinculadaId'] ?? null)
+                ? (int) $datos['edicionVinculadaId'] : null;
+            $anterior = $libro->getOriginal('edicionVinculadaId');
+            $libro->edicionVinculadaId = null; // se fija después, cuando el otro lado ya quedó libre
             if (! $libro->exists) {
                 $libro->existenciasFisicas = $formato->permiteFisico ? (int) ($datos['existenciasFisicas'] ?? 0) : 0;
             }
@@ -252,6 +295,7 @@ class CatalogoLibros extends Catalogo
                 $libro->rutaPortada = null;
             }
             $libro->save();
+            $this->vincular($libro, $anterior ? (int) $anterior : null, $nuevoVinculo);
 
             $ids = collect($datos['autores'] ?? [])->map(fn ($id) => (int) $id)
                 ->merge($this->autoresNuevos((string) ($datos['autoresNuevos'] ?? '')))->unique()->values();
@@ -268,6 +312,19 @@ class CatalogoLibros extends Catalogo
 
             return $libro;
         });
+    }
+
+    /** Mantiene el vínculo simétrico: suelta al compañero anterior y enlaza con el nuevo. */
+    private function vincular(Libro $libro, ?int $anterior, ?int $nuevo): void
+    {
+        if ($anterior !== null && $anterior !== $nuevo) {
+            Libro::find($anterior)?->forceFill(['edicionVinculadaId' => null])->save();
+        }
+        if ($nuevo !== null) {
+            $otro = Libro::findOrFail($nuevo);
+            $otro->forceFill(['edicionVinculadaId' => $libro->libroId])->save();
+            $libro->forceFill(['edicionVinculadaId' => $nuevo])->save();
+        }
     }
 
     /** Crea (o reutiliza, incluso si estaba eliminada) las etiquetas escritas a mano y devuelve sus ids. */
@@ -348,6 +405,7 @@ class CatalogoLibros extends Catalogo
             'clasificacionEdad' => $registro->clasificacionEdad,
             'etiquetas' => $registro->etiquetas->map(fn ($e) => ['etiquetaId' => $e->etiquetaId, 'nombre' => $e->nombre])->all(),
             'numeroTomo' => $registro->numeroTomo,
+            'edicionVinculadaId' => $registro->edicionVinculadaId,
             'categoria' => ['categoriaId' => $registro->categoria->categoriaId, 'nombre' => $registro->categoria->nombre],
             'formato' => ['codigo' => $registro->formato->codigo, 'nombre' => $registro->formato->nombre],
             'precioVenta' => $registro->precioVenta,

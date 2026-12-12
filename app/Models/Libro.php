@@ -23,7 +23,7 @@ class Libro extends ModelBase
 
     protected $fillable = [
         'isbn', 'titulo', 'sinopsis', 'categoriaId', 'formatoLibroId',
-        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo', 'clasificacionEdad',
+        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo', 'clasificacionEdad', 'edicionVinculadaId',
     ];
 
     protected function casts(): array
@@ -41,6 +41,31 @@ class Libro extends ModelBase
         16 => 'Más de 16 años',
         18 => 'Más de 18 años',
     ];
+
+    protected static function booted(): void
+    {
+        parent::booted();
+        // Al eliminar un libro su otra edición queda libre para vincularse con otro.
+        static::deleting(function (Libro $libro) {
+            if ($libro->edicionVinculadaId !== null) {
+                static::whereKey($libro->edicionVinculadaId)->update(['edicionVinculadaId' => null]);
+            }
+        });
+    }
+
+    /** 1:1 — la otra edición del mismo libro (impresa ↔ digital), si se vinculó. */
+    public function edicionVinculada(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'edicionVinculadaId', 'libroId');
+    }
+
+    /** Solo un libro impreso o solo digital (no híbrido) puede vincularse con su otra edición. */
+    public function admiteVinculo(): bool
+    {
+        $formato = $this->formato;
+
+        return $formato !== null && $formato->permiteFisico !== $formato->permiteDigital;
+    }
 
     /** N:M — 0..N etiquetas (catálogo de etiquetas). */
     public function etiquetas(): BelongsToMany

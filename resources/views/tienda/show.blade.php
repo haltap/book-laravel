@@ -32,6 +32,26 @@
         </div>
 
         <div class="min-w-0">
+            @php
+                $otraEdicion = $libro->admiteVinculo() && $libro->edicionVinculada?->admiteVinculo() ? $libro->edicionVinculada : null;
+            @endphp
+            @if ($otraEdicion)
+                {{-- Impresa ↔ digital: solo aparece cuando el libro tiene las dos ediciones vinculadas. --}}
+                <nav aria-label="Edición del libro" data-edicion class="mb-3 inline-flex rounded-full border-2 border-bosque-700 bg-white p-0.5 text-sm font-semibold">
+                    @foreach (collect([$libro, $otraEdicion])->sortBy(fn ($l) => $l->formato->permiteFisico ? 0 : 1) as $edicion)
+                        @php $actual = $edicion->is($libro); @endphp
+                        <a href="{{ route('tienda.show', $edicion->libroId) }}" @if ($actual) aria-current="true" @endif
+                           @class(['inline-flex items-center gap-1.5 rounded-full px-4 py-1.5', 'bg-bosque-700 text-white' => $actual, 'text-stone-600 hover:bg-bosque-100' => ! $actual])>
+                            @if ($edicion->formato->permiteFisico)
+                                <x-heroicon-o-book-open class="size-4" aria-hidden="true" />Físico
+                            @else
+                                <x-heroicon-o-device-tablet class="size-4" aria-hidden="true" />Digital
+                            @endif
+                            <span class="font-normal opacity-80">· L {{ number_format($edicion->precioVenta, 2) }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
             <h1 class="text-3xl font-semibold leading-tight sm:text-4xl">{{ $libro->titulo }}</h1>
             <p class="mt-1 text-lg font-semibold text-stone-600">
                 @foreach ($libro->autores as $autor){{ $autor->nombreCompleto }}@if (! $loop->last), @endif @endforeach
