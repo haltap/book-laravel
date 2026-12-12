@@ -4,6 +4,7 @@ namespace App\Catalogos;
 
 use App\Models\Proveedor;
 use App\Support\Busqueda;
+use App\Support\Listas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -85,7 +86,7 @@ class CatalogoProveedores extends Catalogo
             ['nombre' => 'nombreContacto', 'etiqueta' => 'Persona de contacto', 'tipo' => 'text', 'max' => 150],
             ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text', 'max' => 20],
             ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'max' => 150],
-            ['nombre' => 'ciudad', 'etiqueta' => 'Ciudad', 'tipo' => 'text', 'max' => 80],
+            ['nombre' => 'ciudad', 'etiqueta' => 'Ciudad', 'tipo' => 'select', 'opciones' => Listas::opciones(Listas::CIUDADES_HONDURAS, Proveedor::whereNotNull('ciudad')->distinct()->pluck('ciudad')->push($registro?->ciudad)), 'ayuda' => 'Opcional. Escriba en la barra para buscar en la lista.'],
             ['nombre' => 'direccion', 'etiqueta' => 'Dirección', 'tipo' => 'text', 'max' => 255, 'ancho' => true],
             ['nombre' => 'notas', 'etiqueta' => 'Notas comerciales', 'tipo' => 'textarea', 'max' => 1000, 'ayuda' => 'Condiciones de pago, tiempos de entrega, descuentos… Máximo 1000 caracteres.'],
             $this->campoEstado(),

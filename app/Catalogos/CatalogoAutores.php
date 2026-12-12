@@ -4,6 +4,7 @@ namespace App\Catalogos;
 
 use App\Models\Autor;
 use App\Support\Busqueda;
+use App\Support\Listas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -84,7 +85,7 @@ class CatalogoAutores extends Catalogo
     {
         return [
             ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true, 'max' => 150],
-            ['nombre' => 'nacionalidad', 'etiqueta' => 'País o nacionalidad', 'tipo' => 'text', 'max' => 80],
+            ['nombre' => 'nacionalidad', 'etiqueta' => 'País o nacionalidad', 'tipo' => 'select', 'opciones' => Listas::opciones(Listas::PAISES, Autor::whereNotNull('nacionalidad')->distinct()->pluck('nacionalidad')->push($registro?->nacionalidad)), 'ayuda' => 'Opcional. Escriba en la barra para buscar en la lista.'],
             ['nombre' => 'anioNacimiento', 'etiqueta' => 'Año de nacimiento', 'tipo' => 'number', 'min' => 1000, 'ayuda' => 'Opcional.'],
             ['nombre' => 'biografia', 'etiqueta' => 'Biografía o reseña editorial', 'tipo' => 'textarea', 'filas' => 5, 'max' => 2000, 'ayuda' => 'Opcional. Máximo 2000 caracteres.'],
             ['nombre' => 'foto', 'etiqueta' => 'Retrato (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarFoto', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB.'],
