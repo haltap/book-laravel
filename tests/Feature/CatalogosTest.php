@@ -131,7 +131,7 @@ class CatalogosTest extends TestCase
         $this->assertSame($existencias, $libro->fresh()->existenciasFisicas);
 
         $this->post('/libros', $datos)->assertSessionHasErrors('isbn');
-        $this->get('/libros?disponibilidad=AGOTADO&per_page=50')->assertOk()->assertSee('agotado');
+        $this->get('/libros?disponibilidad=AGOTADO&per_page=50')->assertOk()->assertSee('Agotado');
         $this->get('/categorias?estado=NOEXISTE')->assertSessionHasErrors('estado');
     }
 

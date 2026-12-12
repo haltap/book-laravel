@@ -124,6 +124,23 @@
         </section>
     </div>
 
+    <section class="tarjeta mt-4 p-4" aria-labelledby="t-pdf">
+        <h2 id="t-pdf" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-document-arrow-down class="size-5 text-tierra-oscura" aria-hidden="true" />Reportes en PDF</h2>
+        <p class="text-xs text-stone-600">Se generan con los filtros de arriba (período, formato y categoría). Incluyen encabezado de B.O.O.K., fecha, usuario y numeración de páginas.</p>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            @foreach ($pdfs as $clave => $pdf)
+                <li class="flex flex-col rounded-lg border border-bosque-100 bg-bosque-50 p-3">
+                    <p class="font-semibold text-tinta">{{ $pdf['titulo'] }}</p>
+                    <p class="mt-1 flex-1 text-xs text-stone-600">{{ $pdf['descripcion'] }}</p>
+                    <a href="{{ route('reportes.pdf', ['tipo' => $clave] + request()->only(['desde', 'hasta', 'formato', 'categoria'])) }}" data-pdf
+                       class="{{ $clave === 'ejecutivo' ? 'boton-primario' : 'boton-secundario' }} mt-3">
+                        <x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" /><span data-pdf-texto>Descargar PDF</span><span class="sr-only"> de {{ $pdf['titulo'] }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     <section class="tarjeta mt-4 p-4" aria-labelledby="t-libros">
         <h2 id="t-libros" class="text-lg font-semibold">Libros más vendidos</h2>
         @if ($datos['libros']->isEmpty())
@@ -184,7 +201,7 @@
             </ul>
         </section>
         <section class="tarjeta p-4" aria-labelledby="t-bj">
-            <h2 id="t-bj" class="flex items-center gap-2 text-lg font-semibold">Stock bajo <span class="insignia bg-[#F3E9DF] text-tierra-oscura">{{ $datos['inventario']['bajos']->count() }}</span></h2>
+            <h2 id="t-bj" class="flex items-center gap-2 text-lg font-semibold">Stock bajo <span class="insignia bg-[#F3E9DF] dark:bg-[#3D2A3A] text-tierra-oscura">{{ $datos['inventario']['bajos']->count() }}</span></h2>
             <ul class="mt-2 divide-y divide-stone-100 text-sm">
                 @forelse ($datos['inventario']['bajos'] as $libro)<li class="flex justify-between gap-2 py-1.5"><a href="{{ route('libros.show', $libro->libroId) }}" class="font-medium text-bosque-800 hover:underline">{{ $libro->titulo }}</a><span class="text-stone-600">{{ $libro->existenciasFisicas }} uds.</span></li>@empty<li class="py-1.5 text-stone-600">Ninguno.</li>@endforelse
             </ul>

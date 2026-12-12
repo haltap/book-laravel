@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Variante dark: sigue la clase .dark de <html> (selector de tema). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -349,4 +352,85 @@ html:has(.confirmar[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
     .confirmar[open] { animation: confirmar-entra 0.18s ease-out; }
     @keyframes confirmar-entra { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+}
+
+/* ---------------------------------------------------------------------------
+ * Modo oscuro (identidad crepuscular). Se activa con la clase .dark en <html>
+ * (resources/js/tema.js; el script del <head> la pone antes de pintar).
+ * Las utilidades de Tailwind leen estas variables, así que redefinirlas aquí
+ * adapta toda la interfaz. Base #2E0C30 · superficies #361D48 / #2F275F ·
+ * líneas #3E477E · acento #426596.
+ * ------------------------------------------------------------------------- */
+@media screen {
+    html.dark {
+        color-scheme: dark;
+        --color-papel: #2E0C30;
+        --color-tinta: #EEF1FB;
+        --color-tierra: #D2A47C;
+        --color-tierra-oscura: #E6C9A8;
+        --color-bosque-50: #361D48;
+        --color-bosque-100: #3E477E;
+        --color-bosque-200: #4A5594;
+        --color-bosque-300: #4F63A3;
+        --color-bosque-400: #6A89C0;
+        --color-bosque-500: #86A8DA;
+        --color-bosque-600: #7DA0D6;
+        --color-bosque-700: #426596;
+        --color-bosque-800: #D3E1F6;
+        --color-bosque-900: #E8F0FB;
+        --color-bosque-950: #F3F7FD;
+        --color-stone-50: #361D48;
+        --color-stone-100: #3A3470;
+        --color-stone-200: #3E477E;
+        --color-stone-300: #4C5794;
+        --color-stone-400: #7F8BBF;
+        --color-stone-500: #AEB8DD;
+        --color-stone-600: #BFC8E6;
+        --color-stone-700: #D0D7EE;
+        --color-stone-800: #E1E6F6;
+        --color-stone-900: #EEF1FB;
+        --color-gray-100: #3A3470;
+        --color-gray-200: #3E477E;
+        --color-gray-300: #4C5794;
+        --color-gray-400: #7F8BBF;
+        --color-gray-500: #AEB8DD;
+        --color-gray-600: #BFC8E6;
+        --color-gray-700: #D0D7EE;
+        --color-gray-800: #E1E6F6;
+        --color-gray-900: #EEF1FB;
+        --color-red-50: #4A1530;
+        --color-red-100: #5B1A38;
+        --color-red-200: #7F2A48;
+        --color-red-300: #A8445F;
+        --color-red-700: #FDA4AF;
+        --color-red-800: #FECDD3;
+        --color-red-900: #FFE4E6;
+        --color-rose-700: #FDA4AF;
+        --color-sky-50: #2A3B78;
+        --color-sky-200: #4A64A8;
+        --color-sky-800: #C9DAFB;
+        --color-sky-900: #DDE8FD;
+        --color-violet-50: #3B2A6E;
+        --color-violet-200: #5C4A9E;
+        --color-violet-800: #DDD0FB;
+        --color-blue-300: #6E8FD8;
+        --color-blue-700: #A9C1F5;
+        --color-blue-800: #C2D4F9;
+    }
+    /* Utilidades que mezclan «fondo» y «texto» en un mismo color: se separan aquí. */
+    html.dark .bg-white { background-color: #2F275F; }
+    html.dark .tarjeta, html.dark .campo, html.dark .boton-peligro { background-color: #2F275F; }
+    html.dark .tarjeta { border-color: #3E477E; }
+    html.dark .bg-white\/95 { background-color: rgb(47 39 95 / 0.95); }
+    html.dark .bg-tinta { background-color: #170A24; }
+    html.dark .text-bosque-700 { color: #B6CBEA; }
+    html.dark .bg-tierra-oscura { background-color: #8C6A4A; color: #fff; }
+    html.dark .boton-primario:hover { background-color: #36527D; }
+    html.dark .boton-secundario { background-color: transparent; }
+    html.dark .cajon, html.dark .confirmar { background: #2F275F; }
+    html.dark .cajon::backdrop, html.dark .confirmar::backdrop { background: rgb(18 6 30 / 0.65); }
+    html.dark a:focus-visible, html.dark summary:focus-visible, html.dark [tabindex]:focus-visible, html.dark select:focus-visible { outline-color: #9DB9E3; }
+    html.dark ::placeholder { color: #8F9BCB; }
+    html.dark .campo:focus { border-color: #86A8DA; --tw-ring-color: #86A8DA; }
+    html.dark img { filter: brightness(0.94); }
 }

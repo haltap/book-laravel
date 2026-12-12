@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
+    {{-- Aplica el tema guardado (o el del sistema) antes del primer pintado: evita el destello blanco. --}}
+    <script>(function(){try{var t=localStorage.getItem('book-tema');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();</script>
     <title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -27,6 +30,7 @@
                 <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
                 <div class="flex items-center gap-3 text-sm">
                     <span class="hidden text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
+                    <x-selector-tema />
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>
@@ -80,6 +84,7 @@
                 </nav>
 
                 <div class="flex items-center gap-1">
+                    <x-selector-tema />
                     @auth
                         <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono aria-[current=page]:bg-bosque-100" title="Mi cuenta">
                             @if ($usuario->foto)

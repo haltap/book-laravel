@@ -37,6 +37,9 @@ class SeguimientoController extends Controller
             'tipos' => TipoSeguimiento::activos()->orderBy('tipoSeguimientoId')->get(),
             'estados' => EstadoNotificacion::activos()->orderBy('estadoNotificacionId')->get(),
             'masEsperados' => $consulta->masEsperados(),
+            'indicadores' => $consulta->indicadores(),
+            'rankingEspera' => $consulta->rankingEspera(),
+            'masFavoritos' => $consulta->masFavoritos(),
             'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }

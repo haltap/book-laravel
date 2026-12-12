@@ -35,7 +35,7 @@ class SeguimientoWebTest extends TestCase
     public function test_listado_resumen_y_tabla_ajax(): void
     {
         $this->get('/seguimientos?tipo=FAVORITO&per_page=10')->assertOk()
-            ->assertSee('Agotados más esperados')->assertSee(ReposicionesSeeder::LIBRO_EN_BORRADOR)->assertSee('tipo=FAVORITO', false);
+            ->assertSee('Libros más esperados')->assertSee(ReposicionesSeeder::LIBRO_EN_BORRADOR)->assertSee('tipo=FAVORITO', false);
         $this->get('/seguimientos?q=zzzz', ['X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()->assertSee('No se encontraron solicitudes')->assertDontSee('<html', false);
     }

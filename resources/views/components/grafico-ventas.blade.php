@@ -20,8 +20,8 @@
     <svg viewBox="0 0 {{ $ancho }} {{ $alto }}" class="mt-2 w-full" role="img" aria-labelledby="graf-ventas-t">
         @foreach ([0, .25, .5, .75, 1] as $f)
             @php $y = $arriba + $area - $area * $f; @endphp
-            <line x1="{{ $izq }}" x2="{{ $ancho - 4 }}" y1="{{ $y }}" y2="{{ $y }}" stroke="#d6d3d1" stroke-width="1" stroke-dasharray="{{ $f > 0 ? '3 3' : '0' }}"/>
-            <text x="{{ $izq - 6 }}" y="{{ $y + 4 }}" text-anchor="end" font-size="11" fill="#57534e">{{ number_format($tope * $f) }}</text>
+            <line x1="{{ $izq }}" x2="{{ $ancho - 4 }}" y1="{{ $y }}" y2="{{ $y }}" class="stroke-stone-300" stroke-width="1" stroke-dasharray="{{ $f > 0 ? '3 3' : '0' }}"/>
+            <text x="{{ $izq - 6 }}" y="{{ $y + 4 }}" text-anchor="end" font-size="11" class="fill-stone-600">{{ number_format($tope * $f) }}</text>
         @endforeach
         @foreach ($meses as $i => $mes)
             @php
@@ -34,7 +34,7 @@
             @if ($hF > 0)<rect x="{{ $x }}" y="{{ $base - $hF }}" width="{{ $barra }}" height="{{ $hF }}" fill="#B08968" rx="2"/>@endif
             @if ($hD > 0)<rect x="{{ $x }}" y="{{ $base - $hF - $hD }}" width="{{ $barra }}" height="{{ $hD }}" fill="#386641" rx="2"/>@endif
             @if ($suma > 0)<text x="{{ $x + $barra / 2 }}" y="{{ $base - $hF - $hD - 4 }}" text-anchor="middle" font-size="10" font-weight="600" fill="#1F3A26">{{ number_format($suma) }}</text>@endif
-            <text x="{{ $x + $barra / 2 }}" y="{{ $alto - 10 }}" text-anchor="middle" font-size="11" fill="#44403c">{{ $mes['etiqueta'] }}</text>
+            <text x="{{ $x + $barra / 2 }}" y="{{ $alto - 10 }}" text-anchor="middle" font-size="11" class="fill-stone-700">{{ $mes['etiqueta'] }}</text>
         @endforeach
     </svg>
     <div class="mt-1 flex flex-wrap gap-4 text-xs text-stone-700" aria-hidden="true">

@@ -101,6 +101,7 @@ Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(fun
     Route::view('/inicio', 'inicio')->name('inicio');
 
     Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('/reportes/pdf/{tipo}', [ReporteController::class, 'pdf'])->whereIn('tipo', array_keys(ReporteController::PDF))->name('reportes.pdf');
     Route::get('/autores/{autor}/foto', FotoAutorController::class)->whereNumber('autor')->name('autores.foto');
 
     // Catálogos de datos maestros: un controlador común, definido por app/Catalogos.

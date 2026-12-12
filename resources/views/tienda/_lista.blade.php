@@ -40,26 +40,30 @@
                 $vendeDigital = $digital && ! $licenciaId && ! $esperandoPago && ! $enCarrito;
                 // Solo se agrega directo si hay una única forma de comprarlo.
                 $rapida = $hayFisico && ! $vendeDigital ? 'FISICA' : (! $hayFisico && $vendeDigital ? 'DIGITAL' : null);
+                $etiquetaFormato = $libro->formato->permiteFisico && $digital ? 'Híbrido' : ($digital ? 'Digital' : 'Físico');
+                $agotadoFisico = $libro->formato->permiteFisico && $libro->existenciasFisicas === 0;
+                // Indicador de existencias: [color del punto, texto]
+                $stock = match (true) {
+                    ! $libro->formato->permiteFisico => ['bg-bosque-500', 'Solo digital'],
+                    $agotadoFisico => ['bg-red-700', 'Agotado'.($digital ? ' · disponible en digital' : '')],
+                    $libro->existenciasFisicas <= \App\Models\Libro::POCAS_UNIDADES => ['bg-tierra', 'Últimas '.$libro->existenciasFisicas.' unidades'],
+                    default => ['bg-bosque-500', 'Disponible · '.$libro->existenciasFisicas.' en existencia'],
+                };
             @endphp
             <li class="group tarjeta flex flex-col p-3 transition duration-200 hover:-translate-y-1 hover:border-bosque-300 hover:shadow-lg sm:p-4">
                 <div class="relative mb-3">
                     <a href="{{ route('tienda.show', $libro->libroId) }}" tabindex="-1" aria-hidden="true" class="block"><x-portada :libro="$libro" /></a>
-                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap justify-end gap-1">
+                    <div class="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-1">
+                        <span @class(['insignia', 'bg-bosque-700 text-white' => $etiquetaFormato === 'Físico', 'bg-tierra-oscura text-white' => $etiquetaFormato === 'Digital', 'border border-bosque-300 bg-bosque-100 text-bosque-800' => $etiquetaFormato === 'Híbrido'])>{{ $etiquetaFormato }}</span>
                         @if (in_array($libro->libroId, $nuevos, true))
-                            <span class="insignia bg-tierra-oscura text-white"><x-heroicon-o-sparkles class="size-3" aria-hidden="true" />Nuevo</span>
-                        @endif
-                        @if ($libro->formato->permiteFisico)
-                            <span @class(['insignia', 'bg-bosque-100 text-bosque-700' => $hayFisico, 'bg-stone-200 text-stone-800' => ! $hayFisico])>{{ $hayFisico ? 'Físico' : 'Agotado' }}</span>
-                        @endif
-                        @if ($digital)
-                            <span class="insignia border border-tierra bg-white text-tierra-oscura">Digital</span>
+                            <span class="insignia bg-white text-tierra-oscura ring-1 ring-tierra"><x-heroicon-o-sparkles class="size-3" aria-hidden="true" />Nuevo</span>
                         @endif
                     </div>
                 </div>
                 <p class="text-xs uppercase tracking-wide text-stone-600">{{ $libro->categoria->nombre }}</p>
                 <h2 class="mt-1 text-lg font-semibold leading-snug"><a href="{{ route('tienda.show', $libro->libroId) }}" class="hover:underline">{{ $libro->titulo }}</a></h2>
                 <p class="text-sm text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
-                <p class="mt-2 text-xs text-stone-600">{{ $libro->formato->nombre }} · {{ $libro->textoExistencias }}</p>
+                <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-stone-700"><span class="size-2 shrink-0 rounded-full {{ $stock[0] }}" aria-hidden="true"></span>{{ $stock[1] }}</p>
                 @if ($licenciaId)
                     <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-bosque-700"><x-heroicon-o-check-circle class="size-4" aria-hidden="true" />Ya en su biblioteca</p>
                 @elseif ($esperandoPago)
@@ -75,6 +79,20 @@
                         </a>
                         @if ($licenciaId)
                             <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario">Leer ahora<span class="sr-only"> {{ $libro->titulo }}</span></a>
+                        @endif
+                        @if ($comprador)
+                            <form method="POST" action="{{ route('estanteria.guardar') }}">
+                                @csrf
+                                <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
+                                <input type="hidden" name="tipo" value="{{ $agotadoFisico && ! $rapida ? 'EN_ESPERA' : 'FAVORITO' }}">
+                                <button type="submit" class="boton-icono border border-stone-300">
+                                    @if ($agotadoFisico && ! $rapida)
+                                        <x-heroicon-o-bell class="size-5" aria-hidden="true" /><span class="sr-only">Avisarme cuando haya existencias de {{ $libro->titulo }}</span>
+                                    @else
+                                        <x-heroicon-o-heart class="size-5" aria-hidden="true" /><span class="sr-only">Guardar {{ $libro->titulo }} en favoritos</span>
+                                    @endif
+                                </button>
+                            </form>
                         @endif
                         @if ($rapida && ! $usuario?->esAdmin())
                             <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif>

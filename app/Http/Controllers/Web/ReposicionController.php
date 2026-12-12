@@ -41,7 +41,7 @@ class ReposicionController extends Controller
 
     public function create(): View
     {
-        return view('reposiciones.form', ['entrada' => new ReposicionInventario(['fechaRecepcion' => now()]), ...$this->opciones()]);
+        return view('reposiciones.form', ['entrada' => new ReposicionInventario(['fechaRecepcion' => now(), 'libroId' => request()->integer('libro') ?: null]), ...$this->opciones()]);
     }
 
     public function store(GuardarReposicionRequest $request): RedirectResponse

@@ -22,7 +22,7 @@
     {{-- Cabecera: portada enmarcada sobre su propia imagen muy difuminada + datos principales --}}
     <article class="mt-3 grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-10">
         <div class="group relative self-start pb-2 lg:sticky lg:top-4">
-            <div class="absolute inset-x-0 top-0 bottom-14 overflow-hidden rounded-3xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-[#EADBC9] ring-1 ring-black/10">
+            <div class="absolute inset-x-0 top-0 bottom-14 overflow-hidden rounded-3xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-[#EADBC9] dark:to-[#3B2C58] ring-1 ring-black/10">
                 @if ($libro->rutaPortada)
                     <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt="" aria-hidden="true"
                          class="size-full scale-110 object-cover blur-2xl saturate-[1.8] brightness-95 contrast-110">

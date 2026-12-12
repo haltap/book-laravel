@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Categoria;
+use App\Queries\SeguimientoQuery;
 use App\Services\ReporteVentas;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -13,17 +17,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Reportes y analítica del administrador (la ruta ya exige rol ADMIN). */
 class ReporteController extends Controller
 {
+    /** Tipos de PDF: título del documento y secciones que lo componen (vistas reportes/pdf/_*.blade.php). */
+    public const PDF = [
+        'ventas' => ['titulo' => 'Reporte de ventas e ingresos', 'descripcion' => 'Ingresos por período, físico frente a digital, facturas y evolución mensual.', 'secciones' => ['ventas']],
+        'libros' => ['titulo' => 'Libros y géneros más vendidos', 'descripcion' => 'Ranking de títulos y categorías con unidades e ingresos.', 'secciones' => ['libros']],
+        'autores' => ['titulo' => 'Autores más vendidos y más leídos', 'descripcion' => 'Ventas por autor y avance de lectura digital.', 'secciones' => ['autores']],
+        'inventario' => ['titulo' => 'Inventario, agotados y lista de espera', 'descripcion' => 'Stock actual, agotados y la demanda para guiar compras a proveedores.', 'secciones' => ['inventario']],
+        'ejecutivo' => ['titulo' => 'Reporte ejecutivo completo', 'descripcion' => 'Los cuatro bloques anteriores consolidados en un solo documento.', 'secciones' => ['ventas', 'libros', 'autores', 'inventario']],
+    ];
+
     public function index(Request $request, ReporteVentas $reportes): View|StreamedResponse
     {
-        $validador = Validator::make($request->query(), [
-            'desde' => ['nullable', 'date'],
-            'hasta' => ['nullable', 'date', 'after_or_equal:desde'],
-            'formato' => ['nullable', 'in:'.implode(',', array_keys(ReporteVentas::FORMATOS))],
-            'categoria' => ['nullable', 'integer', 'exists:categorias,categoriaId'],
-        ], ['hasta.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.']);
-
-        $errores = $validador->fails() ? $validador->errors()->all() : [];
-        $datos = $reportes->generar($validador->fails() ? [] : $validador->validated());
+        [$errores, $filtros] = $this->filtros($request);
+        $datos = $reportes->generar($filtros);
 
         if ($request->query('exportar') === 'csv' && ! $errores) {
             return $this->csv($datos);
@@ -34,7 +40,58 @@ class ReporteController extends Controller
             'errores' => $errores,
             'formatos' => ReporteVentas::FORMATOS,
             'categorias' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId'),
+            'pdfs' => self::PDF,
         ]);
+    }
+
+    /**
+     * Valida los filtros (los mismos que la pantalla) y devuelve [errores, filtros válidos].
+     *
+     * @return array{0: list<string>, 1: array<string, mixed>}
+     */
+    private function filtros(Request $request): array
+    {
+        $validador = Validator::make($request->query(), [
+            'desde' => ['nullable', 'date'],
+            'hasta' => ['nullable', 'date', 'after_or_equal:desde'],
+            'formato' => ['nullable', 'in:'.implode(',', array_keys(ReporteVentas::FORMATOS))],
+            'categoria' => ['nullable', 'integer', 'exists:categorias,categoriaId'],
+        ], ['hasta.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.']);
+
+        return $validador->fails() ? [$validador->errors()->all(), []] : [[], $validador->validated()];
+    }
+
+    /** Descarga un reporte en PDF con encabezado institucional, filtros aplicados y numeración de páginas. */
+    public function pdf(Request $request, ReporteVentas $reportes, SeguimientoQuery $seguimientos, string $tipo): Response|RedirectResponse
+    {
+        abort_unless(isset(self::PDF[$tipo]), 404);
+        [$errores, $filtros] = $this->filtros($request);
+        if ($errores) {
+            return redirect()->route('reportes.index', $request->query());
+        }
+
+        $datos = $reportes->generar($filtros);
+        $documento = self::PDF[$tipo];
+        $pdf = Pdf::loadView('reportes.pdf.documento', [
+            'titulo' => $documento['titulo'],
+            'secciones' => $documento['secciones'],
+            'datos' => $datos,
+            'espera' => $seguimientos->rankingEspera(15),
+            'formatos' => ReporteVentas::FORMATOS,
+            'categoria' => $datos['filtros']['categoria'] ? Categoria::find($datos['filtros']['categoria'])?->nombre : null,
+            'usuario' => $request->user()->name,
+            'generado' => now(),
+        ])->setPaper('letter');
+
+        // Numeración «Página X de Y» y pie con el nombre del documento (se dibuja tras componer las páginas).
+        $pdf->render();
+        $dompdf = $pdf->getDomPDF();
+        $canvas = $dompdf->getCanvas();
+        $fuente = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text(40, $canvas->get_height() - 38, 'B.O.O.K. · '.$documento['titulo'], $fuente, 7.5, [0.42, 0.42, 0.37]);
+        $canvas->page_text($canvas->get_width() - 120, $canvas->get_height() - 38, 'Página {PAGE_NUM} de {PAGE_COUNT}', $fuente, 7.5, [0.42, 0.42, 0.37]);
+
+        return $pdf->download('reporte-'.$tipo.'-'.now()->format('Ymd').'.pdf');
     }
 
     /** Exporta meses, ranking de libros y categorías en CSV (UTF-8 con BOM para Excel). */

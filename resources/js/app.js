@@ -3,6 +3,7 @@ import { iniciarLineas } from './lineas-documento';
 import { iniciarSplash } from './splash';
 import { iniciarMinicarrito } from './minicarrito';
 import { iniciarConfirmacion } from './confirmacion';
+import { iniciarTema } from './tema';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -17,6 +18,7 @@ document.addEventListener('click', event => {
 
 // Confirmación con modal propio antes de acciones destructivas (data-confirmar) y cierre de avisos.
 iniciarConfirmacion();
+iniciarTema();
 
 // Va antes del bloqueo «Procesando…»: el panel envía sus formularios sin recargar.
 iniciarMinicarrito();
@@ -146,4 +148,26 @@ document.querySelectorAll('[data-vista]').forEach(caja => {
         mostrar(null);
         entrada.focus();
     });
+});
+
+// Descarga de PDF: se bloquea el enlace unos segundos (evita pedir el mismo documento varias veces).
+document.addEventListener('click', event => {
+    const enlace = event.target.closest('[data-pdf]');
+    if (!enlace) return;
+    if (enlace.getAttribute('aria-disabled') === 'true') {
+        event.preventDefault();
+        return;
+    }
+    const texto = enlace.querySelector('[data-pdf-texto]');
+    const original = texto?.textContent;
+    enlace.setAttribute('aria-disabled', 'true');
+    enlace.setAttribute('aria-busy', 'true');
+    enlace.classList.add('opacity-60', 'pointer-events-none');
+    if (texto) texto.textContent = 'Generando…';
+    setTimeout(() => {
+        enlace.removeAttribute('aria-disabled');
+        enlace.removeAttribute('aria-busy');
+        enlace.classList.remove('opacity-60', 'pointer-events-none');
+        if (texto) texto.textContent = original;
+    }, 6000);
 });

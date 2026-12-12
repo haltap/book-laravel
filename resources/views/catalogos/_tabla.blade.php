@@ -8,7 +8,7 @@
     <div class="tarjeta overflow-x-auto">
         <table class="min-w-full divide-y divide-stone-200 text-sm">
             <caption class="sr-only">{{ $catalogo->titulo() }}</caption>
-            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <thead class="sticky top-0 bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
                 <tr>
                     @foreach (array_keys($catalogo->columnas($registros->first())) as $columna)
                         <th scope="col" class="px-4 py-3">{{ $columna }}</th>
@@ -18,7 +18,7 @@
             </thead>
             <tbody class="divide-y divide-stone-100">
                 @foreach ($registros as $registro)
-                    <tr class="hover:bg-stone-50">
+                    <tr class="odd:bg-transparent even:bg-stone-50/60 hover:bg-bosque-50">
                         @foreach ($catalogo->columnas($registro) as $columna => $valor)
                             <td @class(['px-4 py-3', 'whitespace-nowrap' => in_array($columna, ['ISBN', 'Precio', 'Existencias', 'Formato'], true)])>
                                 @if ($registro instanceof \App\Models\Libro && $columna === 'Título')
@@ -26,6 +26,19 @@
                                         <x-portada :libro="$registro" mini class="w-9 shrink-0" />
                                         <span class="font-medium text-tinta">{{ $valor }}</span>
                                     </span>
+                                @elseif ($registro instanceof \App\Models\Libro && $columna === 'Formato')
+                                    @php $h = $registro->formato->permiteFisico && $registro->formato->permiteDigital ? 'Híbrido' : ($registro->formato->permiteDigital ? 'Digital' : 'Físico'); @endphp
+                                    <span @class(['insignia', 'bg-bosque-700 text-white' => $h === 'Físico', 'bg-tierra-oscura text-white' => $h === 'Digital', 'border border-bosque-300 bg-bosque-100 text-bosque-800' => $h === 'Híbrido'])>{{ $h }}</span>
+                                @elseif ($registro instanceof \App\Models\Libro && $columna === 'Existencias')
+                                    @php
+                                        $p = match (true) {
+                                            ! $registro->formato->permiteFisico => ['bg-bosque-500', 'Solo digital'],
+                                            $registro->existenciasFisicas === 0 => ['bg-red-700', 'Agotado'],
+                                            $registro->existenciasFisicas <= \App\Models\Libro::POCAS_UNIDADES => ['bg-tierra', 'Últimas '.$registro->existenciasFisicas],
+                                            default => ['bg-bosque-500', (string) $registro->existenciasFisicas],
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center gap-1.5 font-medium"><span class="size-2 rounded-full {{ $p[0] }}" aria-hidden="true"></span>{{ $p[1] }}</span>
                                 @else
                                     {{ $valor === null || $valor === '' ? '—' : $valor }}
                                 @endif
