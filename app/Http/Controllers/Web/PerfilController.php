@@ -29,7 +29,7 @@ class PerfilController extends Controller
     {
         $datos = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:20'],
+            'telefono' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\s-]{8,20}$/'],
             'direccionEnvio' => ['nullable', 'string', 'max:255'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], attributes: ['name' => 'nombre completo', 'telefono' => 'teléfono', 'direccionEnvio' => 'dirección de envío', 'foto' => 'imagen']);

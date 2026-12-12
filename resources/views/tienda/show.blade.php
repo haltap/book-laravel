@@ -170,6 +170,7 @@
     </section>
 
     {{-- Saga: los demás tomos (o aviso de obra única) --}}
+    @if ($libro->saga)
     <section id="saga" class="mt-8 scroll-mt-24 rounded-2xl bg-bosque-50 p-4 sm:p-6" aria-labelledby="t-saga">
         @if ($tomos->count() > 1)
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -203,6 +204,7 @@
             <p class="mt-1 text-sm text-stone-700">{{ $libro->saga ? 'Es el único tomo de esta saga por ahora.' : 'Este libro no forma parte de una saga: se lee de forma independiente.' }}</p>
         @endif
     </section>
+    @endif
 
     {{-- Libros recomendados --}}
     @if ($recomendados->isNotEmpty())

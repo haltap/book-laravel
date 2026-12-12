@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\MetodoPago;
+use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Factura;
 use App\Models\OrdenVenta;
 use App\Models\PagoSimulado;
@@ -59,6 +60,24 @@ class PagoSimuladoService
                 'resultado' => PagoSimulado::APROBADO,
             ]);
         });
+    }
+
+    /**
+     * Pago en efectivo al recibir: la orden queda CONFIRMADA (se reservan las existencias) y la factura
+     * se emite y se marca pagada cuando el personal cobra. Una compra digital exige tarjeta, porque la
+     * licencia de lectura se activa solo con la factura pagada.
+     */
+    public function confirmarEfectivo(OrdenVenta $orden): OrdenVenta
+    {
+        $orden->loadMissing(['estado', 'detalles.modalidad']);
+        if ($orden->estado->codigo !== EstadoOrden::PENDIENTE) {
+            throw ValidationException::withMessages(['pago' => 'Este pedido ya no está pendiente de pago.']);
+        }
+        if ($orden->detalles->contains(fn ($d) => $d->modalidad->codigo === ModalidadLibro::DIGITAL)) {
+            throw ValidationException::withMessages(['metodo' => 'Los libros digitales se pagan con tarjeta: la licencia se activa al pagar.']);
+        }
+
+        return $this->ordenes->cambiarEstado($orden->ordenVentaId, EstadoOrden::CONFIRMADA);
     }
 
     public function marca(string $numero): string

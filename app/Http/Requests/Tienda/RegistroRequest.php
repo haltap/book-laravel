@@ -20,6 +20,7 @@ class RegistroRequest extends FormRequest
         $this->merge([
             'name' => Busqueda::normalizar($this->input('name')),
             'email' => mb_strtolower(trim((string) $this->input('email'))),
+            'telefono' => Busqueda::normalizar($this->input('telefono')) ?: null,
         ]);
     }
 
@@ -28,6 +29,7 @@ class RegistroRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:3', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
+            'telefono' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\s-]{8,20}$/'],
             'password' => ['required', 'confirmed', 'max:72', ContrasenaSegura::regla()],
             'password_confirmation' => ['required'],
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=100,min_height=100,max_width=8000,max_height=8000'],
@@ -36,7 +38,7 @@ class RegistroRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['name' => 'nombre completo', 'email' => 'correo electrónico', 'password' => 'contraseña', 'foto' => 'imagen'];
+        return ['name' => 'nombre completo', 'email' => 'correo electrónico', 'telefono' => 'teléfono', 'password' => 'contraseña', 'foto' => 'imagen'];
     }
 
     public function messages(): array
@@ -47,6 +49,7 @@ class RegistroRequest extends FormRequest
             'email.required' => 'Escriba su correo electrónico.',
             'email.email' => 'Escriba un correo válido, por ejemplo nombre@correo.com.',
             'email.unique' => 'Ya existe una cuenta con ese correo.',
+            'telefono.regex' => 'Escriba un teléfono válido: solo números, espacios, + - ( ), de 8 a 20 caracteres.',
             'password.required' => 'Escriba una contraseña.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
             'password_confirmation.required' => 'Repita la contraseña.',

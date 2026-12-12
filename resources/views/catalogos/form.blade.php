@@ -42,7 +42,7 @@
                     'sm:col-span-2' => in_array($tipo, ['textarea', 'multiple', 'chips'], true) || ($campo['ancho'] ?? false) || $tipo === 'file',
                     'rounded-lg bg-bosque-50 p-3 ring-1 ring-bosque-200' => $solo,
                 ])
-                 @if ($solo) data-solo="{{ $solo }}" @endif>
+                 @if ($solo) data-solo="{{ $solo }}" @endif @isset($campo['dependeDe']) data-depende-de="{{ implode(',', $campo['dependeDe']) }}" @endisset>
                 @if ($tipo === 'checkbox')
                     <input type="hidden" name="{{ $nombre }}" value="0">
                     <label class="flex items-center gap-2 text-sm font-medium">
@@ -51,15 +51,15 @@
                     </label>
                 @else
                     <label for="{{ $nombre }}" id="etiqueta-{{ $nombre }}" class="etiqueta flex flex-wrap items-center gap-2">
-                        <span>{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span>@endif</span>
+                        <span>{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span>@elseif (isset($campo['nota']))<span class="ml-1 font-normal text-stone-600">({{ $campo['nota'] }})</span>@elseif ($tipo !== 'file' && $tipo !== 'checkbox')<span class="ml-1 font-normal text-stone-600">(opcional)</span>@endif</span>
                         @if ($solo)<span class="insignia border border-bosque-300 bg-bosque-100 text-bosque-800"><x-dynamic-component :component="'heroicon-o-'.$rotulos[$solo][1]" class="size-3" aria-hidden="true" />{{ $rotulos[$solo][0] }}</span>@endif
                     </label>
                 @endif
 
                 @if ($tipo === 'select')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @if (count($campo['opciones']) > 8) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
+                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @if (count($campo['opciones']) > 8 || ($campo['buscable'] ?? false)) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
                             @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
-                        <option value="">Seleccione…</option>
+                        <option value="">{{ $campo['vacio'] ?? 'Seleccione…' }}</option>
                         @foreach ($campo['opciones'] as $id => $texto)
                             <option value="{{ $id }}" @selected((string) $valor === (string) $id)>{{ $texto }}</option>
                         @endforeach

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\HasApiTokens;
 
 /** «rol» y «clienteId» no son asignables en masa: nunca vienen de un formulario. */
-#[Fillable(['name', 'email', 'password', 'foto'])]
+#[Fillable(['name', 'email', 'telefono', 'password', 'foto'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {

@@ -32,11 +32,11 @@ class FichaLibroTest extends TestCase
         $this->get('/tienda/'.$tomo1->libroId.'?orden=final')->assertOk()->assertSeeInOrder(['Tomo 3', 'Tomo 2', 'Tomo 1']);
     }
 
-    public function test_una_obra_unica_muestra_el_aviso_y_las_recomendaciones_excluyen_el_libro_actual(): void
+    public function test_una_obra_unica_no_muestra_la_seccion_de_saga_y_las_recomendaciones_excluyen_el_libro_actual(): void
     {
         $unico = Libro::whereNull('saga')->firstOrFail();
 
-        $respuesta = $this->get('/tienda/'.$unico->libroId)->assertOk()->assertSee('Obra única')->assertSee('Libros recomendados');
+        $respuesta = $this->get('/tienda/'.$unico->libroId)->assertOk()->assertDontSee('id="saga"', false)->assertSee('Libros recomendados');
         $recomendados = $respuesta->viewData('recomendados');
         $this->assertLessThanOrEqual(6, $recomendados->count());
         $this->assertFalse($recomendados->contains('libroId', $unico->libroId));

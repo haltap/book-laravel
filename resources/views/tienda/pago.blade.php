@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="flex items-center gap-2 text-2xl font-semibold tracking-tight"><x-heroicon-o-credit-card class="size-7 text-bosque-700" aria-hidden="true" />Pagar el pedido {{ $pedido->numeroOrden }}</h1>
-    <p class="mt-1 text-sm text-stone-600">Pago simulado con tarjeta de prueba: no se cobra nada y no se guarda su número de tarjeta.</p>
+    <p class="mt-1 text-sm text-stone-600">Su pedido (orden de compra) <strong>{{ $pedido->numeroOrden }}</strong> espera el pago. Elija cómo pagarlo; con tarjeta es una simulación: no se cobra nada y no se guarda su número.</p>
 
     @if (session('pago_rechazado'))
         <x-aviso tipo="error" titulo="Pago rechazado" class="mt-4">{{ session('pago_rechazado') }} Puede intentarlo con otra tarjeta.</x-aviso>
@@ -14,7 +14,24 @@
     <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <form method="POST" action="{{ route('pago.store', $pedido->ordenVentaId) }}" data-pago novalidate class="tarjeta grid gap-4 p-5 sm:grid-cols-2" aria-labelledby="titulo-tarjeta">
             @csrf
-            <h2 id="titulo-tarjeta" class="text-lg font-semibold sm:col-span-2">Datos de la tarjeta</h2>
+            <h2 id="titulo-tarjeta" class="text-lg font-semibold sm:col-span-2">Forma de pago</h2>
+
+            <fieldset class="grid gap-3 sm:col-span-2 sm:grid-cols-2" data-metodos>
+                <legend class="sr-only">Elija cómo pagar</legend>
+                @php $metodo = old('metodo', 'TARJETA'); @endphp
+                <label class="metodo-pago">
+                    <input type="radio" name="metodo" value="TARJETA" class="peer sr-only" @checked($metodo !== 'EFECTIVO' || ! $soloFisico)>
+                    <span class="metodo-pago-caja"><x-heroicon-o-credit-card class="size-6" aria-hidden="true" /><span><strong class="block">Tarjeta</strong><span class="text-xs">Se factura y paga ahora. Activa al instante lo digital.</span></span></span>
+                </label>
+                <label @class(['metodo-pago', 'opacity-60' => ! $soloFisico])>
+                    <input type="radio" name="metodo" value="EFECTIVO" class="peer sr-only" @checked($metodo === 'EFECTIVO' && $soloFisico) @disabled(! $soloFisico) aria-describedby="ayuda-efectivo">
+                    <span class="metodo-pago-caja"><x-heroicon-o-banknotes class="size-6" aria-hidden="true" /><span><strong class="block">Efectivo</strong><span id="ayuda-efectivo" class="text-xs">{{ $soloFisico ? 'Paga al recibir. El pedido queda confirmado y la factura se emite al cobrar.' : 'No disponible: su pedido incluye libros digitales, que se pagan con tarjeta.' }}</span></span></span>
+                </label>
+            </fieldset>
+            @error('metodo')<p class="text-sm text-red-700 sm:col-span-2">{{ $message }}</p>@enderror
+
+            <div data-panel-metodo="TARJETA" class="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+            <h3 class="text-base font-semibold sm:col-span-2">Datos de la tarjeta</h3>
 
             <div class="sm:col-span-2">
                 <label for="numero" class="etiqueta">Número de tarjeta <span class="text-red-700">*</span></label>
@@ -41,8 +58,15 @@
                 @error('cvv')<p id="error-cvv" class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
             </div>
 
+            </div>
+
+            <div data-panel-metodo="EFECTIVO" hidden class="aviso-restriccion sm:col-span-2" role="note">
+                <x-heroicon-o-banknotes class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <span>Pagará <strong>L {{ number_format($subtotal + $isv, 2) }}</strong> en efectivo al recibir su pedido. Al confirmar, reservamos sus libros; el personal emite la factura y la marca como pagada cuando se cobre.</span>
+            </div>
+
             <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <button type="submit" class="boton-primario" data-pago-boton><x-heroicon-o-lock-closed class="size-4" aria-hidden="true" /><span data-pago-texto>Pagar L {{ number_format($subtotal + $isv, 2) }}</span></button>
+                <button type="submit" class="boton-primario" data-pago-boton data-texto-tarjeta="Pagar L {{ number_format($subtotal + $isv, 2) }}" data-texto-efectivo="Confirmar pedido (pago en efectivo)"><x-heroicon-o-lock-closed class="size-4" aria-hidden="true" /><span data-pago-texto>Pagar L {{ number_format($subtotal + $isv, 2) }}</span></button>
                 <a href="{{ route('pedidos.index') }}" class="boton-secundario">Pagar después</a>
             </div>
             <p data-pago-estado role="status" aria-live="polite" class="min-h-5 text-sm text-stone-600 sm:col-span-2"></p>

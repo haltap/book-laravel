@@ -42,6 +42,7 @@ function validar(control, form) {
     }
     if (valor === '') return '';
     if (control.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor)) return 'Escriba un correo válido, por ejemplo nombre@correo.com.';
+    if (nombre === 'telefono' && !/^[0-9+()\s-]{8,20}$/.test(valor)) return 'Escriba un teléfono válido: solo números, espacios, + - ( ), de 8 a 20 caracteres.';
     if (nombre === 'name' && valor.length < 3) return 'El nombre debe tener al menos 3 caracteres.';
     if (form.hasAttribute('data-registro')) {
         if (nombre === 'password' && !Object.values(requisitos(control.value)).every(Boolean)) return 'La contraseña no cumple los requisitos de abajo.';

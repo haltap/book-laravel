@@ -43,6 +43,7 @@ class CarritoService
                 $cliente = new Cliente([
                     'nombreCompleto' => $usuario->name,
                     'correo' => $usuario->email,
+                    'telefono' => $usuario->telefono,
                     'estadoRegistroId' => EstadoRegistro::idDe(EstadoRegistro::ACTIVO),
                 ]);
                 $cliente->codigo = $this->numeracion->siguiente(SecuenciaDocumento::CLIENTES);

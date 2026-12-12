@@ -10,7 +10,7 @@
 
     <div class="mt-6">
         <x-barra-filtros :action="route($catalogo->clave().'.index')" region="catalogo-region" :etiqueta="'Buscar en '.mb_strtolower($catalogo->titulo())"
-                         :ayuda="$catalogo->ayudaBusqueda()" :filtros="$filtros" :span="count($catalogo->filtros()) * 2" :por-pagina="! in_array($catalogo->clave(), ['autores', 'clientes', 'proveedores'], true)"
+                         :ayuda="$catalogo->ayudaBusqueda()" :filtros="$filtros" :span="count($catalogo->filtros()) * 2" :por-pagina="false"
                          :ordenes="collect($catalogo->ordenes())->map(fn ($o) => $o[0])->all()">
             @foreach ($catalogo->filtros() as $nombre => $filtro)
                 <x-filtro :name="$nombre" :label="$filtro['etiqueta']" :valor="$filtros[$nombre] ?? ''" :opciones="$filtro['opciones']" />

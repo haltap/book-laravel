@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Tienda;
 
+use App\Models\Catalogos\MetodoPago;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -20,7 +21,13 @@ class PagoTarjetaRequest extends FormRequest
 
     public function rules(): array
     {
+        // Sin «metodo» se asume tarjeta (el formulario anterior y las pruebas existentes siguen igual).
+        if ($this->input('metodo') === MetodoPago::EFECTIVO) {
+            return ['metodo' => ['required', 'in:'.MetodoPago::EFECTIVO]];
+        }
+
         return [
+            'metodo' => ['nullable', 'in:'.MetodoPago::TARJETA.','.MetodoPago::EFECTIVO],
             'numero' => ['required', 'digits_between:13,19', function (string $atributo, mixed $valor, Closure $falla) {
                 if (! self::luhn((string) $valor)) {
                     $falla('El número de tarjeta no es válido.');
@@ -38,7 +45,7 @@ class PagoTarjetaRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['vence.regex' => 'Use el formato MM/AA, por ejemplo 08/29.'];
+        return ['vence.regex' => 'Use el formato MM/AA, por ejemplo 08/29.', 'metodo.in' => 'Elija Tarjeta o Efectivo.'];
     }
 
     public function attributes(): array

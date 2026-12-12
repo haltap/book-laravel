@@ -42,6 +42,8 @@
             <x-campo-acceso name="name" label="Nombre completo" icono="user" autocomplete="name" max="150" ayuda="Nombre y apellido, como aparecerá en sus facturas." />
             <x-campo-acceso name="email" label="Correo electrónico (su usuario)" type="email" icono="envelope" autocomplete="username" max="150" />
 
+            <x-campo-acceso name="telefono" label="Teléfono" type="tel" icono="phone" autocomplete="tel" max="20" :requerido="false" ayuda="Para coordinar entregas. Solo números, espacios, + - ( )." />
+
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-campo-acceso name="password" label="Contraseña" type="password" icono="lock-closed" autocomplete="new-password" max="72" />
                 <x-campo-acceso name="password_confirmation" label="Repita la contraseña" type="password" icono="lock-closed" autocomplete="new-password" max="72" />

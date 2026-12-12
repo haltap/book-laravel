@@ -90,6 +90,21 @@ document.querySelectorAll('select[data-formatos]').forEach(select => {
     actualizar();
 });
 
+// Campos que solo aplican si otro tiene valor (el número de tomo solo con saga): se ocultan, se deshabilitan y se vacían.
+document.querySelectorAll('[data-depende-de]').forEach(grupo => {
+    const form = grupo.closest('form');
+    const origenes = grupo.dataset.dependeDe.split(',').map(nombre => form.elements[nombre]).filter(Boolean);
+    const control = grupo.querySelector('input, select, textarea');
+    const actualizar = () => {
+        const aplica = origenes.some(o => o.value.trim() !== '');
+        grupo.hidden = !aplica;
+        control.disabled = !aplica;
+        if (!aplica) control.value = '';
+    };
+    origenes.forEach(o => { o.addEventListener('input', actualizar); o.addEventListener('change', actualizar); });
+    actualizar();
+});
+
 // Pago simulado: da formato a la tarjeta y muestra el estado «procesando» antes de enviar.
 document.querySelectorAll('form[data-pago]').forEach(form => {
     const numero = form.querySelector('#numero');
@@ -101,6 +116,21 @@ document.querySelectorAll('form[data-pago]').forEach(form => {
         const d = vence.value.replace(/\D/g, '').slice(0, 4);
         vence.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
     });
+    // Tarjeta o efectivo: se muestra solo el panel del método elegido y los datos de tarjeta dejan de ser obligatorios.
+    const metodos = form.querySelectorAll('input[name="metodo"]');
+    const actualizarMetodo = () => {
+        const metodo = form.querySelector('input[name="metodo"]:checked')?.value ?? 'TARJETA';
+        form.querySelectorAll('[data-panel-metodo]').forEach(panel => {
+            const activo = panel.dataset.panelMetodo === metodo;
+            panel.hidden = !activo;
+            panel.querySelectorAll('input').forEach(c => { c.disabled = !activo; });
+        });
+        const boton = form.querySelector('[data-pago-boton]');
+        form.querySelector('[data-pago-texto]').textContent = metodo === 'EFECTIVO' ? boton.dataset.textoEfectivo : boton.dataset.textoTarjeta;
+    };
+    metodos.forEach(m => m.addEventListener('change', actualizarMetodo));
+    actualizarMetodo();
+
     form.addEventListener('submit', evento => {
         if (form.dataset.listo) return;
         evento.preventDefault();
@@ -176,3 +206,22 @@ document.addEventListener('click', event => {
         if (texto) texto.textContent = original;
     }, 6000);
 });
+
+// Menú del administrador: panel móvil, desplegable de catálogos (se cierra al pulsar fuera o con Esc).
+(() => {
+    const boton = document.querySelector('[data-menu-boton]');
+    const panel = document.querySelector('[data-menu-panel]');
+    const desplegable = document.querySelector('[data-desplegable]');
+    if (desplegable && window.matchMedia('(max-width: 1279px)').matches && desplegable.hasAttribute('data-activo')) desplegable.open = true;
+    if (boton && panel) {
+        const alternar = (abrir) => {
+            panel.classList.toggle('abierto', abrir);
+            boton.setAttribute('aria-expanded', String(abrir));
+            boton.querySelector('[data-icono-abrir]').toggleAttribute('hidden', abrir);
+            boton.querySelector('[data-icono-cerrar]').toggleAttribute('hidden', !abrir);
+        };
+        boton.addEventListener('click', () => alternar(boton.getAttribute('aria-expanded') !== 'true'));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { alternar(false); if (desplegable) desplegable.open = false; boton.focus(); } });
+    }
+    document.addEventListener('click', e => { if (desplegable?.open && !desplegable.contains(e.target) && window.matchMedia('(min-width: 1280px)').matches) desplegable.open = false; });
+})();

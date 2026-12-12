@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tienda\PagoTarjetaRequest;
 use App\Models\Catalogos\EstadoOrden;
+use App\Models\Catalogos\MetodoPago;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\OrdenVenta;
 use App\Services\CarritoService;
@@ -13,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Pago con tarjeta de prueba de un pedido propio. */
+/** Pago de un pedido propio: tarjeta de prueba o efectivo contra entrega. */
 class PagoController extends Controller
 {
     public function __construct(private CarritoService $carrito, private PagoSimuladoService $pagos) {}
@@ -29,6 +30,7 @@ class PagoController extends Controller
             'pedido' => $pedido,
             'subtotal' => (float) $pedido->montoTotal,
             'isv' => round((float) $pedido->montoTotal * 0.15, 2),
+            'soloFisico' => ! $pedido->detalles->contains(fn ($d) => $d->modalidad->codigo === ModalidadLibro::DIGITAL),
             'tarjetas' => [
                 ['4242 4242 4242 4242', 'Aprobada'],
                 ['4000 0000 0000 0002', 'Rechazada por el banco'],
@@ -40,6 +42,11 @@ class PagoController extends Controller
     public function store(PagoTarjetaRequest $request, int $orden): RedirectResponse
     {
         $pedido = $this->propio($request, $orden);
+        if ($request->validated('metodo') === MetodoPago::EFECTIVO) {
+            $this->pagos->confirmarEfectivo($pedido);
+
+            return redirect()->route('pedidos.index')->with('status', "Pedido {$pedido->numeroOrden} confirmado. Pagará en efectivo al recibirlo; la factura se emite cuando se cobre.");
+        }
         $pago = $this->pagos->pagar($pedido, $request->validated('numero'));
 
         if (! $pago->aprobado()) {

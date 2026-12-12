@@ -144,6 +144,12 @@ class CatalogoLibros extends Catalogo
 
     public function preparar(array $entrada): array
     {
+        $saga = Busqueda::normalizar($entrada['sagaNueva'] ?? '') ?: Busqueda::normalizar($entrada['saga'] ?? '');
+        $entrada['saga'] = $saga === '' ? null : $saga;
+        unset($entrada['sagaNueva']);
+        if ($entrada['saga'] === null) {
+            $entrada['numeroTomo'] = null; // obra independiente: no hay tomo
+        }
         if (is_string($entrada['isbn'] ?? null)) {
             $entrada['isbn'] = strtoupper(str_replace(['-', ' '], '', $entrada['isbn']));
         }
@@ -162,14 +168,17 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'clasificacionEdad', 'etiqueta' => 'Clasificación por edad', 'tipo' => 'select', 'opciones' => Libro::CLASIFICACIONES, 'ayuda' => 'Opcional. Se muestra como insignia en la ficha.'],
             ['nombre' => 'etiquetas', 'etiqueta' => 'Etiquetas', 'tipo' => 'chips', 'opciones' => Etiqueta::orderBy('nombre')->pluck('nombre', 'etiquetaId')->all(), 'ayuda' => 'Opcional. Marque las que describen el libro; se pueden quitar en cualquier momento.'],
             ['nombre' => 'etiquetasNuevas', 'etiqueta' => '¿Falta una etiqueta? Escriba las nuevas', 'tipo' => 'text', 'max' => 200, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a las marcadas.'],
-            ['nombre' => 'saga', 'etiqueta' => 'Saga o serie', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Use el mismo nombre en todos los tomos.'],
-            ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'ayuda' => 'Obligatorio si indica una saga.'],
+            ['nombre' => 'saga', 'etiqueta' => 'Saga o serie', 'tipo' => 'select', 'vacio' => 'No aplica (sin saga)', 'buscable' => true,
+                'opciones' => Libro::whereNotNull('saga')->distinct()->orderBy('saga')->pluck('saga', 'saga')->all(),
+                'ayuda' => 'Elija «No aplica» si es una obra independiente. Escriba en la barra para buscar.'],
+            ['nombre' => 'sagaNueva', 'etiqueta' => '¿Es una saga nueva? Escriba su nombre', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Reemplaza a la saga elegida arriba; use el mismo nombre en todos los tomos.'],
+            ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'requerido' => true, 'dependeDe' => ['saga', 'sagaNueva'], 'ayuda' => 'Posición dentro de la saga (1 a 99); no se repite en la misma saga.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
                 'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
-            ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'text', 'solo' => 'fisico', 'requerido' => true],
-            ['nombre' => 'anioPublicacion', 'etiqueta' => 'Año de publicación', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true],
-            ['nombre' => 'paginas', 'etiqueta' => 'Páginas', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true],
+            ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'text', 'max' => 120, 'nota' => 'obligatorio en edición impresa'],
+            ['nombre' => 'anioPublicacion', 'etiqueta' => 'Año de publicación', 'tipo' => 'number', 'min' => 1400, 'nota' => 'obligatorio en edición impresa'],
+            ['nombre' => 'paginas', 'etiqueta' => 'Número de páginas', 'tipo' => 'number', 'min' => 1, 'nota' => 'obligatorio en edición impresa'],
         ];
         if ($registro === null) {
             $campos[] = ['nombre' => 'existenciasFisicas', 'etiqueta' => 'Existencias iniciales', 'tipo' => 'number', 'solo' => 'fisico', 'requerido' => true, 'ayuda' => 'Ejemplares impresos que ingresan. Después se actualizan con órdenes y reposiciones.'];
@@ -201,7 +210,7 @@ class CatalogoLibros extends Catalogo
             'etiquetasNuevas' => ['nullable', 'string', 'max:200'],
             'saga' => ['nullable', 'string', 'max:120', 'required_with:numeroTomo'],
             'numeroTomo' => ['nullable', 'integer', 'between:1,99', 'required_with:saga',
-                Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', trim((string) request('saga'))))
+                Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', $entrada['saga'] ?? null))
                     ->ignore($registro?->getKey(), 'libroId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],

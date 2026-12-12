@@ -81,9 +81,9 @@ class CatalogoClientes extends Catalogo
             ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'requerido' => true],
             ['nombre' => 'rtnIdentidad', 'etiqueta' => 'RTN o identidad', 'tipo' => 'text', 'ayuda' => '13 o 14 dígitos.'],
-            ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text'],
+            ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text', 'max' => 20, 'ayuda' => 'Solo números, espacios, + - ( ).'],
             $this->campoEstado(),
-            ['nombre' => 'direccionEnvio', 'etiqueta' => 'Dirección de envío', 'tipo' => 'textarea'],
+            ['nombre' => 'direccionEnvio', 'etiqueta' => 'Dirección de envío', 'tipo' => 'textarea', 'max' => 255],
         ];
     }
 
@@ -93,7 +93,7 @@ class CatalogoClientes extends Catalogo
             'nombreCompleto' => ['required', 'string', 'max:150'],
             'correo' => ['required', 'email', 'max:150', $this->unico('correo', $registro)],
             'rtnIdentidad' => ['nullable', 'regex:/^[0-9]{13,14}$/', $this->unico('rtnIdentidad', $registro)],
-            'telefono' => ['nullable', 'string', 'max:20'],
+            'telefono' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\s-]{8,20}$/'],
             'direccionEnvio' => ['nullable', 'string', 'max:255'],
             'estadoRegistroId' => $this->reglaEstado(),
         ];

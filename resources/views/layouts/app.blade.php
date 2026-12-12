@@ -25,38 +25,53 @@
                 ['ruta' => 'seguimientos.index', 'icono' => 'heart', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],
             ];
         @endphp
-        <header class="border-b border-stone-200 bg-white print:hidden">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        @php
+            $catalogos = ['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'folder'], 'etiquetas' => ['Etiquetas', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']];
+            $enCatalogos = collect(array_keys($catalogos))->contains(fn ($c) => request()->routeIs("{$c}.*"));
+        @endphp
+        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
+            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
                 <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
-                <div class="flex items-center gap-3 text-sm">
-                    <span class="hidden text-stone-600 sm:inline">{{ auth()->user()->name }}</span>
-                    <x-selector-tema />
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="boton-secundario py-1.5">Cerrar sesión</button>
-                    </form>
-                </div>
-                <nav aria-label="Módulos" class="-mx-1 flex w-full flex-wrap gap-1 text-sm">
+
+                <nav id="menu-principal" aria-label="Módulos" class="menu-principal" data-menu-panel>
                     @foreach ($menu as $item)
-                        <a href="{{ route($item['ruta']) }}"
-                           @class([
-                               'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 font-medium [&>svg]:text-bosque-600',
-                               'bg-bosque-100 text-bosque-900' => request()->routeIs($item['patron']),
-                               'text-stone-700 hover:bg-stone-100' => ! request()->routeIs($item['patron']),
-                           ])
-                           @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
+                        <a href="{{ route($item['ruta']) }}" @class(['menu-enlace', 'menu-enlace-activo' => request()->routeIs($item['patron'])]) @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
                             <x-dynamic-component :component="'heroicon-o-'.$item['icono']" class="size-4" aria-hidden="true" />{{ $item['texto'] }}
                         </a>
                     @endforeach
-                    <a href="{{ route('tienda.index') }}" class="rounded-md px-2 py-1.5 text-stone-500 hover:bg-stone-100">Ver tienda</a>
+
+                    <details class="menu-desplegable" data-desplegable @if ($enCatalogos) data-activo @endif>
+                        <summary @class(['menu-enlace', 'menu-enlace-activo' => $enCatalogos])>
+                            <x-heroicon-o-squares-2x2 class="size-4" aria-hidden="true" />Catálogos<x-heroicon-m-chevron-down class="size-4 transition-transform" aria-hidden="true" />
+                        </summary>
+                        <div class="menu-desplegable-panel" role="group" aria-label="Catálogos">
+                            @foreach ($catalogos as $clave => [$texto, $icono])
+                                <a href="{{ route("{$clave}.index") }}" @class(['menu-enlace', 'menu-enlace-activo' => request()->routeIs("{$clave}.*")]) @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif>
+                                    <x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </details>
+                    <div class="menu-movil-extra">
+                        <a href="{{ route('tienda.index') }}" class="menu-enlace"><x-heroicon-o-shopping-bag class="size-4" aria-hidden="true" />Ver tienda</a>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="menu-enlace w-full"><x-heroicon-o-arrow-right-on-rectangle class="size-4" aria-hidden="true" />Cerrar sesión ({{ auth()->user()->name }})</button></form>
+                    </div>
                 </nav>
-                <nav aria-label="Catálogos" class="-mx-1 flex w-full flex-wrap items-center gap-1 border-t border-stone-100 pt-2 text-sm">
-                    <span class="px-3 text-xs font-semibold uppercase tracking-wide text-stone-600">Catálogos</span>
-                    @foreach (['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'folder'], 'etiquetas' => ['Etiquetas', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']] as $clave => [$texto, $icono])
-                        <a href="{{ route("{$clave}.index") }}" @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif
-                           class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 [&>svg]:text-bosque-600 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-bosque-100 aria-[current=page]:text-bosque-900"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}</a>
-                    @endforeach
-                </nav>
+
+                <div class="ml-auto flex items-center gap-2 text-sm">
+                    <a href="{{ route('tienda.index') }}" class="boton-secundario hidden gap-1.5 whitespace-nowrap py-1.5 sm:inline-flex"><x-heroicon-o-shopping-bag class="size-4" aria-hidden="true" />Ver tienda</a>
+                    <span class="hidden max-w-[9rem] truncate text-stone-600 2xl:inline" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</span>
+                    <x-selector-tema />
+                    <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                        @csrf
+                        <button type="submit" class="boton-secundario whitespace-nowrap py-1.5">Cerrar sesión</button>
+                    </form>
+                    <button type="button" class="boton-icono xl:hidden" data-menu-boton aria-expanded="false" aria-controls="menu-principal">
+                        <x-heroicon-o-bars-3 class="size-6" data-icono-abrir aria-hidden="true" />
+                        <x-heroicon-o-x-mark class="size-6" data-icono-cerrar hidden aria-hidden="true" />
+                        <span class="sr-only">Abrir o cerrar el menú</span>
+                    </button>
+                </div>
             </div>
         </header>
     @else
