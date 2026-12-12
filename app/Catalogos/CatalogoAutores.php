@@ -3,6 +3,7 @@
 namespace App\Catalogos;
 
 use App\Models\Autor;
+use App\Models\Libro;
 use App\Support\Busqueda;
 use App\Support\Listas;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,12 +36,27 @@ class CatalogoAutores extends Catalogo
 
     public function consulta(): Builder
     {
-        return Autor::withCount('libros');
+        // Portada de su primera obra con imagen: sirve de retrato de respaldo (los personajes salen en ella).
+        $portada = Libro::select('libros.libroId')
+            ->join('librosAutores', 'librosAutores.libroId', '=', 'libros.libroId')
+            ->whereColumn('librosAutores.autorId', 'autores.autorId')
+            ->whereNotNull('libros.rutaPortada')->whereNull('libros.fechaEliminacion')
+            ->orderBy('libros.libroId')->limit(1);
+
+        return Autor::select('autores.*')->selectSub($portada, 'portadaLibroId')->withCount('libros');
     }
 
     public function buscar(Builder $consulta, string $texto): void
     {
         Busqueda::aplicar($consulta, $texto, ['nombreCompleto'], []);
+    }
+
+    public function imagenRespaldo(Model $registro, bool $mini = false): ?string
+    {
+        $libroId = $registro->portadaLibroId
+            ?? $registro->libros()->whereNotNull('rutaPortada')->orderBy('libros.libroId')->value('libros.libroId');
+
+        return $libroId ? route('portadas.show', array_filter(['libro' => $libroId, 'm' => $mini ? 1 : null])) : null;
     }
 
     public function ayudaBusqueda(): string

@@ -73,4 +73,16 @@ class CatalogosVisualTest extends TestCase
         $this->assertSame('Editorial Nueva SA', Libro::where('titulo', 'Libro con editorial nueva')->value('editorial'));
         $this->get('/libros/create')->assertSee('Editorial Nueva SA');
     }
+
+    public function test_autores_se_listan_como_tarjetas_y_sin_retrato_usan_la_portada_de_su_obra(): void
+    {
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+        $libro = Libro::with('autores')->firstOrFail();
+        $libro->forceFill(['rutaPortada' => 'portadas/prueba.jpg'])->saveQuietly();
+        $autor = $libro->autores->first();
+
+        $this->get('/autores')->assertOk()->assertSee('aria-label="Autores"', false)
+            ->assertSee("/portadas/{$libro->libroId}?m=1", false);
+        $this->get('/autores/'.$autor->autorId)->assertOk()->assertSee('Portada de su obra');
+    }
 }

@@ -95,6 +95,12 @@ abstract class Catalogo
         return null;
     }
 
+    /** Imagen de respaldo cuando el registro no tiene la suya (p. ej. un autor sin retrato), o null. */
+    public function imagenRespaldo(Model $registro, bool $mini = false): ?string
+    {
+        return null;
+    }
+
     /** Registros vinculados que se listan en la ficha. @return array{titulo: string, items: array<int, array{texto: string, url?: ?string, nota?: string}>, vacio?: string}|null */
     public function relacionados(Model $registro): ?array
     {

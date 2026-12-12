@@ -4,7 +4,11 @@
 
 @section('content')
 <div class="mx-auto max-w-3xl">
-    @php $imagen = $catalogo->imagen($registro); $relacionados = $catalogo->relacionados($registro); @endphp
+    @php
+        $imagen = $catalogo->imagen($registro);
+        $esRespaldo = ! $imagen && ($imagen = $catalogo->imagenRespaldo($registro)) !== null;
+        $relacionados = $catalogo->relacionados($registro);
+    @endphp
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
     <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $catalogo->nombre($registro) }}</h1>
 
@@ -15,6 +19,7 @@
                     <x-portada :libro="$registro" detalle />
                 @else
                     <img src="{{ $imagen }}" alt="Retrato de {{ $catalogo->nombre($registro) }}" width="352" height="469" loading="lazy" decoding="async" class="aspect-[3/4] w-full rounded-xl bg-bosque-100 object-cover shadow-md ring-1 ring-black/10 dark:ring-white/15">
+                    @if ($esRespaldo)<p class="mt-1.5 text-center text-xs text-stone-600 sm:text-left">Portada de su obra</p>@endif
                 @endif
             </div>
         @endif

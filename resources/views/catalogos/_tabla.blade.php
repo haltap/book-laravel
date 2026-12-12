@@ -5,6 +5,8 @@
         <p class="mt-1 text-sm">Pruebe con otras palabras o quite algún filtro.</p>
         <button type="button" class="boton-secundario mt-4" data-list-limpiar>Limpiar filtros</button>
     </div>
+@elseif ($catalogo->clave() === 'autores')
+    @include('catalogos._autores')
 @else
     <div class="tarjeta overflow-x-auto">
         <table class="min-w-full divide-y divide-stone-200 text-sm">
