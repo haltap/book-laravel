@@ -48,4 +48,29 @@ class CatalogosVisualTest extends TestCase
             ->assertSee('data-orden-resumen', false)->assertSee('data-precio', false);
         $this->get('/reportes')->assertOk()->assertSee('Rango rápido')->assertSee('data-buscable="Buscar categoría', false);
     }
+
+    public function test_formulario_de_libros_sin_hibrido_editorial_con_busqueda_y_autores_en_pastillas(): void
+    {
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
+
+        $this->get('/libros/create')->assertOk()
+            ->assertDontSee('>Híbrido</option>', false)
+            ->assertSee('data-buscable="Buscar editorial', false)
+            ->assertSee('name="editorialNueva"', false)
+            ->assertSee('data-buscable-pastillas="Buscar autores', false);
+
+        // Un libro que ya es híbrido conserva su formato al editarlo.
+        $hibrido = Libro::whereHas('formato', fn ($f) => $f->where('codigo', 'HIBRIDO'))->firstOrFail();
+        $this->get("/libros/{$hibrido->libroId}/edit")->assertOk()->assertSee('>Híbrido</option>', false);
+
+        // Una editorial nueva se crea al guardar y aparece en la lista del siguiente libro.
+        $base = Libro::whereHas('formato', fn ($f) => $f->where('codigo', 'FISICO'))->firstOrFail();
+        $this->post('/libros', [
+            'isbn' => '', 'titulo' => 'Libro con editorial nueva', 'categoriaId' => $base->categoriaId,
+            'formatoLibroId' => $base->formatoLibroId, 'precioVenta' => 100, 'editorial' => '', 'editorialNueva' => '  Editorial   Nueva SA ',
+            'anioPublicacion' => 2020, 'paginas' => 100, 'existenciasFisicas' => 2, 'autores' => ['', (string) $base->autores->first()->autorId],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Editorial Nueva SA', Libro::where('titulo', 'Libro con editorial nueva')->value('editorial'));
+        $this->get('/libros/create')->assertSee('Editorial Nueva SA');
+    }
 }

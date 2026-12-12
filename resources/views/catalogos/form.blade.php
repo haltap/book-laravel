@@ -71,7 +71,7 @@
                         @endforeach
                     </select>
                 @elseif ($tipo === 'chips')
-                    <div role="group" aria-labelledby="etiqueta-{{ $nombre }}" class="mt-1 flex flex-wrap gap-2" @if (count($campo['opciones']) > 10) data-buscable-pastillas="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif>
+                    <div role="group" aria-labelledby="etiqueta-{{ $nombre }}" @class(['mt-1 flex flex-wrap gap-2', 'max-h-56 overflow-y-auto rounded-xl border border-bosque-200 bg-bosque-50/60 p-3' => $campo['caja'] ?? false]) @if (count($campo['opciones']) > 10) data-buscable-pastillas="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif>
                         <input type="hidden" name="{{ $nombre }}[]" value="">
                         @forelse ($campo['opciones'] as $id => $texto)
                             <label class="chip-opcion">

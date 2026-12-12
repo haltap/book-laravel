@@ -148,6 +148,9 @@ class CatalogoLibros extends Catalogo
         $saga = Busqueda::normalizar($entrada['sagaNueva'] ?? '') ?: Busqueda::normalizar($entrada['saga'] ?? '');
         $entrada['saga'] = $saga === '' ? null : $saga;
         unset($entrada['sagaNueva']);
+        $editorial = Busqueda::normalizar($entrada['editorialNueva'] ?? '') ?: Busqueda::normalizar($entrada['editorial'] ?? '');
+        $entrada['editorial'] = $editorial === '' ? null : mb_substr($editorial, 0, 120);
+        unset($entrada['editorialNueva']);
         if ($entrada['saga'] === null) {
             $entrada['numeroTomo'] = null; // obra independiente: no hay tomo
         }
@@ -158,8 +161,17 @@ class CatalogoLibros extends Catalogo
         return $entrada;
     }
 
+    /** Formatos que se pueden elegir: ya no se ofrece Híbrido, salvo para conservar un libro que lo es. */
+    private function formatosElegibles(?Model $registro): Collection
+    {
+        return FormatoLibro::activos()->get()
+            ->reject(fn (FormatoLibro $f) => $f->codigo === FormatoLibro::HIBRIDO && $registro?->formatoLibroId !== $f->formatoLibroId)
+            ->values();
+    }
+
     public function campos(?Model $registro): array
     {
+        $formatos = $this->formatosElegibles($registro);
         $campos = [
             $registro === null
                 ? ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'generar' => route('libros.isbn-nuevo'), 'ayuda' => '10 o 13 caracteres; se aceptan guiones. Si no tiene uno (p. ej. una edición digital propia), deje el campo vacío o pulse «Generar»: se asigna un ISBN interno válido.']
@@ -176,13 +188,17 @@ class CatalogoLibros extends Catalogo
                 'ayuda' => 'Elija «No aplica» si es una obra independiente. Escriba en la barra para buscar.'],
             ['nombre' => 'sagaNueva', 'etiqueta' => '¿Es una saga nueva? Escriba su nombre', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Reemplaza a la saga elegida arriba; use el mismo nombre en todos los tomos.'],
             ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'requerido' => true, 'dependeDe' => ['saga', 'sagaNueva'], 'ayuda' => 'Posición dentro de la saga (1 a 99); no se repite en la misma saga.'],
-            ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
-                'formatos' => FormatoLibro::activos()->get()->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
+            ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => $formatos->pluck('nombre', 'formatoLibroId')->all(),
+                'ayuda' => 'Para ofrecer la edición impresa y la digital, registre cada una y vincúlelas más abajo.',
+                'formatos' => $formatos->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'edicionVinculadaId', 'etiqueta' => 'Vincular con la otra edición', 'tipo' => 'select', 'vacio' => 'Sin vincular', 'buscable' => true,
                 'opciones' => $this->candidatosVinculo($registro),
                 'ayuda' => 'Opcional. Si este libro es la edición impresa (o la digital) de otro ya registrado, vincúlelos: en la tienda el cliente podrá cambiar entre ambas. Solo aplica a formato Físico o Digital, no Híbrido.'],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
-            ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'text', 'max' => 120, 'nota' => 'obligatorio en edición impresa'],
+            ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'select', 'vacio' => 'Seleccione o escriba una nueva abajo', 'buscable' => true, 'nota' => 'obligatorio en edición impresa',
+                'opciones' => Libro::whereNotNull('editorial')->where('editorial', '!=', '')->distinct()->orderBy('editorial')->pluck('editorial', 'editorial')->all(),
+                'ayuda' => 'Escriba en la barra para buscar entre las editoriales ya registradas.'],
+            ['nombre' => 'editorialNueva', 'etiqueta' => '¿No está la editorial? Escriba una nueva', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Reemplaza a la editorial elegida arriba y queda disponible para los próximos libros.'],
             ['nombre' => 'anioPublicacion', 'etiqueta' => 'Año de publicación', 'tipo' => 'number', 'min' => 1400, 'nota' => 'obligatorio en edición impresa'],
             ['nombre' => 'paginas', 'etiqueta' => 'Número de páginas', 'tipo' => 'number', 'min' => 1, 'nota' => 'obligatorio en edición impresa'],
         ];
@@ -193,7 +209,7 @@ class CatalogoLibros extends Catalogo
         return [
             ...$campos,
             ['nombre' => 'portada', 'etiqueta' => 'Portada (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarPortada', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB. Se guarda además una miniatura ligera para el catálogo.'],
-            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'multiple', 'requerido' => true, 'opciones' => Autor::where('activo', true)->when($registro, fn ($q) => $q->orWhereIn('autorId', $registro->autores->pluck('autorId')))->orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Ctrl + clic para elegir varios.'],
+            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'chips', 'caja' => true, 'requerido' => true, 'opciones' => Autor::where('activo', true)->when($registro, fn ($q) => $q->orWhereIn('autorId', $registro->autores->pluck('autorId')))->orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Toque para marcar o quitar (hasta 10). Use la barra para buscar; si falta alguien, escríbalo abajo.'],
             ['nombre' => 'autoresNuevos', 'etiqueta' => '¿Falta un autor? Escriba los nuevos', 'tipo' => 'text', 'max' => 500, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a los elegidos arriba.'],
             ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 700 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
@@ -237,7 +253,7 @@ class CatalogoLibros extends Catalogo
             'numeroTomo' => ['nullable', 'integer', 'between:1,99', 'required_with:saga',
                 Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', $entrada['saga'] ?? null))
                     ->ignore($registro?->getKey(), 'libroId')->whereNull('fechaEliminacion')],
-            'formatoLibroId' => ['required', 'integer', Rule::exists('formatosLibro', 'formatoLibroId')],
+            'formatoLibroId' => ['required', 'integer', Rule::in($this->formatosElegibles($registro)->pluck('formatoLibroId')->all())],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'edicionVinculadaId' => ['nullable', 'integer', function (string $atributo, mixed $valor, \Closure $falla) use ($registro, $formato) {
                 $otro = Libro::with('formato')->find($valor);
@@ -264,9 +280,9 @@ class CatalogoLibros extends Catalogo
             ...($registro === null ? ['existenciasFisicas' => [$formato?->permiteFisico ? 'required' : 'nullable', 'integer', 'min:0', 'max:100000']] : []),
             'portada' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'quitarPortada' => ['nullable', 'boolean'],
-            'autores' => ['required_without:autoresNuevos', 'nullable', 'array', 'max:10'],
+            'autores' => ['required_without:autoresNuevos', 'nullable', 'array', 'max:11'], // 10 + el valor vacío de las pastillas
             'autoresNuevos' => ['nullable', 'string', 'max:500'],
-            'autores.*' => ['integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
+            'autores.*' => ['nullable', 'integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
             'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:716800'], // 700 MB
         ];
     }
@@ -304,7 +320,7 @@ class CatalogoLibros extends Catalogo
             $libro->save();
             $this->vincular($libro, $anterior ? (int) $anterior : null, $nuevoVinculo);
 
-            $ids = collect($datos['autores'] ?? [])->map(fn ($id) => (int) $id)
+            $ids = collect($datos['autores'] ?? [])->filter()->map(fn ($id) => (int) $id)
                 ->merge($this->autoresNuevos((string) ($datos['autoresNuevos'] ?? '')))->unique()->values();
             if ($ids->isEmpty() || $ids->count() > 10) {
                 throw ValidationException::withMessages(['autores' => 'Indique entre 1 y 10 autores.']);
