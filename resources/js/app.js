@@ -254,6 +254,16 @@ document.addEventListener('click', event => {
     document.addEventListener('click', e => { if (desplegable?.open && !desplegable.contains(e.target) && window.matchMedia('(min-width: 1280px)').matches) desplegable.open = false; });
 })();
 
+// Catálogo: en pantallas pequeñas los filtros laterales se despliegan con un botón.
+document.querySelectorAll('[data-filtros-boton]').forEach(boton => {
+    const panel = document.getElementById(boton.getAttribute('aria-controls'));
+    boton.addEventListener('click', () => {
+        const abrir = boton.getAttribute('aria-expanded') !== 'true';
+        boton.setAttribute('aria-expanded', String(abrir));
+        panel?.toggleAttribute('data-abierto', abrir);
+    });
+});
+
 // Cobro en efectivo: calcula el cambio y avisa si el efectivo no alcanza.
 document.querySelectorAll('form[data-efectivo]').forEach(form => {
     const total = Number(form.dataset.total);

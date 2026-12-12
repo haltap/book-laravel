@@ -158,9 +158,9 @@ class TiendaController extends Controller
                 'mayor' => $q->orderByDesc('precioVenta'),
                 'recientes' => $q->orderByDesc('libroId'),
                 'relevancia' => $texto
-                    ? $q->orderByRaw('CASE WHEN titulo LIKE ? THEN 0 WHEN titulo LIKE ? THEN 1 ELSE 2 END', ["{$texto}%", "%{$texto}%"])->orderBy('titulo')
-                    : $q->orderBy('titulo'),
-                default => $q->orderBy('titulo'),
+                    ? $q->orderByRaw('CASE WHEN titulo LIKE ? THEN 0 WHEN titulo LIKE ? THEN 1 ELSE 2 END', ["{$texto}%", "%{$texto}%"])->orderByRaw('COALESCE(saga, titulo)')->orderBy('numeroTomo')->orderBy('titulo')
+                    : $q->orderByRaw('COALESCE(saga, titulo)')->orderBy('numeroTomo')->orderBy('titulo'),
+                default => $q->orderByRaw('COALESCE(saga, titulo)')->orderBy('numeroTomo')->orderBy('titulo'), // los tomos de una saga salen en su orden (1, 2, … 10)
             })
             ->orderBy('libroId');
     }

@@ -21,13 +21,18 @@ class TomosFisicosSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->seed(TomosFisicosSeeder::class);
-        $total = collect(TomosFisicosSeeder::SAGAS)->sum(fn ($s) => count($s['tomos']));
-        $this->assertSame($total, Libro::whereIn('saga', array_keys(TomosFisicosSeeder::SAGAS))->count());
+        $isbns = collect(TomosFisicosSeeder::SAGAS)->flatMap(fn ($s) => collect($s['tomos'])->map(fn ($t) => $t[0]))->values();
+        $this->assertSame($isbns->count(), Libro::whereIn('isbn', $isbns)->count());
 
         $this->seed(TomosFisicosSeeder::class); // repetir no duplica
-        $this->assertSame($total, Libro::whereIn('saga', array_keys(TomosFisicosSeeder::SAGAS))->count());
+        $this->assertSame($isbns->count(), Libro::whereIn('isbn', $isbns)->count());
 
         foreach (TomosFisicosSeeder::SAGAS as $saga => $datos) {
+            if ($datos['unico'] ?? false) {
+                $this->assertNull(Libro::where('titulo', $saga)->firstOrFail()->saga); // un título único no forma saga
+
+                continue;
+            }
             $this->assertSame(count($datos['tomos']), Libro::where('saga', $saga)->distinct('numeroTomo')->count('numeroTomo'));
         }
 

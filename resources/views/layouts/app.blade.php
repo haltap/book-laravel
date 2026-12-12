@@ -124,11 +124,13 @@
                         <a href="{{ route('login') }}" class="boton-icono" title="Iniciar sesión" aria-label="Iniciar sesión"><x-heroicon-o-user-circle class="size-6" aria-hidden="true" /></a>
                     @endauth
 
+                    @unless (request()->routeIs('login', 'registro', 'password.*'))
                     <a href="{{ $usuario ? route('carrito.index') : route('login') }}" data-abrir-carrito aria-haspopup="dialog" class="boton-icono relative" title="Carrito de compras">
                         <x-heroicon-o-shopping-bag class="size-6" aria-hidden="true" />
                         <span class="sr-only">Abrir carrito, artículos:</span>
                         <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="contador-nav absolute -right-0.5 -top-0.5">{{ $enCarrito }}</span>
                     </a>
+                    @endunless
 
                     @auth
                         <form method="POST" action="{{ route('logout') }}" class="max-md:hidden">
