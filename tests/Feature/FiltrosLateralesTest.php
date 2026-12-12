@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Libro;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\TomosFisicosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,5 +28,23 @@ class FiltrosLateralesTest extends TestCase
 
         $this->get('/?q=Kaiju')->assertOk()
             ->assertSeeInOrder(['Kaiju No. 8, tomo 2', 'Kaiju No. 8, tomo 9', 'Kaiju No. 8, tomo 10']);
+    }
+
+    public function test_una_saga_de_mas_de_cinco_tomos_ofrece_mostrar_mas_y_una_corta_no(): void
+    {
+        $this->withoutVite();
+        Storage::fake('local');
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(TomosFisicosSeeder::class);
+
+        $primero = Libro::where('saga', 'Hell\'s Paradise')->where('numeroTomo', 1)->firstOrFail(); // 13 tomos
+        $respuesta = $this->get('/tienda/'.$primero->libroId)->assertOk()->assertSee('data-mostrar-mas', false)->assertSee('Mostrar más (8)');
+        $this->assertSame(8, substr_count($respuesta->getContent(), 'data-tomo-extra'));
+
+        $ultimo = Libro::where('saga', 'Hell\'s Paradise')->where('numeroTomo', 13)->firstOrFail();
+        $this->get('/tienda/'.$ultimo->libroId)->assertOk()->assertSee('Mostrar menos')->assertSee('aria-expanded="true"', false); // el tomo actual no queda oculto
+
+        $corta = Libro::where('saga', 'Soul Eater')->where('numeroTomo', 1)->firstOrFail(); // 4 tomos
+        $this->get('/tienda/'.$corta->libroId)->assertOk()->assertDontSee('data-mostrar-mas', false);
     }
 }

@@ -22,7 +22,7 @@
     {{-- Cabecera: portada enmarcada sobre su propia imagen muy difuminada (claro y oscuro) + datos principales --}}
     <article class="mt-3 grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-10">
         <div class="group relative self-start pb-2 lg:sticky lg:top-4">
-            <div class="absolute inset-x-0 top-0 bottom-14 overflow-hidden rounded-3xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-[#EADBC9] ring-1 ring-black/10 dark:from-[#4F6432] dark:via-[#18462C] dark:to-[#2B5027] dark:ring-white/10" aria-hidden="true">
+            <div class="absolute inset-x-0 top-0 bottom-14 overflow-hidden rounded-3xl bg-gradient-to-br from-bosque-300 via-bosque-100 to-[#EADBC9] ring-1 ring-black/10 dark:from-[#3A2E8D] dark:via-[#1B1C73] dark:to-[#192067] dark:ring-white/10" aria-hidden="true">
                 @if ($libro->rutaPortada)
                     <img src="{{ route('portadas.show', ['libro' => $libro->libroId, 'm' => 1, 'v' => $libro->fechaActualizacion?->timestamp]) }}" alt=""
                          class="size-full scale-125 object-cover blur-3xl saturate-[1.8] brightness-95 contrast-110 dark:opacity-70 dark:brightness-75">
@@ -180,8 +180,8 @@
         <h2 id="t-resumen" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-document-magnifying-glass class="size-7 text-bosque-500" aria-hidden="true" />Resumen</h2>
         <div class="mt-3 grid gap-5 lg:grid-cols-[1fr_20rem]">
             <p class="max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis ?: 'Este libro todavía no tiene una sinopsis.' }}</p>
-            <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm dark:bg-[#18462C] dark:text-[#F1F5E4]">
-                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura dark:text-[#D1B766]">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
+            <dl class="grid h-fit gap-2 rounded-xl border-l-4 border-tierra bg-[#F3E9DF] p-4 text-sm dark:bg-[#1B1C73] dark:text-[#EEF0FF]">
+                <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura dark:text-[#B9A4F5]">Autor(es)</dt><dd class="font-medium">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</dd></div>
                 @if ($libro->editorial)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Editorial</dt><dd class="font-medium">{{ $libro->editorial }}</dd></div>@endif
                 @if ($libro->anioPublicacion)<div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Año</dt><dd class="font-medium">{{ $libro->anioPublicacion }}</dd></div>@endif
                 <div><dt class="text-xs uppercase tracking-wide text-tierra-oscura">Formato</dt><dd class="font-medium">{{ $libro->formato->nombre }}</dd></div>
@@ -203,10 +203,16 @@
                 </nav>
             </div>
             <p class="mt-2 text-sm text-stone-600">{{ $tomos->count() }} {{ $tomos->count() === 1 ? 'tomo' : 'tomos' }} · estás viendo el tomo {{ $libro->numeroTomo }}.</p>
-            <ul class="mt-4 grid gap-3">
+            @php
+                // Con más de 5 tomos solo se ven los primeros; el resto se despliega con «Mostrar más».
+                $visibles = 5;
+                $recortar = $tomos->count() > $visibles;
+                $abierta = $recortar && $tomos->search(fn ($t) => $t->libroId === $libro->libroId) >= $visibles; // el tomo actual nunca queda oculto
+            @endphp
+            <ul id="lista-tomos" class="mt-4 grid gap-3">
                 @foreach ($tomos as $tomo)
-                    @php $actual = $tomo->libroId === $libro->libroId; @endphp
-                    <li @class(['flex items-center gap-4 rounded-xl border bg-white p-3 transition-colors hover:bg-bosque-100', 'border-bosque-300 ring-2 ring-bosque-300' => $actual, 'border-stone-200' => ! $actual])>
+                    @php $actual = $tomo->libroId === $libro->libroId; $extra = $recortar && $loop->index >= $visibles; @endphp
+                    <li @if ($extra && ! $abierta) hidden @endif @if ($extra) data-tomo-extra @endif @class(['flex items-center gap-4 rounded-xl border bg-white p-3 transition-colors hover:bg-bosque-100', 'border-bosque-300 ring-2 ring-bosque-300' => $actual, 'border-stone-200' => ! $actual])>
                         <a href="{{ route('tienda.show', $tomo->libroId) }}" tabindex="-1" aria-hidden="true" class="block w-16 shrink-0"><x-portada :libro="$tomo" mini /></a>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-bold text-tierra-oscura">Tomo {{ $tomo->numeroTomo }}@if ($actual) <span class="ml-1 rounded bg-bosque-300 px-1.5 py-0.5 text-xs text-bosque-950">Estás aquí</span>@endif</p>
@@ -219,6 +225,16 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($recortar)
+                <div class="mt-3 flex justify-center">
+                    <button type="button" data-mostrar-mas="lista-tomos" data-resto="{{ $tomos->count() - $visibles }}" aria-expanded="{{ $abierta ? 'true' : 'false' }}" aria-controls="lista-tomos"
+                            class="boton-secundario">
+                        <span data-mas-texto>{{ $abierta ? 'Mostrar menos' : 'Mostrar más ('.($tomos->count() - $visibles).')' }}</span>
+                        <x-heroicon-m-chevron-down class="size-4 transition-transform {{ $abierta ? 'rotate-180' : '' }}" data-mas-icono aria-hidden="true" />
+                    </button>
+                    <p class="sr-only" role="status" aria-live="polite" data-mas-aviso></p>
+                </div>
+            @endif
         @else
             <h2 id="t-saga" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-rectangle-stack class="size-6 text-bosque-500" aria-hidden="true" />{{ $libro->saga ? 'Saga «'.$libro->saga.'»' : 'Obra única' }}</h2>
             <p class="mt-1 text-sm text-stone-700">{{ $libro->saga ? 'Es el único tomo de esta saga por ahora.' : 'Este libro no forma parte de una saga: se lee de forma independiente.' }}</p>

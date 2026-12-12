@@ -10,7 +10,7 @@ const lempiras = v => 'L ' + Number(v).toLocaleString('es-HN', { minimumFraction
 Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
 // Colores de texto, rejilla y bordes según el tema; los gráficos se actualizan al cambiarlo.
 const tema = () => esOscuro()
-    ? { texto: '#E6ECD3', rejilla: 'rgba(182,198,140,0.22)', borde: '#18462C', salvia: '#6F8844', bosque: '#E3EDB8', medio: '#8FB35A', lima: '#A7C957', tierra: '#D4B873' }
+    ? { texto: '#E6E8F8', rejilla: 'rgba(169,173,220,0.22)', borde: '#1B1C73', salvia: '#5B4BC0', bosque: '#C4B5FD', medio: '#8B6FE0', lima: '#A78BFA', tierra: '#D4B873' }
     : { texto: '#44403c', rejilla: 'rgba(0,0,0,0.1)', borde: '#ffffff', salvia: P.salvia, bosque: P.bosque, medio: P.medio, lima: P.lima, tierra: P.tierra };
 Chart.defaults.color = tema().texto;
 Chart.defaults.borderColor = tema().rejilla;

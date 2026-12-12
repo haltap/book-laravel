@@ -264,6 +264,24 @@ document.querySelectorAll('[data-filtros-boton]').forEach(boton => {
     });
 });
 
+// Saga: con más de 5 tomos, «Mostrar más» despliega el resto sin recargar la página.
+document.querySelectorAll('[data-mostrar-mas]').forEach(boton => {
+    const lista = document.getElementById(boton.dataset.mostrarMas);
+    const aviso = boton.parentElement.querySelector('[data-mas-aviso]');
+    const resto = Number(boton.dataset.resto);
+    boton.addEventListener('click', () => {
+        const abrir = boton.getAttribute('aria-expanded') !== 'true';
+        lista.querySelectorAll('[data-tomo-extra]').forEach(li => {
+            li.toggleAttribute('hidden', !abrir);
+            li.classList.toggle('tomo-entrada', abrir);
+        });
+        boton.setAttribute('aria-expanded', String(abrir));
+        boton.querySelector('[data-mas-texto]').textContent = abrir ? 'Mostrar menos' : `Mostrar más (${resto})`;
+        boton.querySelector('[data-mas-icono]').classList.toggle('rotate-180', abrir);
+        if (aviso) aviso.textContent = abrir ? `Se agregaron ${resto} tomos a la lista.` : `Se ocultaron ${resto} tomos.`;
+    });
+});
+
 // Cobro en efectivo: calcula el cambio y avisa si el efectivo no alcanza.
 document.querySelectorAll('form[data-efectivo]').forEach(form => {
     const total = Number(form.dataset.total);

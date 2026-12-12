@@ -7,7 +7,7 @@
         @endphp
         <li class="tarjeta group flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
             <div class="flex items-center gap-4">
-                <span class="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-bosque-100 text-xl font-semibold text-bosque-800 ring-2 ring-bosque-300 dark:ring-[#4F6432]" aria-hidden="true">
+                <span class="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-bosque-100 text-xl font-semibold text-bosque-800 ring-2 ring-bosque-300 dark:ring-[#4B3DA6]" aria-hidden="true">
                     @if ($retrato)
                         <img src="{{ $retrato }}" alt="" width="80" height="80" loading="lazy" decoding="async" class="size-full object-cover object-[50%_25%]">
                     @else
