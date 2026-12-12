@@ -4,8 +4,8 @@
 
 @section('content')
     <h1 class="flex items-center gap-2 text-2xl font-semibold tracking-tight"><x-heroicon-o-shopping-bag class="size-7" aria-hidden="true" />Mi carrito</h1>
-    @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
-    @error('cantidad')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
+    @error('carrito')<x-aviso tipo="error" class="mt-3">{{ $message }}</x-aviso>@enderror
+    @error('cantidad')<x-aviso tipo="error" class="mt-3">{{ $message }}</x-aviso>@enderror
 
     <div data-pagina-carrito>
     @if ($lineas->isEmpty())

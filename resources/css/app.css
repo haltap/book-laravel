@@ -334,3 +334,19 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-v
     outline-offset: 2px;
     border-radius: .25rem;
 }
+
+/* Modal de confirmación (reemplaza el cuadro gris del navegador). */
+.confirmar {
+    margin: auto; width: min(26rem, calc(100vw - 2rem)); overflow: hidden; padding: 0;
+    border: 1px solid var(--color-bosque-300); border-radius: 1rem;
+    background: #fff; color: var(--color-tinta);
+    box-shadow: 0 30px 60px -20px rgb(31 58 38 / 0.55);
+}
+.confirmar::backdrop { background: rgb(31 58 38 / 0.55); backdrop-filter: blur(3px); }
+html:has(.confirmar[open]) { overflow: hidden; }
+.boton-confirmar-peligro { background: #B91C1C; color: #fff; border: 1px solid #991B1B; }
+.boton-confirmar-peligro:hover { background: #991B1B; }
+@media (prefers-reduced-motion: no-preference) {
+    .confirmar[open] { animation: confirmar-entra 0.18s ease-out; }
+    @keyframes confirmar-entra { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+}

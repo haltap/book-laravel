@@ -2,6 +2,7 @@ import { iniciarListado } from './listado-dinamico';
 import { iniciarLineas } from './lineas-documento';
 import { iniciarSplash } from './splash';
 import { iniciarMinicarrito } from './minicarrito';
+import { iniciarConfirmacion } from './confirmacion';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -14,11 +15,8 @@ document.addEventListener('click', event => {
     if (event.target.closest('[data-imprimir]')) window.print();
 });
 
-// Confirmación antes de acciones destructivas (eliminar, cancelar).
-document.addEventListener('submit', event => {
-    const mensaje = event.target.dataset?.confirmar;
-    if (mensaje && !window.confirm(mensaje)) event.preventDefault();
-});
+// Confirmación con modal propio antes de acciones destructivas (data-confirmar) y cierre de avisos.
+iniciarConfirmacion();
 
 // Va antes del bloqueo «Procesando…»: el panel envía sus formularios sin recargar.
 iniciarMinicarrito();

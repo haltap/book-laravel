@@ -7,11 +7,9 @@
     <p class="mt-1 text-sm text-stone-600">Pago simulado con tarjeta de prueba: no se cobra nada y no se guarda su número de tarjeta.</p>
 
     @if (session('pago_rechazado'))
-        <p role="alert" class="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            <x-heroicon-o-exclamation-triangle class="mt-0.5 size-5 shrink-0" aria-hidden="true" /><span><strong>Pago rechazado.</strong> {{ session('pago_rechazado') }} Puede intentarlo con otra tarjeta.</span>
-        </p>
+        <x-aviso tipo="error" titulo="Pago rechazado" class="mt-4">{{ session('pago_rechazado') }} Puede intentarlo con otra tarjeta.</x-aviso>
     @endif
-    @error('pago')<p role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
+    @error('pago')<x-aviso tipo="error" class="mt-4">{{ $message }}</x-aviso>@enderror
 
     <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <form method="POST" action="{{ route('pago.store', $pedido->ordenVentaId) }}" data-pago novalidate class="tarjeta grid gap-4 p-5 sm:grid-cols-2" aria-labelledby="titulo-tarjeta">

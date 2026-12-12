@@ -57,10 +57,10 @@
     </form>
 
     @if ($errores)
-        <div role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <x-aviso tipo="error" class="mt-3">
             @foreach ($errores as $e)<p>{{ $e }}</p>@endforeach
             <p class="mt-1">Se muestra el rango predeterminado (últimos 6 meses).</p>
-        </div>
+        </x-aviso>
     @endif
 
     <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">

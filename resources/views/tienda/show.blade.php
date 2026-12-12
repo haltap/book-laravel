@@ -17,7 +17,7 @@
 @section('content')
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('tienda') }}" class="inline-flex min-h-10 items-center gap-1 hover:underline"><x-heroicon-o-arrow-left class="size-4" aria-hidden="true" />Volver al catálogo</a></nav>
 
-    @error('carrito')<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</p>@enderror
+    @error('carrito')<x-aviso tipo="error" class="mt-3">{{ $message }}</x-aviso>@enderror
 
     {{-- Cabecera: portada enmarcada sobre su propia imagen muy difuminada + datos principales --}}
     <article class="mt-3 grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-10">

@@ -11,9 +11,9 @@
     </p>
 
     @if ($errors->any())
-        <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <x-aviso tipo="error" class="mt-4">
             <ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
+        </x-aviso>
     @endif
 
     @if ($compras->isEmpty())

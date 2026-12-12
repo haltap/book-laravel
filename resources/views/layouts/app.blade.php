@@ -123,18 +123,15 @@
 
     <main id="contenido" class="mx-auto max-w-6xl px-4 py-8">
         @if (session('status'))
-            <div role="status" class="mb-6 rounded-md border border-bosque-200 bg-bosque-50 px-4 py-3 text-sm text-bosque-800">
-                {{ session('status') }}
-            </div>
+            <x-aviso tipo="exito" class="mb-6">{{ session('status') }}</x-aviso>
         @endif
 
         @if ($errors->has('estado'))
-            <div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                {{ $errors->first('estado') }}
-            </div>
+            <x-aviso tipo="error" class="mb-6">{{ $errors->first('estado') }}</x-aviso>
         @endif
 
         @yield('content')
     </main>
+    <x-modal-confirmacion />
 </body>
 </html>

@@ -21,12 +21,12 @@
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $editando ? "Editar orden {$orden->numeroOrden}" : 'Nueva orden de venta' }}</h1>
 
     @if ($errors->any())
-        <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            <p class="font-medium">Revise los datos de la orden:</p>
+        <x-aviso tipo="error" class="mt-4">
+            <p class="font-semibold">Revise los datos de la orden:</p>
             <ul class="mt-1 list-inside list-disc">
                 @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
             </ul>
-        </div>
+        </x-aviso>
     @endif
 
     <form method="POST" action="{{ $editando ? route('ordenes.update', $orden->ordenVentaId) : route('ordenes.store') }}" class="mt-6 space-y-6" novalidate>

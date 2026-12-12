@@ -13,12 +13,12 @@
     <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $titulo }}</h1>
 
     @if ($errors->any())
-        <div role="alert" class="mt-4 max-w-3xl rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <x-aviso tipo="error" class="mt-4 max-w-3xl">
             <p class="font-semibold">Revise {{ $errors->count() === 1 ? 'este dato' : 'estos '.$errors->count().' datos' }} antes de guardar:</p>
             <ul class="mt-1 list-disc pl-5">
                 @foreach ($errors->all() as $mensaje)<li>{{ $mensaje }}</li>@endforeach
             </ul>
-        </div>
+        </x-aviso>
     @endif
 
     <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta mt-4 grid max-w-3xl gap-4 p-5 sm:grid-cols-2"
