@@ -56,6 +56,10 @@
 /* Aviso de restricción: tono tierra, con candado y texto (nunca solo color). */
 .aviso-restriccion { display: flex; gap: .625rem; border-radius: .5rem; border: 1px solid #B08968; background: #F6EDE3; padding: .75rem 1rem; font-size: .875rem; color: #4A3322; }
 
+/* Campos de acceso: válido (lima) e inválido (rojo) además del foco. */
+.campo[data-valido] { border-color: #A7C957; }
+.campo[aria-invalid="true"] { border-color: #b91c1c; }
+
 @utility insignia { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm; }
 @utility tarjeta { @apply rounded-xl border border-bosque-100 bg-white shadow-sm; }
 
@@ -450,6 +454,8 @@ html:has(.confirmar[open]) { overflow: hidden; }
     html.dark .chip-opcion > input:checked + span { background: #786A34; border-color: #D1B766; color: #fff; }
     html.dark .chip-opcion > input:focus-visible + span { outline-color: #D1B766; }
     html.dark .aviso-restriccion { background: #3B3A22; border-color: #786A34; color: #F1E6C4; }
+    html.dark .campo[data-valido] { border-color: #A9BE6A; }
+    html.dark .campo[aria-invalid="true"] { border-color: #FDA4AF; }
     html.dark ::placeholder { color: #9DB083; }
     html.dark img { filter: brightness(0.94); }
 }

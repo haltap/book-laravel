@@ -5,6 +5,7 @@ import { iniciarMinicarrito } from './minicarrito';
 import { iniciarConfirmacion } from './confirmacion';
 import { iniciarTema } from './tema';
 import { iniciarBuscadores } from './buscador-opciones';
+import { iniciarCuenta } from './cuenta-formularios';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -21,6 +22,7 @@ document.addEventListener('click', event => {
 iniciarConfirmacion();
 iniciarTema();
 iniciarBuscadores();
+iniciarCuenta();
 
 // Va antes del bloqueo «Procesando…»: el panel envía sus formularios sin recargar.
 iniciarMinicarrito();

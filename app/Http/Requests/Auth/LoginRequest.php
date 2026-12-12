@@ -14,6 +14,23 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    /** El correo se compara en minúsculas y sin espacios alrededor. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'Escriba su correo electrónico.',
+            'email.email' => 'Escriba un correo válido, por ejemplo nombre@correo.com.',
+            'password.required' => 'Escriba su contraseña.',
+        ];
+    }
+
     /**
      * @return array<string, array<int, string>>
      */
