@@ -16,7 +16,7 @@
 
             <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-5" novalidate data-validar-cuenta>
                 @csrf
-                <x-campo-acceso name="email" label="Correo electrónico" type="email" icono="envelope" autocomplete="username" :enfocar="true" max="255" />
+                <x-campo-acceso name="email" label="Correo electrónico" type="email" icono="envelope" autocomplete="username" :enfocar="false" data-enfocar-tras-splash max="255" />
                 <x-campo-acceso name="password" label="Contraseña" type="password" icono="lock-closed" autocomplete="current-password" max="255" />
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm">

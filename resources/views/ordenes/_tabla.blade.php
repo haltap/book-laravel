@@ -41,7 +41,4 @@
     </div>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $ordenes->total() }} {{ $ordenes->total() === 1 ? 'orden' : 'órdenes' }} en total</p>
-    {{ $ordenes->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$ordenes" singular="orden" plural="órdenes" />

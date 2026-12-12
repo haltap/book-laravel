@@ -7,7 +7,28 @@
     cualquier tamaño de pantalla. El script corto de abajo la omite si ya se vio
     y permite saltarla con un clic o una tecla.
 --}}
+@php
+    // Portadas reales del catálogo, recortadas como si fueran paneles de manga.
+    $ids = \App\Models\Libro::whereNotNull('rutaPortada')->whereNotNull('saga')->inRandomOrder()->limit(14)->pluck('libroId')->values();
+    $alturas = [30, 22, 36, 26, 32, 24];
+@endphp
 <div id="splash" class="splash" aria-hidden="true">
+    {{-- Fondo: collage de paneles en blanco y negro que suben y bajan sin parar (solo CSS). --}}
+    @if ($ids->isNotEmpty())
+        <div class="splash-paneles">
+            @for ($c = 0; $c < 7; $c++)
+                <div class="splash-columna" style="--dur: {{ number_format(5.5 + ($c % 4) * 1.6, 1) }}s; --sentido: {{ $c % 2 ? 'reverse' : 'normal' }}">
+                    @for ($copia = 0; $copia < 2; $copia++)
+                        @for ($k = 0; $k < 5; $k++)
+                            <span class="splash-panel"
+                                  style="--h: {{ $alturas[($c + $k) % 6] }}; background-image: url('{{ route('portadas.show', ['libro' => $ids[($c * 5 + $k) % $ids->count()], 'm' => 1]) }}'); background-size: cover; background-position: {{ ($c * 29 + $k * 41) % 100 }}% {{ ($c * 17 + $k * 53) % 100 }}%"></span>
+                        @endfor
+                    @endfor
+                </div>
+            @endfor
+        </div>
+        <div class="splash-tramas"></div>
+    @endif
     <div class="splash-foco"></div>
     <div class="splash-escena">
         <div class="splash-palabra" data-splash-palabra>
@@ -35,7 +56,13 @@
                     <g class="splash-pierna"><path d="M37 69 V84" stroke="#1F3A26" stroke-width="3.2" stroke-linecap="round" /><path d="M37 84.5 h6.5 a3 3 0 0 0 0 -3.6 H37" fill="#1F3A26" /></g>
                     {{-- Brazos. --}}
                     <path class="splash-brazo splash-brazo-izq" d="M7 37 Q2 44 3 52" fill="none" stroke="#1F3A26" stroke-width="3" stroke-linecap="round" />
-                    <path class="splash-brazo splash-brazo-der" d="M51 37 Q57 44 56 52" fill="none" stroke="#1F3A26" stroke-width="3" stroke-linecap="round" />
+                    <g class="splash-brazo splash-brazo-der">
+                        <path d="M51 37 Q57 44 56 52" fill="none" stroke="#1F3A26" stroke-width="3" stroke-linecap="round" />
+                        {{-- Bastón de baile: caña de madera con empuñadura dorada curva. --}}
+                        <path d="M56 49 L59.5 89" stroke="#5c4129" stroke-width="2.6" stroke-linecap="round" />
+                        <path d="M56 49 C56 41 49 41 49.5 47" fill="none" stroke="#D1B766" stroke-width="2.8" stroke-linecap="round" />
+                        <circle cx="59.5" cy="89" r="1.6" fill="#1F3A26" />
+                    </g>
                     {{-- Hojas, tapa dura, lomo y detalles dorados. --}}
                     <rect x="11" y="3" width="42" height="67" rx="3" fill="#f7efe2" stroke="#1F3A26" stroke-width="2.4" />
                     <path d="M49 9 V64 M45.5 7.5 V65.5" stroke="#e2d3bd" stroke-width="1.4" />
@@ -61,15 +88,22 @@
         </div>
         <div class="splash-subrayado"></div>
     </div>
+
 </div>
 <script>
     (function () {
         var splash = document.getElementById('splash');
         var raiz = document.documentElement;
+        // El campo de correo se enfoca al terminar la intro: así el gestor de contraseñas no se abre sobre la animación.
+        function enfocar() {
+            var campo = document.querySelector('[data-enfocar-tras-splash]');
+            if (campo) campo.focus({ preventScroll: true });
+        }
         try {
             if (sessionStorage.getItem('book-splash') === 'visto') {
                 splash.remove();
                 raiz.classList.remove('con-splash');
+                enfocar();
                 return;
             }
             sessionStorage.setItem('book-splash', 'visto');
@@ -86,7 +120,7 @@
         splash.addEventListener('click', saltar);
         window.addEventListener('keydown', saltar);
         splash.addEventListener('animationend', function (e) {
-            if (e.target === splash) splash.remove();
+            if (e.target === splash) { splash.remove(); enfocar(); }
         });
     })();
 </script>

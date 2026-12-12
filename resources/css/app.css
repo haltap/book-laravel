@@ -117,7 +117,7 @@ html:has(.cajon[open]) { overflow: hidden; }
     overflow: hidden;
     background: linear-gradient(180deg, #FFFEFA 0%, var(--papel) 55%, #EEF3DA 100%);
     cursor: pointer;
-    animation: splash-salida 0.6s cubic-bezier(0.65, 0, 0.35, 1) 6s forwards;
+    animation: splash-salida 0.6s cubic-bezier(0.65, 0, 0.35, 1) 7.6s forwards;
 }
 
 /* Luz de escenario que se enciende al empezar. */
@@ -260,17 +260,77 @@ html:has(.cajon[open]) { overflow: hidden; }
     animation: splash-salida 0.3s ease-in forwards;
 }
 
+/* Fondo: collage de paneles de manga en blanco y negro, en columnas que suben y bajan. */
+.splash-paneles {
+    position: absolute;
+    inset: -14% -10%;
+    display: flex;
+    gap: 6px;
+    transform: rotate(-5deg);
+    background: #fff;
+    filter: grayscale(1) contrast(1.3) brightness(1.02);
+    opacity: 0;
+    animation: splash-aparecer 0.6s ease-out 0.1s forwards;
+    pointer-events: none;
+}
+
+.splash-columna {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    will-change: transform;
+    animation: splash-panel-subir var(--dur) linear infinite;
+    animation-direction: var(--sentido);
+}
+
+.splash-panel {
+    flex: none;
+    height: calc(var(--h) * 1vh);
+    background-color: #d9d9d9;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 2px #111;
+}
+
+/* Trama de puntos tipo cómic sobre los paneles. */
+.splash-tramas {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #000 22%, transparent 24%);
+    background-size: 7px 7px;
+    mix-blend-mode: multiply;
+    opacity: 0.13;
+    pointer-events: none;
+}
+
+/* El bastón gira junto con el brazo: el giro se mide desde el hombro. */
+.splash-cuerpo .splash-brazo-der { transform-box: view-box; transform-origin: 51px 41px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-paneles, .splash-tramas { display: none; }
+}
+
 /* El formulario de login entra cuando termina la bienvenida. */
 .entrada-login {
     animation: splash-entrada 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .con-splash .entrada-login {
-    animation-delay: 6.25s;
+    animation-delay: 7.85s;
 }
 
 .con-splash.splash-saltado .entrada-login {
     animation-delay: 0.15s;
+}
+
+@keyframes splash-panel-subir {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+}
+
+@keyframes splash-silaba {
+    0%, 22%, 100% { transform: scale(1) rotate(0deg); color: var(--tinta); }
+    8% { transform: scale(1.5, 1.35) rotate(-6deg); color: #9B7A2F; }
 }
 
 @keyframes splash-subir {
@@ -469,7 +529,7 @@ html:has(.confirmar[open]) { overflow: hidden; }
     html.dark .campo[data-valido] { border-color: #A9BE6A; }
     html.dark .campo[aria-invalid="true"] { border-color: #FDA4AF; }
     html.dark ::placeholder { color: #9DB083; }
-    html.dark img:not([class*="blur-"]) { filter: brightness(0.94); }
+    html.dark img:not([class*="blur-"]):not(.splash-vuelo) { filter: brightness(0.94); }
 }
 
 /* Menú del administrador: módulos + desplegable de catálogos; en móvil es un panel bajo la cabecera. */
@@ -597,4 +657,23 @@ html:has(.confirmar[open]) { overflow: hidden; }
     html.dark .rango-activo { background: #D1B766; }
     html.dark .rango-doble input[type="range"]::-webkit-slider-thumb { background: #786A34; border-color: #D1B766; }
     html.dark .rango-doble input[type="range"]::-moz-range-thumb { background: #786A34; border-color: #D1B766; }
+}
+
+/* Paginación: botones con buen contraste en claro y oscuro (anterior, números, activa, deshabilitada). */
+.pagina-boton { display: inline-flex; min-width: 2.5rem; min-height: 2.5rem; align-items: center; justify-content: center; gap: .25rem; padding: 0 .75rem; border-radius: .625rem; border: 1px solid #A7C957; background: #fff; color: #386641; font-size: .875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s; }
+a.pagina-boton:hover { background: #DCE8B4; border-color: #6A994E; color: #1F3A26; }
+a.pagina-boton:active { background: #A7C957; }
+.pagina-boton:focus-visible { outline: 3px solid #386641; outline-offset: 2px; }
+.pagina-flecha { padding: 0 .5rem; }
+.pagina-activa { background: #386641; border-color: #386641; color: #fff; box-shadow: 0 1px 4px rgb(56 102 65 / .45); }
+.pagina-boton[aria-disabled="true"] { background: transparent; border-style: dashed; border-color: #A8B59B; color: #6B7A63; cursor: not-allowed; }
+.pagina-puntos { display: inline-flex; min-width: 1.5rem; justify-content: center; color: #6B7A63; font-weight: 600; }
+@media screen {
+    html.dark .pagina-boton { background: #18462C; border-color: #4F6432; color: #F1F5E4; }
+    html.dark a.pagina-boton:hover { background: #2B5027; border-color: #D1B766; color: #fff; }
+    html.dark a.pagina-boton:active { background: #4F6432; }
+    html.dark .pagina-boton:focus-visible { outline-color: #D1B766; }
+    html.dark .pagina-activa { background: #786A34; border-color: #D1B766; color: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .4); }
+    html.dark .pagina-boton[aria-disabled="true"] { background: transparent; border-color: #2B5027; color: #9FB48A; }
+    html.dark .pagina-puntos { color: #9FB48A; }
 }

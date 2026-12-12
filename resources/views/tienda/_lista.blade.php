@@ -111,7 +111,4 @@
     </ul>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $libros->total() }} {{ $libros->total() === 1 ? 'libro' : 'libros' }} en total</p>
-    {{ $libros->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$libros" singular="libro" plural="libros" />

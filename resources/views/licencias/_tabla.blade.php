@@ -41,7 +41,4 @@
     </div>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $licencias->total() }} {{ $licencias->total() === 1 ? 'licencia' : 'licencias' }} en total</p>
-    {{ $licencias->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$licencias" singular="licencia" plural="licencias" />

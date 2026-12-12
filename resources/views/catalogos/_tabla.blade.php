@@ -71,7 +71,4 @@
     </div>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $registros->total() }} {{ $registros->total() === 1 ? 'registro' : 'registros' }} en total</p>
-    {{ $registros->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$registros" singular="registro" plural="registros" />

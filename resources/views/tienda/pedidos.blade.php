@@ -137,5 +137,5 @@
         </div>
     @endforelse
 
-    <div class="mt-4">{{ $pedidos->links() }}</div>
+    <x-resultados :paginador="$pedidos" singular="pedido" plural="pedidos" />
 @endsection

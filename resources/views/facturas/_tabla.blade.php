@@ -43,7 +43,4 @@
     </div>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $facturas->total() }} {{ $facturas->total() === 1 ? 'factura' : 'facturas' }} en total</p>
-    {{ $facturas->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$facturas" singular="factura" plural="facturas" />

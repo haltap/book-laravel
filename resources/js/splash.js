@@ -5,12 +5,15 @@
 //   2. de un salto sube a la B y camina por encima hasta el borde
 //   3. se asoma, da una voltereta y cae sobre la primera O, donde hace equilibrio
 //   4. pega un salto largo por encima de la segunda O hasta la K
-//   5. se desliza por la pierna de la K, salta el último punto y hace una reverencia
+//   5. sobre la K baila con su bastón (hops, giros y brazos al ritmo de «¡Ex-ca-li-bur!»)
+//   6. se desliza por la pierna de la K, salta el último punto y hace una reverencia
 // Mientras tanto, las dos O son ojos que lo siguen; al final miran al público y
 // una de ellas guiña. Las posiciones se miden en la página (cualquier pantalla).
 // Usa la Web Animations API, sin librerías.
 
-const T_FIN = 6.0; // s: coincide con el fundido de .splash en app.css
+const D = 1.6; // s que dura el baile sobre la K
+const T_FIN = 6.0 + D; // coincide con el fundido de .splash en app.css
+const p = (t) => t + D; // momentos que ocurren después del baile
 
 export function iniciarSplash(splash) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -45,24 +48,37 @@ export function iniciarSplash(splash) {
     // ---- Trayectoria: [t, x, y (pies), giro en grados, easing del tramo siguiente]
     const subir = 'cubic-bezier(.25,.7,.45,1)';
     const caer = 'cubic-bezier(.55,0,.75,.3)';
+    // Baile sobre la K: ocho pasos de 0.2 s; salta de lado a lado y da un giro al final.
+    const kx = centro(letraK);
+    const pasosBaile = Array.from({ length: 8 }, (_, i) => [
+        4.58 + i * 0.2,
+        kx + (i % 2 ? 1 : -1) * W * 0.5,
+        i % 2 ? techo - H * 0.34 : techo,
+        i < 4 ? 360 : i === 4 ? 540 : 720,
+        i % 2 ? caer : subir,
+    ]);
     const ruta = [
         [0.9, izq(letraB) - W * 3.2, suelo, 0],
         [1.7, izq(letraB) - W * 0.85, suelo, 0], // camina
         [2.05, izq(letraB) - W * 0.85, suelo, 0, subir], // mira hacia arriba y se prepara
         [2.24, izq(letraB) + W * 0.1, techo - H * 0.95, 0, caer],
         [2.42, izq(letraB) + letraB.offsetWidth * 0.3, techo, 0], // sobre la B
-        [2.9, der(letraB) - W * 0.3, techo, 0], // camina por encima
+        [2.52, izq(letraB) + letraB.offsetWidth * 0.42, techo - H * 0.28, 0, caer], // pasitos de baile por encima
+        [2.62, izq(letraB) + letraB.offsetWidth * 0.55, techo, 0, subir],
+        [2.74, izq(letraB) + letraB.offsetWidth * 0.68, techo - H * 0.28, 0, caer],
+        [2.9, der(letraB) - W * 0.3, techo, 0],
         [3.1, der(letraB) - W * 0.3, techo, 0, subir], // se asoma
         [3.3, (der(letraB) + centro(ojo1)) / 2, techo - H * 1.15, 180, caer], // voltereta
         [3.5, centro(ojo1), techo, 360], // sobre la primera O
         [3.85, centro(ojo1), techo, 360, subir], // equilibrio
         [4.12, centro(ojo2), techo - H * 1.35, 360, caer], // salto largo sobre la otra O
         [4.42, centro(letraK) - W * 0.1, techo, 360], // sobre la K
-        [4.58, centro(letraK) - W * 0.1, techo, 360, 'cubic-bezier(.4,0,.9,.6)'],
-        [4.92, izq(ultimo) - W * 0.35, suelo, 360, subir], // se desliza por la K
-        [5.06, der(ultimo) + W * 0.15, suelo - H * 0.45, 360, caer], // salta el punto
-        [5.22, der(ultimo) + W * 0.8, suelo, 360],
-        [T_FIN, der(ultimo) + W * 0.8, suelo, 360],
+        ...pasosBaile, // baila sobre la K
+        [p(4.58), centro(letraK) - W * 0.1, techo, 720, 'cubic-bezier(.4,0,.9,.6)'],
+        [p(4.92), izq(ultimo) - W * 0.35, suelo, 720, subir], // se desliza por la K
+        [p(5.06), der(ultimo) + W * 0.15, suelo - H * 0.45, 720, caer], // salta el punto
+        [p(5.22), der(ultimo) + W * 0.8, suelo, 720],
+        [T_FIN, der(ultimo) + W * 0.8, suelo, 720],
     ];
     const T0 = ruta[0][0];
     const off = (t) => (t - T0) / (T_FIN - T0);
@@ -94,6 +110,9 @@ export function iniciarSplash(splash) {
     );
 
     // ---- Cuerpo: [t, escalaX, escalaY, inclinación]
+    const posturasBaile = Array.from({ length: 8 }, (_, i) => (i % 2
+        ? [4.58 + i * 0.2, 0.9, 1.12, i % 4 === 1 ? -10 : 10] // en el aire
+        : [4.58 + i * 0.2, 1.16, 0.84, i % 4 === 0 ? 10 : -10])); // al caer
     const posturas = [[0.9, 1, 1, 0]];
     for (let t = 0.98, paso = 0; t < 1.68; t += 0.1, paso++) posturas.push([t, 1, paso % 2 ? 1 : 0.97, paso % 2 ? -2 : 2]);
     posturas.push(
@@ -107,9 +126,10 @@ export function iniciarSplash(splash) {
         [3.12, 0.9, 1.12, 0], [3.46, 0.92, 1.1, 0], [3.5, 1.2, 0.8, 0], // voltereta
         [3.58, 1, 1, -12], [3.66, 1, 1, 10], [3.74, 1, 1, -6], [3.8, 1.12, 0.84, 0], // equilibrio y se agacha
         [3.87, 0.86, 1.18, 6], [4.38, 0.9, 1.12, -4], [4.42, 1.22, 0.76, 0], [4.52, 1, 1, 0], // salto largo
-        [4.6, 1, 1, -28], [4.9, 1, 1, -28], [4.94, 1.12, 0.86, 0], // se desliza recostado
-        [4.98, 0.9, 1.12, 6], [5.2, 0.92, 1.1, 0], [5.22, 1.16, 0.82, 0], [5.32, 1, 1, 0], // salta el punto
-        [5.42, 1.02, 0.94, 18], [5.6, 1.02, 0.94, 18], [5.72, 1, 1, 0], // reverencia
+        ...posturasBaile,
+        [p(4.6), 1, 1, -28], [p(4.9), 1, 1, -28], [p(4.94), 1.12, 0.86, 0], // se desliza recostado
+        [p(4.98), 0.9, 1.12, 6], [p(5.2), 0.92, 1.1, 0], [p(5.22), 1.16, 0.82, 0], [p(5.32), 1, 1, 0], // salta el punto
+        [p(5.42), 1.02, 0.94, 18], [p(5.6), 1.02, 0.94, 18], [p(5.72), 1, 1, 0], // reverencia
         [T_FIN, 1, 1, 0],
     );
     cuerpo.animate(
@@ -123,7 +143,8 @@ export function iniciarSplash(splash) {
             [0.9, 0], ...Array.from({ length: 8 }, (_, i) => [1.0 + i * 0.09, (i % 2 ? -20 : 20) * signo]), [1.7, 0],
             [2.1, -12 * signo], [2.38, 0],
             ...Array.from({ length: 3 }, (_, i) => [2.55 + i * 0.11, (i % 2 ? -18 : 18) * signo]), [2.9, 0],
-            [4.6, -55], [4.9, -55], [4.95, 0], // piernas al frente al deslizarse
+            ...Array.from({ length: 8 }, (_, i) => [4.58 + i * 0.2, (i % 2 ? -26 : 26) * signo]), // patadas del baile
+            [p(4.6), -55], [p(4.9), -55], [p(4.95), 0], // piernas al frente al deslizarse
             [T_FIN, 0],
         ].map(([t, r]) => ({ offset: off(t), transform: `rotate(${r}deg)` })),
         tiempo,
@@ -138,21 +159,23 @@ export function iniciarSplash(splash) {
             [3.12, 150 * signo], [3.5, 70 * signo], // brazos arriba en la voltereta
             [3.58, 75 * signo], [3.66, 60 * signo], [3.8, 20 * signo], // equilibrio
             [3.87, 130 * signo], [4.45, 20 * signo],
-            [4.6, 40 * signo], [4.9, 40 * signo], [5.3, 0],
+            ...Array.from({ length: 8 }, (_, i) => [4.58 + i * 0.2, ((i + (signo < 0 ? 1 : 0)) % 2 ? 35 : 150) * signo]), // brazos (y bastón) al ritmo
+            [p(4.6), 40 * signo], [p(4.9), 40 * signo], [p(5.3), 0],
             ...final,
         ].map(([t, r]) => ({ offset: off(t), transform: `rotate(${r}deg)` })),
         tiempo,
     );
     brazo(brazoIzq, 1, [[T_FIN, 0]]);
     // El brazo derecho saluda al final.
-    brazo(brazoDer, -1, [[5.72, 0], [5.8, -130], [5.86, -100], [5.92, -130], [T_FIN, -115]]);
+    brazo(brazoDer, -1, [[p(5.72), 0], [p(5.8), -130], [p(5.86), -100], [p(5.92), -130], [T_FIN, -115]]);
 
     // ---- Mirada de Folio: arriba al detenerse, abajo al asomarse, al público al final.
     pupilas.animate(
         [
             [0.9, 1.4, 0], [1.72, 1.4, 0], [1.8, 0.5, -1.6], [2.0, 0.5, -1.6], [2.1, 1.4, 0],
             [2.95, 1.4, 0], [3.0, 1.2, 1.4], [3.08, 1.2, 1.4], [3.14, 1.4, 0],
-            [5.32, 1.4, 0], [5.4, -0.6, 0.6], [T_FIN, -0.6, 0.6],
+            [4.5, 1.4, 0], [4.6, -0.6, 0.6], [p(4.4), -0.6, 0.6], [p(4.5), 1.4, 0], // mira al público mientras baila
+            [p(5.32), 1.4, 0], [p(5.4), -0.6, 0.6], [T_FIN, -0.6, 0.6],
         ].map(([t, x, y]) => ({ offset: off(t), transform: `translate(${x}px, ${y}px)` })),
         tiempo,
     );
@@ -162,13 +185,13 @@ export function iniciarSplash(splash) {
     const mirar = (ojo) => {
         const cx = centro(ojo);
         const cy = ojo.offsetTop + ojo.offsetHeight / 2;
-        const cuadros = ruta.filter(([t]) => t >= 1.7 && t <= 5.22).map(([t, x, y]) => {
+        const cuadros = ruta.filter(([t]) => t >= 1.7 && t <= p(5.22)).map(([t, x, y]) => {
             const dx = x - cx;
             const dy = y - H / 2 - cy;
             const d = Math.hypot(dx, dy) || 1;
             return [t, (dx / d) * alcance, (dy / d) * alcance];
         });
-        return [[0.9, 0, 0], [1.5, 0, 0], ...cuadros, [5.4, 0, alcance * 0.25], [T_FIN, 0, alcance * 0.25]];
+        return [[0.9, 0, 0], [1.5, 0, 0], ...cuadros, [p(5.4), 0, alcance * 0.25], [T_FIN, 0, alcance * 0.25]];
     };
     [ojo1, ojo2].forEach((ojo) => {
         ojo.animate(
@@ -185,7 +208,7 @@ export function iniciarSplash(splash) {
             { transform: 'scale(1.06, .1)', transformOrigin: '50% 50%', offset: 0.6 },
             { transform: 'scaleY(1)', transformOrigin: '50% 50%' },
         ],
-        { duration: 420, delay: ms(5.5), easing: 'ease-in-out' },
+        { duration: 420, delay: ms(p(5.5)), easing: 'ease-in-out' },
     );
 
     // ---- Reacciones de la palabra.
@@ -201,6 +224,7 @@ export function iniciarSplash(splash) {
     hundir(letraB, 2.42);
     hundir(ojo1, 3.5, 1.3);
     hundir(letraK, 4.42);
+    for (let i = 0; i < 8; i += 2) hundir(letraK, 4.58 + i * 0.2, 0.7); // la K rebota con cada paso de baile
 
     // La O se tambalea mientras Folio hace equilibrio encima.
     ojo1.animate(
@@ -211,6 +235,6 @@ export function iniciarSplash(splash) {
     // El último punto se agacha cuando Folio lo salta.
     ultimo.animate(
         [{ transform: 'scale(1)' }, { transform: 'scale(1.2, .7)', offset: 0.4 }, { transform: 'scale(1)' }],
-        { duration: 300, delay: ms(4.98), easing: 'ease-out' },
+        { duration: 300, delay: ms(p(4.98)), easing: 'ease-out' },
     );
 }

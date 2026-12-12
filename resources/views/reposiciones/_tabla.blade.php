@@ -43,7 +43,4 @@
     </div>
 @endif
 
-<div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p data-total>{{ $entradas->total() }} {{ $entradas->total() === 1 ? 'entrada' : 'entradas' }} en total</p>
-    {{ $entradas->onEachSide(1)->links() }}
-</div>
+<x-resultados :paginador="$entradas" singular="entrada" plural="entradas" />

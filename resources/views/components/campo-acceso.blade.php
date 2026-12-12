@@ -16,7 +16,7 @@
     <div class="relative">
         @if ($icono)<x-dynamic-component :component="'heroicon-o-'.$icono" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-bosque-600" aria-hidden="true" />@endif
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" @if ($type !== 'password') value="{{ $valor ?? old($name) }}" @endif
-               @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif @if ($requerido) required @endif @if ($enfocar) autofocus @endif
+               @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif @if ($requerido) required @endif @if ($enfocar) autofocus @endif {{ $attributes }}
                @if ($max) maxlength="{{ $max }}" @endif @if ($type === 'email') inputmode="email" autocapitalize="none" spellcheck="false" @endif
                aria-describedby="{{ $describe }}" @if ($error) aria-invalid="true" @endif
                class="campo {{ $icono ? 'pl-10' : '' }} {{ $type === 'password' ? 'pr-12' : '' }}">
