@@ -3,6 +3,7 @@ export function iniciarListado(form) {
     const region = document.getElementById(form.dataset.region);
     const status = form.parentElement.querySelector('[data-list-status]');
     if (!region || !status) return;
+    const chipsBox = form.querySelector('[data-chips]');
     let timer;
     let controller;
     let sequence = 0;
@@ -24,12 +25,63 @@ export function iniciarListado(form) {
         return url;
     }
 
+    // Chips de filtros aplicados: cada uno quita su filtro y recarga.
+    function etiquetaDe(control) {
+        return control.labels?.[0]?.textContent.trim() || control.name;
+    }
+    function textoDe(control) {
+        if (control.tagName === 'SELECT') return control.selectedOptions[0]?.textContent.trim() ?? '';
+        if (control.type === 'date' && control.value) {
+            const [a, m, d] = control.value.split('-');
+            return `${d}/${m}/${a}`;
+        }
+        return control.value;
+    }
+    function pintarChips() {
+        if (!chipsBox) return;
+        chipsBox.replaceChildren();
+        for (const control of form.elements) {
+            if (!control.name || control.name === 'per_page' || control.name === 'orden' || control.type === 'submit' || control.type === 'button') continue;
+            if (control.value === '') continue;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'insignia gap-1 cursor-pointer';
+            chip.setAttribute('aria-label', `Quitar filtro ${etiquetaDe(control)}: ${textoDe(control)}`);
+            chip.textContent = `${etiquetaDe(control)}: ${textoDe(control)}  ×`;
+            chip.addEventListener('click', () => {
+                control.value = '';
+                cargar(urlFormulario());
+                control.focus();
+            });
+            chipsBox.append(chip);
+        }
+        chipsBox.hidden = chipsBox.childElementCount === 0;
+    }
+
+    // Una fecha «hasta» nunca puede ser anterior a «desde» (y viceversa).
+    function limitarFechas() {
+        const pares = [['fecha_desde', 'fecha_hasta'], ['desde', 'hasta']];
+        for (const [d, h] of pares) {
+            const a = form.elements[d], b = form.elements[h];
+            if (!a || !b) continue;
+            b.min = a.value || '';
+            a.max = b.value || '';
+        }
+    }
+
+    function resumen() {
+        const total = region.querySelector('[data-total]');
+        return total ? total.textContent.trim() : 'Sin resultados.';
+    }
+
     async function cargar(url, cambiarUrl = true) {
         invalidar();
         if (url.origin !== window.location.origin) return;
         const actual = sequence;
         controller = new AbortController();
         region.setAttribute('aria-busy', 'true');
+        limitarFechas();
+        pintarChips();
         status.textContent = 'Cargando resultados…';
         try {
             const response = await fetch(url, {
@@ -49,7 +101,7 @@ export function iniciarListado(form) {
             if (actual !== sequence) return;
             region.innerHTML = html; // Parcial Blade de confianza del mismo origen.
             if (cambiarUrl) window.history.replaceState(null, '', url);
-            status.textContent = 'Resultados actualizados.';
+            status.textContent = resumen();
         } catch (error) {
             if (actual === sequence && error.name !== 'AbortError') {
                 status.textContent = error.message || 'Error al consultar los registros.';
@@ -58,6 +110,10 @@ export function iniciarListado(form) {
             if (actual === sequence) region.removeAttribute('aria-busy');
         }
     }
+
+    limitarFechas();
+    pintarChips();
+    status.textContent = resumen();
 
     form.addEventListener('submit', event => {
         event.preventDefault();

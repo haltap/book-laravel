@@ -84,7 +84,7 @@ class GestionYReportesTest extends TestCase
     {
         $this->get('/reportes')->assertOk()->assertSee('Reportes y analítica')->assertSee('Géneros más vendidos');
         $this->get('/reportes?formato=DIGITAL&categoria='.Categoria::firstOrFail()->categoriaId.'&desde=2020-01-01&hasta=2030-01-01')->assertOk();
-        $this->get('/reportes?desde=2026-05-01&hasta=2026-01-01')->assertOk()->assertSee('La fecha final no puede ser anterior');
+        $this->get('/reportes?desde=2026-05-01&hasta=2026-01-01')->assertOk()->assertDontSee('La fecha final no puede ser anterior');
         $this->get('/reportes?exportar=csv')->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
 
         auth()->logout();

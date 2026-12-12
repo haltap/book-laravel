@@ -43,7 +43,7 @@ class ReportesPdfYDemandaTest extends TestCase
     {
         $this->actingAs($this->admin())->get('/reportes/pdf/secreto')->assertNotFound();
 
-        $this->actingAs($this->admin())->get('/reportes/pdf/ventas?desde=2026-05-01&hasta=2026-01-01')
+        $this->actingAs($this->admin())->get('/reportes/pdf/ventas?formato=INVENTADO')
             ->assertRedirect();
 
         $cliente = User::where('email', '!=', 'admin@book.test')->whereHas('cliente')->first() ?? User::factory()->create();

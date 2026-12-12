@@ -3,6 +3,7 @@
 namespace App\Catalogos;
 
 use App\Models\Autor;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -38,7 +39,7 @@ class CatalogoAutores extends Catalogo
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        $consulta->where('nombreCompleto', 'like', "%{$texto}%");
+        Busqueda::aplicar($consulta, $texto, ['nombreCompleto'], []);
     }
 
     public function ayudaBusqueda(): string

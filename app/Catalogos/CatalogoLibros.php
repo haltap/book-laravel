@@ -10,6 +10,7 @@ use App\Models\DetalleOrdenVenta;
 use App\Models\Libro;
 use App\Models\LicenciaLectura;
 use App\Services\MiniaturaPortada;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -53,9 +54,7 @@ class CatalogoLibros extends Catalogo
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        $consulta->where(fn (Builder $w) => $w->where('titulo', 'like', "%{$texto}%")->orWhere('isbn', 'like', "%{$texto}%")
-            ->orWhere('editorial', 'like', "%{$texto}%")
-            ->orWhereHas('autores', fn (Builder $a) => $a->where('nombreCompleto', 'like', "%{$texto}%")));
+        Busqueda::aplicar($consulta, $texto, ['titulo', 'isbn', 'editorial', 'saga', 'etiquetas'], ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']]);
     }
 
     public function ayudaBusqueda(): string
@@ -66,6 +65,14 @@ class CatalogoLibros extends Catalogo
     public function orden(): string
     {
         return 'titulo';
+    }
+
+    public function ordenes(): array
+    {
+        return parent::ordenes() + [
+            'menor' => ['Menor precio', 'precioVenta', 'asc'],
+            'mayor' => ['Mayor precio', 'precioVenta', 'desc'],
+        ];
     }
 
     public function filtros(): array

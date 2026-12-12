@@ -14,6 +14,7 @@ use App\Services\CarritoService;
 use App\Services\ComprasDigitales;
 use App\Services\LicenciaService;
 use App\Services\SeguimientoService;
+use App\Support\Busqueda;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -56,6 +57,7 @@ class EstanteriaController extends Controller
         $clienteId = $this->cliente($request)->clienteId;
         $propias = $this->digitales->propias($clienteId);
 
+        $request->merge(['q' => Busqueda::normalizar($request->query('q'))]);
         $f = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => ['nullable', 'in:nuevo,leyendo,terminado'],
@@ -65,9 +67,8 @@ class EstanteriaController extends Controller
 
         $licencias = LicenciaLectura::with(['libro.autores', 'libro.categoria'])
             ->whereIn('licenciaLecturaId', $propias->values())
-            ->when($texto, fn ($q, string $t) => $q->whereHas('libro', fn ($l) => $l
-                ->where('titulo', 'like', "%{$t}%")
-                ->orWhereHas('autores', fn ($a) => $a->where('nombreCompleto', 'like', "%{$t}%"))))
+            ->when($texto, fn ($q, string $t) => $q->whereHas('libro', fn ($l) => Busqueda::aplicar($l, $t, ['titulo', 'saga'],
+                ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']])))
             ->when($f['estado'] ?? null, fn ($q, string $e) => match ($e) {
                 'nuevo' => $q->where('porcentajeAvance', '<=', 0),
                 'leyendo' => $q->where('porcentajeAvance', '>', 0)->where('porcentajeAvance', '<', 100),

@@ -8,7 +8,7 @@
     $estilos = [
         'exito' => ['caja' => 'border-bosque-300 border-l-bosque-700 bg-bosque-50 text-tinta', 'icono' => 'text-bosque-700', 'rol' => 'status'],
         'error' => ['caja' => 'border-red-200 border-l-red-700 bg-red-50 text-red-900', 'icono' => 'text-red-700', 'rol' => 'alert'],
-        'advertencia' => ['caja' => 'border-tierra/50 border-l-tierra-oscura bg-[#F7EEE3] text-tierra-oscura dark:bg-[#3D2A3A]', 'icono' => 'text-tierra-oscura', 'rol' => 'alert'],
+        'advertencia' => ['caja' => 'border-tierra/50 border-l-tierra-oscura bg-[#F7EEE3] text-tierra-oscura dark:bg-[#3B3A22]', 'icono' => 'text-tierra-oscura', 'rol' => 'alert'],
         'info' => ['caja' => 'border-bosque-300 border-l-bosque-500 bg-white text-tinta', 'icono' => 'text-bosque-500', 'rol' => 'status'],
     ];
     $e = $estilos[$tipo] ?? $estilos['info'];

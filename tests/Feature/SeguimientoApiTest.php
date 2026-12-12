@@ -62,7 +62,7 @@ class SeguimientoApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.0.libro.titulo', ReposicionesSeeder::LIBRO_EN_BORRADOR);
 
         $this->getJson('/api/seguimientos?tipo=DESEO&fecha_desde=2026-12-01&fecha_hasta=2026-01-01')
-            ->assertUnprocessable()->assertJsonValidationErrors(['tipo', 'fecha_hasta']);
+            ->assertUnprocessable()->assertJsonValidationErrors('tipo');
     }
 
     public function test_crea_favorito_y_lista_de_espera_solo_de_agotados(): void

@@ -51,6 +51,19 @@ abstract class Catalogo
 
     abstract public function orden(): string;
 
+    /** Criterios de orden de la tabla: clave => [etiqueta, columna, dirección]. */
+    public function ordenes(): array
+    {
+        $clave = $this->consulta()->getModel()->getKeyName();
+
+        return [
+            'az' => ['A–Z', $this->orden(), 'asc'],
+            'za' => ['Z–A', $this->orden(), 'desc'],
+            'recientes' => ['Más recientes', $clave, 'desc'],
+            'antiguos' => ['Más antiguos', $clave, 'asc'],
+        ];
+    }
+
     /** @return array<string, array{etiqueta: string, opciones: array<int|string, string>, aplicar: callable}> */
     abstract public function filtros(): array;
 

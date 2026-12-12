@@ -5,6 +5,7 @@ namespace App\Catalogos;
 use App\Models\Cliente;
 use App\Models\SecuenciaDocumento;
 use App\Services\NumeracionService;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -40,9 +41,7 @@ class CatalogoClientes extends Catalogo
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        $consulta->where(fn (Builder $w) => $w->where('nombreCompleto', 'like', "%{$texto}%")
-            ->orWhere('codigo', 'like', "%{$texto}%")->orWhere('correo', 'like', "%{$texto}%")
-            ->orWhere('rtnIdentidad', 'like', "%{$texto}%"));
+        Busqueda::aplicar($consulta, $texto, ['nombreCompleto', 'codigo', 'correo', 'rtnIdentidad'], []);
     }
 
     public function ayudaBusqueda(): string

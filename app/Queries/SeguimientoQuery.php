@@ -8,6 +8,7 @@ use App\Models\Catalogos\TipoSeguimiento;
 use App\Models\Libro;
 use App\Models\ReposicionInventario;
 use App\Models\SeguimientoLibro;
+use App\Support\Busqueda;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,26 +18,25 @@ use Illuminate\Support\Facades\DB;
 /** Listado de favoritos y lista de espera compartido por la web y la API. */
 class SeguimientoQuery
 {
-    public const PARAMETROS = ['q', 'tipo', 'estado', 'fecha_desde', 'fecha_hasta', 'per_page'];
+    /** Criterios de orden: clave => etiqueta (la pantalla y la validación leen estas claves). */
+    public const ORDENES = ['recientes' => 'Más recientes', 'antiguas' => 'Más antiguas'];
+
+    /** clave => [columna, dirección]. */
+    public const ORDENES_SQL = ['recientes' => ['seguimientoLibroId', 'desc'], 'antiguas' => ['seguimientoLibroId', 'asc']];
+
+    public const PARAMETROS = ['q', 'tipo', 'estado', 'fecha_desde', 'fecha_hasta', 'orden', 'per_page'];
 
     /** @param  array<string, mixed>  $filtros  datos validados por IndexSeguimientoRequest */
     public function paginar(array $filtros): LengthAwarePaginator
     {
         return SeguimientoLibro::query()
             ->with(['cliente', 'libro', 'tipo', 'estadoNotificacion'])
-            ->when($filtros['q'] ?? null, function (Builder $query, string $texto) {
-                $query->where(function (Builder $q) use ($texto) {
-                    $q->where('codigoSolicitud', 'like', "%{$texto}%")
-                        ->orWhereHas('libro', fn (Builder $l) => $l->where('titulo', 'like', "%{$texto}%")->orWhere('isbn', 'like', "%{$texto}%"))
-                        ->orWhereHas('cliente', fn (Builder $c) => $c->where('nombreCompleto', 'like', "%{$texto}%")
-                            ->orWhere('codigo', 'like', "%{$texto}%")->orWhere('correo', 'like', "%{$texto}%"));
-                });
-            })
+            ->when($filtros['q'] ?? null, fn (Builder $query, string $texto) => Busqueda::aplicar($query, $texto, ['codigoSolicitud'], ['libro' => ['titulo', 'isbn'], 'cliente' => ['nombreCompleto', 'codigo', 'correo']]))
             ->when($filtros['tipo'] ?? null, fn (Builder $q, string $c) => $q->whereHas('tipo', fn (Builder $t) => $t->where('codigo', $c)))
             ->when($filtros['estado'] ?? null, fn (Builder $q, string $c) => $q->whereHas('estadoNotificacion', fn (Builder $e) => $e->where('codigo', $c)))
             ->when($filtros['fecha_desde'] ?? null, fn (Builder $q, string $d) => $q->whereDate('fechaRegistro', '>=', $d))
             ->when($filtros['fecha_hasta'] ?? null, fn (Builder $q, string $h) => $q->whereDate('fechaRegistro', '<=', $h))
-            ->orderByDesc('seguimientoLibroId')
+            ->tap(fn (Builder $q) => Busqueda::ordenar($q, $filtros['orden'] ?? null, self::ORDENES_SQL, 'recientes'))
             ->paginate((int) ($filtros['per_page'] ?? 15))
             ->appends(array_filter(
                 array_intersect_key($filtros, array_flip(self::PARAMETROS)),

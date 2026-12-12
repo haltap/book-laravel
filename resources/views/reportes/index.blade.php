@@ -201,7 +201,7 @@
             </ul>
         </section>
         <section class="tarjeta p-4" aria-labelledby="t-bj">
-            <h2 id="t-bj" class="flex items-center gap-2 text-lg font-semibold">Stock bajo <span class="insignia bg-[#F3E9DF] dark:bg-[#3D2A3A] text-tierra-oscura">{{ $datos['inventario']['bajos']->count() }}</span></h2>
+            <h2 id="t-bj" class="flex items-center gap-2 text-lg font-semibold">Stock bajo <span class="insignia bg-[#F3E9DF] dark:bg-[#3B3A22] text-tierra-oscura">{{ $datos['inventario']['bajos']->count() }}</span></h2>
             <ul class="mt-2 divide-y divide-stone-100 text-sm">
                 @forelse ($datos['inventario']['bajos'] as $libro)<li class="flex justify-between gap-2 py-1.5"><a href="{{ route('libros.show', $libro->libroId) }}" class="font-medium text-bosque-800 hover:underline">{{ $libro->titulo }}</a><span class="text-stone-600">{{ $libro->existenciasFisicas }} uds.</span></li>@empty<li class="py-1.5 text-stone-600">Ninguno.</li>@endforelse
             </ul>

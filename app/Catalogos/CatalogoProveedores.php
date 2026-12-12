@@ -3,6 +3,7 @@
 namespace App\Catalogos;
 
 use App\Models\Proveedor;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,8 +36,7 @@ class CatalogoProveedores extends Catalogo
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        $consulta->where(fn (Builder $w) => $w->where('razonSocial', 'like', "%{$texto}%")
-            ->orWhere('codigo', 'like', "%{$texto}%")->orWhere('rtn', 'like', "%{$texto}%"));
+        Busqueda::aplicar($consulta, $texto, ['razonSocial', 'codigo', 'rtn'], []);
     }
 
     public function ayudaBusqueda(): string

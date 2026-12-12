@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Catalogos\Catalogo;
 use App\Http\Requests\ListadoRequest;
+use App\Support\Busqueda;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -25,6 +26,9 @@ class CatalogoService
         foreach ($filtros as $nombre => $filtro) {
             $reglas[$nombre] = ['nullable', Rule::in(array_keys($filtro['opciones']))];
         }
+        $reglas['orden'] = ['nullable', Rule::in(array_keys($catalogo->ordenes()))];
+        // Búsqueda normalizada y fechas/valores sobrantes fuera.
+        $request->merge(['q' => Busqueda::normalizar($request->query('q'))]);
         $criterios = $request->validate($reglas);
 
         $consulta = $catalogo->consulta();
@@ -36,7 +40,8 @@ class CatalogoService
                 $filtro['aplicar']($consulta, (string) $criterios[$nombre]);
             }
         }
-        $pagina = $consulta->orderBy($catalogo->orden())->orderBy($consulta->getModel()->getKeyName())
+        [, $columna, $direccion] = $catalogo->ordenes()[$criterios['orden'] ?? 'az'] ?? $catalogo->ordenes()['az'];
+        $pagina = $consulta->orderBy($columna, $direccion)->orderBy($consulta->getModel()->getKeyName())
             ->paginate((int) ($criterios['per_page'] ?? 15))
             ->appends(array_filter(array_diff_key($criterios, ['page' => null]), fn ($v) => $v !== null && $v !== ''));
 

@@ -51,7 +51,14 @@ class ReporteController extends Controller
      */
     private function filtros(Request $request): array
     {
-        $validador = Validator::make($request->query(), [
+        // Si las fechas vienen invertidas se intercambian: el rango que se quiso decir.
+        $consulta = $request->query();
+        $d = strtotime((string) ($consulta['desde'] ?? ''));
+        $h = strtotime((string) ($consulta['hasta'] ?? ''));
+        if ($d && $h && $d > $h) {
+            [$consulta['desde'], $consulta['hasta']] = [$consulta['hasta'], $consulta['desde']];
+        }
+        $validador = Validator::make($consulta, [
             'desde' => ['nullable', 'date'],
             'hasta' => ['nullable', 'date', 'after_or_equal:desde'],
             'formato' => ['nullable', 'in:'.implode(',', array_keys(ReporteVentas::FORMATOS))],

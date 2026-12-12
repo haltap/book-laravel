@@ -7,6 +7,7 @@ use App\Http\Requests\Tienda\CatalogoRequest;
 use App\Models\Categoria;
 use App\Models\Libro;
 use App\Services\ComprasDigitales;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -122,11 +123,9 @@ class TiendaController extends Controller
 
         return Libro::query()
             ->with(['formato', 'categoria', 'autores'])
-            ->when($texto, fn (Builder $q, string $t) => $q->where(fn (Builder $w) => $w
-                ->where('titulo', 'like', "%{$t}%")
-                ->orWhere('isbn', 'like', "%{$t}%")
-                ->orWhere('editorial', 'like', "%{$t}%")
-                ->orWhereHas('autores', fn (Builder $a) => $a->where('nombreCompleto', 'like', "%{$t}%"))))
+            // Título, saga/tomo, ISBN, editorial, autor, categoría y etiquetas: cada palabra en cualquiera.
+            ->when($texto, fn (Builder $q, string $t) => Busqueda::aplicar($q, $t, ['titulo', 'isbn', 'editorial', 'saga', 'etiquetas'],
+                ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']]))
             ->when($f['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoriaId', $id))
             // Un libro híbrido aparece tanto en «Físico» como en «Digital».
             ->when($f['formato'] ?? null, fn (Builder $q, string $formato) => $q->whereHas('formato',

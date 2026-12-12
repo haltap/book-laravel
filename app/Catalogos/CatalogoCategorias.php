@@ -3,6 +3,7 @@
 namespace App\Catalogos;
 
 use App\Models\Categoria;
+use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,7 +36,7 @@ class CatalogoCategorias extends Catalogo
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        $consulta->where(fn (Builder $w) => $w->where('nombre', 'like', "%{$texto}%")->orWhere('codigo', 'like', "%{$texto}%"));
+        Busqueda::aplicar($consulta, $texto, ['nombre', 'codigo'], []);
     }
 
     public function ayudaBusqueda(): string

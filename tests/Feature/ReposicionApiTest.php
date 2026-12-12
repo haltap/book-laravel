@@ -85,7 +85,7 @@ class ReposicionApiTest extends TestCase
         $this->assertSame([$proveedor->proveedorId], collect($respuesta->json('data'))->pluck('proveedor.proveedorId')->unique()->values()->all());
 
         $this->getJson('/api/reposiciones?estado=PERDIDA&fecha_desde=2026-12-01&fecha_hasta=2026-01-01')
-            ->assertUnprocessable()->assertJsonValidationErrors(['estado', 'fecha_hasta']);
+            ->assertUnprocessable()->assertJsonValidationErrors('estado');
     }
 
     public function test_crea_borrador_con_costo_total_sin_tocar_existencias(): void

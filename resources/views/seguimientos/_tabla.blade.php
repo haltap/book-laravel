@@ -2,7 +2,8 @@
 @if ($seguimientos->isEmpty())
     <div class="tarjeta px-4 py-10 text-center text-stone-600">
         <p class="font-medium">No se encontraron solicitudes con esos criterios.</p>
-        <p class="mt-1 text-sm">Cambie la búsqueda o use «Limpiar» para ver todas.</p>
+        <p class="mt-1 text-sm">Pruebe con otras palabras o quite algún filtro.</p>
+        <button type="button" class="boton-secundario mt-4" data-list-limpiar>Limpiar filtros</button>
     </div>
 @else
     <div class="tarjeta overflow-x-auto">
@@ -41,6 +42,6 @@
 @endif
 
 <div class="mt-4 flex flex-col gap-3 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between">
-    <p>{{ $seguimientos->total() }} {{ $seguimientos->total() === 1 ? 'solicitud' : 'solicitudes' }} en total</p>
+    <p data-total>{{ $seguimientos->total() }} {{ $seguimientos->total() === 1 ? 'solicitud' : 'solicitudes' }} en total</p>
     {{ $seguimientos->onEachSide(1)->links() }}
 </div>
