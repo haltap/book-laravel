@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Cliente;
@@ -119,6 +120,22 @@ class CarritoService
                 'subtotal' => round($cantidad * (float) $libro->precioVenta, 2),
             ];
         })->filter()->values();
+    }
+
+    /**
+     * El cliente anula su propio pedido mientras siga PENDIENTE (aún sin existencias descontadas ni factura).
+     * Cualquier otro estado se rechaza con un mensaje claro; el pedido ajeno responde 404.
+     */
+    public function cancelarPedido(User $usuario, int $ordenVentaId): OrdenVenta
+    {
+        $cliente = $this->fichaCliente($usuario);
+        $orden = OrdenVenta::with('estado')->where('clienteId', $cliente->clienteId)->findOrFail($ordenVentaId);
+
+        if ($orden->estado->codigo !== EstadoOrden::PENDIENTE) {
+            throw ValidationException::withMessages(['pedido' => "El pedido {$orden->numeroOrden} ya no se puede cancelar desde aquí porque está ".mb_strtolower($orden->estado->nombre).'.']);
+        }
+
+        return $this->ordenes->cambiarEstado($orden->ordenVentaId, EstadoOrden::CANCELADA);
     }
 
     public function comprar(User $usuario, ?string $direccion): OrdenVenta

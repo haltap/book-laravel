@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\OrdenVenta;
 use App\Services\CarritoService;
@@ -75,14 +76,39 @@ class CarritoController extends Controller
             ->with('status', "Pedido {$orden->numeroOrden} creado. Falta el pago para confirmarlo.");
     }
 
+    /** Grupos de estados para filtrar «Mis pedidos». */
+    public const GRUPOS = [
+        'por_pagar' => ['Por pagar', [EstadoOrden::PENDIENTE]],
+        'en_proceso' => ['En proceso', [EstadoOrden::CONFIRMADA, EstadoOrden::FACTURADA, EstadoOrden::ENVIADA]],
+        'entregados' => ['Entregados', [EstadoOrden::ENTREGADA]],
+        'cancelados' => ['Cancelados', [EstadoOrden::CANCELADA]],
+    ];
+
     public function pedidos(Request $request): View
     {
         $cliente = $this->carrito->fichaCliente($request->user());
+        $filtros = $request->validate(['estado' => ['nullable', Rule::in(array_keys(self::GRUPOS))]]);
+        $grupo = $filtros['estado'] ?? null;
+
+        $conteos = OrdenVenta::where('clienteId', $cliente->clienteId)
+            ->join('estadosOrden', 'estadosOrden.estadoOrdenId', '=', 'ordenesVenta.estadoOrdenId')
+            ->selectRaw('estadosOrden.codigo as codigo, count(*) as total')->groupBy('estadosOrden.codigo')->pluck('total', 'codigo');
 
         return view('tienda.pedidos', [
-            'pedidos' => OrdenVenta::with(['estado', 'detalles.libro'])
+            'pedidos' => OrdenVenta::with(['estado', 'detalles.libro', 'detalles.modalidad', 'facturas.estado', 'facturas.metodoPago'])
                 ->where('clienteId', $cliente->clienteId)
-                ->orderByDesc('ordenVentaId')->paginate(10),
+                ->when($grupo, fn ($q, string $g) => $q->whereHas('estado', fn ($e) => $e->whereIn('codigo', self::GRUPOS[$g][1])))
+                ->orderByDesc('ordenVentaId')->paginate(8)->withQueryString(),
+            'grupo' => $grupo,
+            'grupos' => collect(self::GRUPOS)->map(fn ($g) => ['texto' => $g[0], 'total' => collect($g[1])->sum(fn ($c) => (int) ($conteos[$c] ?? 0))]),
+            'totalTodos' => (int) $conteos->sum(),
         ]);
+    }
+
+    public function cancelar(Request $request, int $orden): RedirectResponse
+    {
+        $pedido = $this->carrito->cancelarPedido($request->user(), $orden);
+
+        return back()->with('status', "Pedido {$pedido->numeroOrden} cancelado. No se hizo ningún cobro.");
     }
 }

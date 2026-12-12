@@ -2,56 +2,109 @@
 
 @section('title', 'Mi estantería')
 
-@php use App\Models\Catalogos\EstadoLicencia; use App\Models\Catalogos\EstadoFactura; @endphp
+@php
+    use App\Models\Catalogos\EstadoLicencia;
+    use App\Models\Catalogos\EstadoFactura;
+    use App\Models\Catalogos\EstadoOrden;
+    $estadosFisico = [EstadoOrden::CONFIRMADA => ['Reservado', 'Su pedido está confirmado; se paga al recibirlo.'], EstadoOrden::FACTURADA => ['Preparando envío', 'Facturado, listo para enviarse.'], EstadoOrden::ENVIADA => ['En camino', 'Enviado a su dirección.'], EstadoOrden::ENTREGADA => ['Entregado', 'Ya lo tiene en sus manos.']];
+@endphp
 
 @section('content')
-    <h1 class="text-2xl font-semibold tracking-tight">Mi estantería</h1>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="flex items-center gap-2 text-2xl font-semibold tracking-tight"><x-heroicon-o-book-open class="size-7 text-bosque-700" aria-hidden="true" />Mi estantería</h1>
+            <p class="mt-1 text-sm text-stone-600">{{ $libros->count() }} digitales · {{ $fisicos->sum(fn ($o) => $o->detalles->sum('cantidad')) }} físicos · {{ $guardados->count() }} guardados</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('estanteria.biblioteca') }}" class="boton-secundario"><x-heroicon-o-building-library class="size-4" aria-hidden="true" />Biblioteca digital</a>
+            <a href="{{ route('pedidos.index') }}" class="boton-secundario"><x-heroicon-o-clipboard-document-list class="size-4" aria-hidden="true" />Mis pedidos</a>
+        </div>
+    </div>
 
-    <section class="mt-6">
-        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-xl font-semibold">Mis libros digitales</h2><a href="{{ route('estanteria.biblioteca') }}" class="text-sm text-bosque-800 underline">Ver mi biblioteca</a></div>
-        @forelse ($libros as $licencia)
-            <article class="tarjeta mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                <div>
-                    <h3 class="font-semibold">{{ $licencia->libro->titulo }}</h3>
-                    <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" class="mt-1 w-48" />
-                </div>
-                @if ($licencia->estado->codigo === EstadoLicencia::ACTIVA && $licencia->factura?->estado->codigo === EstadoFactura::PAGADA)
-                    <a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" class="boton-primario">Leer<span class="sr-only"> {{ $licencia->libro->titulo }}</span></a>
-                @else
-                    <span class="text-stone-600">Acceso no disponible</span>
-                @endif
-            </article>
-        @empty
+    <section class="mt-8" aria-labelledby="t-digitales">
+        <h2 id="t-digitales" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-device-phone-mobile class="size-5 text-bosque-600" aria-hidden="true" />Libros digitales</h2>
+        @if ($libros->isEmpty())
             <p class="tarjeta mt-3 p-4 text-sm text-stone-600">Aún no tiene libros digitales. Aparecen aquí cuando se paga su factura.</p>
-        @endforelse
+        @else
+            <ul class="estante mt-4">
+                @foreach ($libros as $licencia)
+                    @php $puede = $licencia->estado->codigo === EstadoLicencia::ACTIVA && $licencia->factura?->estado->codigo === EstadoFactura::PAGADA; $avance = (float) $licencia->porcentajeAvance; @endphp
+                    <li class="libro-estante group">
+                        <div class="relative">
+                            <a href="{{ $puede ? route('estanteria.titulo', $licencia->licenciaLecturaId) : route('tienda.show', $licencia->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" @class(['opacity-60 grayscale' => ! $puede]) /></a>
+                            @if (! $puede)<span class="insignia absolute left-1 top-1 bg-stone-800 text-white">Sin acceso</span>
+                            @elseif ($avance >= 100)<span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">Terminado</span>@endif
+                        </div>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $licencia->libroId) }}" class="hover:underline">{{ $licencia->libro->titulo }}</a></h3>
+                        @if ($licencia->libro->saga)<p class="text-xs text-tierra-oscura">{{ $licencia->libro->saga }} · tomo {{ $licencia->libro->numeroTomo }}</p>@endif
+                        <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" class="mt-2" />
+                        @if ($puede)
+                            <a href="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" class="boton-primario mt-2 w-full"><x-heroicon-o-book-open class="size-4" aria-hidden="true" />{{ $avance > 0 && $avance < 100 ? 'Continuar' : ($avance >= 100 ? 'Releer' : 'Leer ahora') }}<span class="sr-only"> {{ $licencia->libro->titulo }}</span></a>
+                        @else
+                            <p class="mt-2 text-xs text-stone-600">{{ $licencia->estado->codigo === EstadoLicencia::ACTIVA ? 'Esperando el pago de la factura.' : 'La licencia fue revocada.' }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
-    <section class="mt-8">
-        <h2 class="text-xl font-semibold">Favoritos y lista de espera</h2>
-        @forelse ($guardados as $guardado)
-            <article class="tarjeta mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                <div>
-                    <h3 class="font-semibold"><a href="{{ route('tienda.show', $guardado->libroId) }}" class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
-                    <p class="text-stone-600">{{ $guardado->tipo->nombre }} · {{ $guardado->libro->textoExistencias }}</p>
-                </div>
-                <form method="POST" action="{{ route('estanteria.quitar', $guardado->seguimientoLibroId) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="boton-secundario">Quitar<span class="sr-only"> {{ $guardado->libro->titulo }}</span></button>
-                </form>
-            </article>
-        @empty
+    <section class="mt-10" aria-labelledby="t-fisicos">
+        <h2 id="t-fisicos" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-book-open class="size-5 text-bosque-600" aria-hidden="true" />Libros físicos</h2>
+        @php $lineasFisicas = $fisicos->flatMap(fn ($o) => $o->detalles->map(fn ($d) => ['orden' => $o, 'detalle' => $d])); @endphp
+        @if ($lineasFisicas->isEmpty())
+            <p class="tarjeta mt-3 p-4 text-sm text-stone-600">Sus compras de libros impresos aparecen aquí desde que el pedido se confirma.</p>
+        @else
+            <ul class="estante mt-4">
+                @foreach ($lineasFisicas as ['orden' => $o, 'detalle' => $d])
+                    @php [$etiqueta, $ayuda] = $estadosFisico[$o->estado->codigo] ?? [$o->estado->nombre, '']; @endphp
+                    <li class="libro-estante group">
+                        <div class="relative">
+                            <a href="{{ route('tienda.show', $d->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$d->libro" /></a>
+                            <span class="insignia absolute left-1 top-1 bg-tierra-oscura text-white" title="{{ $ayuda }}">{{ $etiqueta }}</span>
+                        </div>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $d->libroId) }}" class="hover:underline">{{ $d->libro->titulo }}</a></h3>
+                        <p class="text-xs text-stone-600">{{ $d->cantidad }} {{ $d->cantidad === 1 ? 'ejemplar' : 'ejemplares' }} · {{ $o->numeroOrden }}</p>
+                        <a href="{{ route('pedidos.index') }}" class="boton-secundario mt-2 w-full">Ver pedido<span class="sr-only"> {{ $o->numeroOrden }}</span></a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    <section class="mt-10" aria-labelledby="t-guardados">
+        <h2 id="t-guardados" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-heart class="size-5 text-bosque-600" aria-hidden="true" />Favoritos y lista de espera</h2>
+        @if ($guardados->isEmpty())
             <p class="tarjeta mt-3 p-4 text-sm text-stone-600">No ha guardado libros. Use «Guardar en favoritos» en la ficha de un libro.</p>
-        @endforelse
+        @else
+            <ul class="estante mt-4">
+                @foreach ($guardados as $guardado)
+                    <li class="libro-estante group">
+                        <div class="relative">
+                            <a href="{{ route('tienda.show', $guardado->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$guardado->libro" /></a>
+                            <span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">{{ $guardado->tipo->nombre }}</span>
+                        </div>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $guardado->libroId) }}" class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
+                        <p class="text-xs text-stone-600">{{ $guardado->libro->textoExistencias }}</p>
+                        <form method="POST" action="{{ route('estanteria.quitar', $guardado->seguimientoLibroId) }}" class="mt-2"
+                              data-confirmar="¿Quitar «{{ $guardado->libro->titulo }}» de su estantería?" data-confirmar-boton="Sí, quitar" data-confirmar-tono="peligro">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="boton-secundario w-full">Quitar<span class="sr-only"> {{ $guardado->libro->titulo }}</span></button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
-    <section class="mt-8">
-        <h2 class="text-xl font-semibold">Mis facturas</h2>
+    <section class="mt-10" aria-labelledby="t-facturas">
+        <h2 id="t-facturas" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-document-text class="size-5 text-bosque-600" aria-hidden="true" />Mis facturas</h2>
         @forelse ($facturas as $factura)
             <article class="tarjeta mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <div>
-                    <h3 class="font-semibold">{{ $factura->numeroFactura }}</h3>
-                    <p class="text-stone-600">{{ $factura->fechaEmision->format('d/m/Y') }} · L {{ number_format($factura->total, 2) }}</p>
+                    <h3 class="font-semibold tabular-nums">{{ $factura->numeroFactura }}</h3>
+                    <p class="text-stone-600">{{ $factura->fechaEmision->format('d/m/Y') }} · <span class="tabular-nums text-tierra-oscura">L {{ number_format($factura->total, 2) }}</span></p>
                 </div>
                 <div class="flex items-center gap-3">
                     <x-estado-factura :estado="$factura->estado" />

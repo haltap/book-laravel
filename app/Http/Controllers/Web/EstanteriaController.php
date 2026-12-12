@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Licencia\AvanceLicenciaRequest;
+use App\Models\Catalogos\EstadoOrden;
+use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Catalogos\TipoSeguimiento;
 use App\Models\Cliente;
 use App\Models\Factura;
 use App\Models\Libro;
 use App\Models\LicenciaLectura;
+use App\Models\OrdenVenta;
 use App\Models\SeguimientoLibro;
 use App\Services\CarritoService;
 use App\Services\ComprasDigitales;
@@ -40,7 +43,15 @@ class EstanteriaController extends Controller
     {
         $clienteId = $this->cliente($request)->clienteId;
 
+        $enviados = array_map(EstadoOrden::idDe(...), [EstadoOrden::CONFIRMADA, EstadoOrden::FACTURADA, EstadoOrden::ENVIADA, EstadoOrden::ENTREGADA]);
+        $fisica = ModalidadLibro::idDe(ModalidadLibro::FISICA);
+        $fisicos = OrdenVenta::with(['estado', 'detalles' => fn ($d) => $d->where('modalidadLibroId', $fisica), 'detalles.libro'])
+            ->where('clienteId', $clienteId)->whereIn('estadoOrdenId', $enviados)
+            ->whereHas('detalles', fn ($d) => $d->where('modalidadLibroId', $fisica))
+            ->orderByDesc('ordenVentaId')->get();
+
         return view('estanteria.index', [
+            'fisicos' => $fisicos,
             'libros' => LicenciaLectura::with(['libro', 'estado', 'factura.estado'])
                 ->where('clienteId', $clienteId)->orderByDesc('licenciaLecturaId')->get(),
             'facturas' => Factura::with('estado')
@@ -61,7 +72,8 @@ class EstanteriaController extends Controller
         $f = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'estado' => ['nullable', 'in:nuevo,leyendo,terminado'],
-            'orden' => ['nullable', 'in:reciente,titulo,avance'],
+            'orden' => ['nullable', 'in:reciente,titulo,avance,saga'],
+            'saga' => ['nullable', 'string', 'max:120'],
         ]);
         $texto = $f['q'] ?? null;
 
@@ -69,6 +81,7 @@ class EstanteriaController extends Controller
             ->whereIn('licenciaLecturaId', $propias->values())
             ->when($texto, fn ($q, string $t) => $q->whereHas('libro', fn ($l) => Busqueda::aplicar($l, $t, ['titulo', 'saga'],
                 ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']])))
+            ->when($f['saga'] ?? null, fn ($q, string $saga) => $q->whereHas('libro', fn ($l) => $l->where('saga', $saga)))
             ->when($f['estado'] ?? null, fn ($q, string $e) => match ($e) {
                 'nuevo' => $q->where('porcentajeAvance', '<=', 0),
                 'leyendo' => $q->where('porcentajeAvance', '>', 0)->where('porcentajeAvance', '<', 100),
@@ -77,6 +90,8 @@ class EstanteriaController extends Controller
             ->tap(fn ($q) => match ($f['orden'] ?? 'reciente') {
                 'titulo' => $q->orderBy(Libro::select('titulo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
                 'avance' => $q->orderByDesc('porcentajeAvance'),
+                'saga' => $q->orderBy(Libro::select('saga')->whereColumn('libros.libroId', 'licenciasLectura.libroId'))
+                    ->orderBy(Libro::select('numeroTomo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
                 default => $q->orderByDesc('fechaUltimoAcceso'),
             })
             ->orderByDesc('licenciaLecturaId')->get();
@@ -84,6 +99,7 @@ class EstanteriaController extends Controller
         return view('estanteria.biblioteca', [
             'licencias' => $licencias,
             'total' => $propias->count(),
+            'sagas' => Libro::whereIn('libroId', $propias->keys())->whereNotNull('saga')->distinct()->orderBy('saga')->pluck('saga'),
             'filtros' => $f,
             'enCurso' => $this->digitales->enCurso($clienteId),
         ]);
@@ -127,7 +143,7 @@ class EstanteriaController extends Controller
 
     public function avance(AvanceLicenciaRequest $request, int $licencia): RedirectResponse|Response
     {
-        $this->licenciaPropia($request, $licencia);
+        abort_unless($this->licencias->puedeLeer($this->licenciaPropia($request, $licencia)), 403, 'La licencia no permite leer este libro.');
         $this->licencias->actualizarAvance($licencia, $request->validated());
         if ($request->expectsJson()) {
             return response()->noContent(); // el lector guarda solo, sin recargar

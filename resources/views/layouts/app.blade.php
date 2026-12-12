@@ -78,54 +78,70 @@
         @php
             $usuario = auth()->user();
             $enCarrito = $usuario ? app(\App\Services\CarritoService::class)->cantidad() : 0;
-            $secciones = [['tienda.index', 'tienda.*', 'Catálogo', 'book-open']];
+            $resumen = \App\Support\ResumenNavegacion::de($usuario);
+            $secciones = [['tienda.index', 'tienda.*', 'Catálogo', 'book-open', 0, '']];
             if ($usuario) {
-                $secciones[] = ['estanteria.biblioteca', ['estanteria.biblioteca', 'estanteria.titulo'], 'Biblioteca', 'building-library'];
-                $secciones[] = ['pedidos.index', 'pedidos.*', 'Pedidos', 'clipboard-document-list'];
-                $secciones[] = ['estanteria.index', ['estanteria.index', 'estanteria.factura'], 'Estantería', 'bookmark'];
+                $secciones[] = ['estanteria.biblioteca', ['estanteria.biblioteca', 'estanteria.titulo'], 'Biblioteca', 'building-library', 0, ''];
+                $secciones[] = ['pedidos.index', 'pedidos.*', 'Pedidos', 'clipboard-document-list', $resumen['porPagar'], 'por pagar'];
+                $secciones[] = ['estanteria.index', ['estanteria.index', 'estanteria.factura'], 'Estantería', 'bookmark', 0, ''];
             }
         @endphp
-        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-2">
-                <a href="{{ route('tienda.index') }}" class="mr-auto py-1 font-display text-2xl font-bold text-tinta sm:mr-4"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
+            <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+                <a href="{{ route('tienda.index') }}" class="py-1 font-display text-2xl font-bold text-tinta md:mr-4"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
-                {{-- En el teléfono las secciones bajan a su propia fila, deslizable. --}}
-                <nav aria-label="Tienda" class="order-last -mx-1 flex w-full justify-between gap-1 overflow-x-auto p-1 text-xs [scrollbar-width:none] sm:order-none sm:justify-start sm:text-sm sm:mr-auto sm:w-auto">
-                    @foreach ($secciones as [$ruta, $patron, $texto, $icono])
-                        <a href="{{ route($ruta) }}" @if (request()->routeIs(...(array) $patron)) aria-current="page" @endif class="enlace-nav max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-1">
+                <nav id="menu-principal" aria-label="Tienda" class="nav-cliente" data-menu-panel>
+                    @foreach ($secciones as [$ruta, $patron, $texto, $icono, $cuenta, $cuentaTexto])
+                        <a href="{{ route($ruta) }}" @if (request()->routeIs(...(array) $patron)) aria-current="page" @endif class="enlace-nav">
                             <x-dynamic-component :component="'heroicon-o-'.$icono" class="size-5" aria-hidden="true" />{{ $texto }}
+                            @if ($cuenta > 0)<span class="contador-nav contador-nav-aviso">{{ $cuenta }}<span class="sr-only"> {{ $cuentaTexto }}</span></span>@endif
                         </a>
                     @endforeach
+                    @auth
+                        {{-- Solo en el panel móvil: las acciones de cuenta caben mejor aquí que en la barra. --}}
+                        <div class="nav-cliente-extra">
+                            <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="enlace-nav"><x-heroicon-o-user-circle class="size-5" aria-hidden="true" />Mi cuenta</a>
+                            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="enlace-nav w-full"><x-heroicon-o-arrow-right-start-on-rectangle class="size-5" aria-hidden="true" />Cerrar sesión</button></form>
+                        </div>
+                    @endauth
                 </nav>
 
-                <div class="flex items-center gap-1">
+                <div class="ml-auto flex items-center gap-1">
                     <x-selector-tema />
                     @auth
-                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono aria-[current=page]:bg-bosque-100" title="Mi cuenta">
+                        <a href="{{ route('estanteria.index') }}#t-guardados" class="boton-icono relative" title="Favoritos y lista de espera" aria-label="Favoritos y lista de espera{{ $resumen['guardados'] ? ': '.$resumen['guardados'] : '' }}">
+                            <x-heroicon-o-heart class="size-6" aria-hidden="true" />
+                            @if ($resumen['guardados'] > 0)<span class="contador-nav absolute -right-0.5 -top-0.5" aria-hidden="true">{{ $resumen['guardados'] }}</span>@endif
+                        </a>
+                        <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono max-md:hidden" title="Mi cuenta" aria-label="Mi cuenta">
                             @if ($usuario->foto)
-                                <img src="{{ route('perfil.foto') }}" alt="" class="size-7 rounded-full object-cover">
+                                <img src="{{ route('perfil.foto') }}" alt="" width="32" height="32" class="size-8 shrink-0 rounded-full object-cover ring-2 ring-bosque-300">
                             @else
                                 <x-heroicon-o-user-circle class="size-6" aria-hidden="true" />
                             @endif
-                            <span class="sr-only">Mi cuenta</span>
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="boton-icono" title="Iniciar sesión"><x-heroicon-o-user-circle class="size-6" aria-hidden="true" /><span class="sr-only">Iniciar sesión</span></a>
+                        <a href="{{ route('login') }}" class="boton-icono" title="Iniciar sesión" aria-label="Iniciar sesión"><x-heroicon-o-user-circle class="size-6" aria-hidden="true" /></a>
                     @endauth
 
-                    <a href="{{ $usuario ? route('carrito.index') : route('login') }}" data-abrir-carrito aria-haspopup="dialog" class="boton-icono relative" title="Carrito">
+                    <a href="{{ $usuario ? route('carrito.index') : route('login') }}" data-abrir-carrito aria-haspopup="dialog" class="boton-icono relative" title="Carrito de compras">
                         <x-heroicon-o-shopping-bag class="size-6" aria-hidden="true" />
                         <span class="sr-only">Abrir carrito, artículos:</span>
-                        <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-bosque-300 px-1 text-xs font-bold text-tinta ring-2 ring-white">{{ $enCarrito }}</span>
+                        <span data-carrito-badge @if ($enCarrito === 0) hidden @endif class="contador-nav absolute -right-0.5 -top-0.5">{{ $enCarrito }}</span>
                     </a>
 
                     @auth
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" class="max-md:hidden">
                             @csrf
-                            <button type="submit" class="boton-icono" title="Cerrar sesión"><x-heroicon-o-arrow-right-start-on-rectangle class="size-6" aria-hidden="true" /><span class="sr-only">Cerrar sesión</span></button>
+                            <button type="submit" class="boton-icono" title="Cerrar sesión" aria-label="Cerrar sesión"><x-heroicon-o-arrow-right-start-on-rectangle class="size-6" aria-hidden="true" /></button>
                         </form>
+                        <button type="button" class="boton-icono md:hidden" data-menu-boton aria-expanded="false" aria-controls="menu-principal" title="Menú">
+                            <x-heroicon-o-bars-3 class="size-6" data-icono-abrir aria-hidden="true" />
+                            <x-heroicon-o-x-mark class="size-6" data-icono-cerrar hidden aria-hidden="true" />
+                            <span class="sr-only">Abrir o cerrar el menú</span>
+                        </button>
                     @else
-                        <a href="{{ route('registro') }}" class="boton-primario">Registrarse</a>
+                        <a href="{{ route('registro') }}" class="boton-primario ml-1">Registrarse</a>
                     @endauth
                 </div>
             </div>

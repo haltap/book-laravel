@@ -244,3 +244,39 @@ document.querySelectorAll('form[data-efectivo]').forEach(form => {
         if (campo.value.trim() === '' || recibido < total) { e.preventDefault(); campo.setAttribute('aria-invalid', 'true'); campo.focus(); actualizar(); }
     });
 });
+
+// Mis pedidos: contraer cada pedido (o todos) para listas largas; la elección global se recuerda en este navegador.
+(() => {
+    const tarjetas = [...document.querySelectorAll('article[aria-labelledby^="pedido-"]')];
+    if (!tarjetas.length) return;
+    const clave = 'book-pedidos-compacto';
+    const todos = document.querySelector('[data-pedidos-todos]');
+    const poner = (tarjeta, contraer) => {
+        const boton = tarjeta.querySelector('[data-pedido-alternar]');
+        tarjeta.querySelector('[data-pedido-cuerpo]').hidden = contraer;
+        tarjeta.querySelector('[data-pedido-detalle]').hidden = contraer;
+        const resumen = tarjeta.querySelector('[data-pedido-resumen]');
+        resumen.hidden = !contraer;
+        resumen.classList.toggle('hidden', !contraer);
+        boton.setAttribute('aria-expanded', String(!contraer));
+        boton.querySelector('svg').classList.toggle('rotate-180', contraer);
+        boton.querySelector('[data-pedido-alternar-texto]').textContent = `${contraer ? 'Expandir' : 'Contraer'} el pedido ${tarjeta.querySelector('h2').firstChild.textContent.trim()}`;
+    };
+    const estadoGlobal = (contraer) => {
+        if (!todos) return;
+        todos.setAttribute('aria-pressed', String(contraer));
+        todos.querySelector('[data-pedidos-todos-texto]').textContent = contraer ? 'Expandir todos' : 'Contraer todos';
+        todos.querySelector('[data-icono-contraer]').toggleAttribute('hidden', contraer);
+        todos.querySelector('[data-icono-expandir]').toggleAttribute('hidden', !contraer);
+    };
+    tarjetas.forEach(t => t.querySelector('[data-pedido-alternar]').addEventListener('click', e => poner(t, e.currentTarget.getAttribute('aria-expanded') === 'true')));
+    todos?.addEventListener('click', () => {
+        const contraer = todos.getAttribute('aria-pressed') !== 'true';
+        tarjetas.forEach(t => poner(t, contraer));
+        estadoGlobal(contraer);
+        try { localStorage.setItem(clave, contraer ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+    });
+    let guardado = false;
+    try { guardado = localStorage.getItem(clave) === '1'; } catch (e) { /* sin almacenamiento */ }
+    if (guardado) { tarjetas.forEach(t => poner(t, true)); estadoGlobal(true); }
+})();

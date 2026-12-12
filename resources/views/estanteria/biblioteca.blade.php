@@ -20,7 +20,7 @@
     @endif
 
     @if ($total > 0)
-        <form method="GET" action="{{ route('estanteria.biblioteca') }}" role="search" aria-label="Buscar en mi biblioteca" class="tarjeta mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
+        <form method="GET" action="{{ route('estanteria.biblioteca') }}" role="search" aria-label="Buscar en mi biblioteca" class="tarjeta mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
             <div>
                 <label for="q" class="etiqueta">Buscar</label>
                 <input id="q" type="search" name="q" value="{{ $filtros['q'] ?? '' }}" maxlength="100" placeholder="Título o autor" class="campo">
@@ -35,9 +35,18 @@
                 </select>
             </div>
             <div>
+                <label for="saga" class="etiqueta">Saga o serie</label>
+                <select id="saga" name="saga" class="campo" @disabled($sagas->isEmpty())>
+                    <option value="">{{ $sagas->isEmpty() ? 'Sin sagas' : 'Todas' }}</option>
+                    @foreach ($sagas as $saga)
+                        <option value="{{ $saga }}" @selected(($filtros['saga'] ?? '') === $saga)>{{ $saga }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
                 <label for="orden" class="etiqueta">Ordenar por</label>
                 <select id="orden" name="orden" class="campo">
-                    @foreach (['reciente' => 'Leídos recientemente', 'titulo' => 'Título A–Z', 'avance' => 'Mayor avance'] as $valor => $texto)
+                    @foreach (['reciente' => 'Leídos recientemente', 'titulo' => 'Título A–Z', 'avance' => 'Mayor avance', 'saga' => 'Saga y tomo'] as $valor => $texto)
                         <option value="{{ $valor }}" @selected(($filtros['orden'] ?? 'reciente') === $valor)>{{ $texto }}</option>
                     @endforeach
                 </select>
@@ -67,13 +76,17 @@
         <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
             @foreach ($licencias as $licencia)
                 <li class="group tarjeta flex flex-col p-3 transition duration-200 hover:-translate-y-1 hover:border-bosque-300 hover:shadow-lg">
-                    <a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" /></a>
+                    <div class="relative">
+                        <a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" /></a>
+                        @if ((float) $licencia->porcentajeAvance >= 100)<span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">Terminado</span>@endif
+                    </div>
                     <h2 class="mt-3 text-base font-semibold leading-snug"><a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" class="hover:underline">{{ $licencia->libro->titulo }}</a></h2>
                     <p class="text-sm text-stone-600">{{ $licencia->libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
+                    @if ($licencia->libro->saga)<p class="text-xs text-tierra-oscura">{{ $licencia->libro->saga }} · tomo {{ $licencia->libro->numeroTomo }}</p>@endif
                     <div class="mt-auto pt-3">
                         <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" />
                         <a href="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" class="boton-primario mt-2 w-full">
-                            <x-heroicon-o-book-open class="size-4" aria-hidden="true" />{{ (float) $licencia->porcentajeAvance > 0 ? 'Continuar' : 'Leer' }}<span class="sr-only"> {{ $licencia->libro->titulo }}</span>
+                            <x-heroicon-o-book-open class="size-4" aria-hidden="true" />{{ (float) $licencia->porcentajeAvance >= 100 ? 'Releer' : ((float) $licencia->porcentajeAvance > 0 ? 'Continuar' : 'Leer ahora') }}<span class="sr-only"> {{ $licencia->libro->titulo }}</span>
                         </a>
                     </div>
                 </li>

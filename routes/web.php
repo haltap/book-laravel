@@ -74,6 +74,7 @@ Route::middleware(['auth', SoloCliente::class, 'verified'])->group(function () {
     Route::patch('/carrito/{linea}', [CarritoController::class, 'cambiar'])->name('carrito.cambiar');
     Route::post('/carrito/pedido', [CarritoController::class, 'comprar'])->name('carrito.comprar');
     Route::get('/mis-pedidos', [CarritoController::class, 'pedidos'])->name('pedidos.index');
+    Route::post('/mis-pedidos/{orden}/cancelar', [CarritoController::class, 'cancelar'])->whereNumber('orden')->middleware('throttle:10,1')->name('pedidos.cancelar');
     Route::get('/pagar/{orden}', [PagoController::class, 'show'])->whereNumber('orden')->name('pago.show');
     Route::post('/pagar/{orden}', [PagoController::class, 'store'])->whereNumber('orden')->middleware('throttle:10,1')->name('pago.store');
 
