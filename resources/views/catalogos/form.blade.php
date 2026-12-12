@@ -9,11 +9,15 @@
 @section('title', $titulo)
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
-    <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $titulo }}</h1>
+    <div class="mx-auto max-w-3xl">
+    <header class="text-center">
+        <nav aria-label="Ruta" class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $titulo }}</h1>
+        <p class="mt-1 text-sm text-stone-600">Los campos con <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+    </header>
 
     @if ($errors->any())
-        <x-aviso tipo="error" class="mt-4 max-w-3xl">
+        <x-aviso tipo="error" class="mt-4">
             <p class="font-semibold">Revise {{ $errors->count() === 1 ? 'este dato' : 'estos '.$errors->count().' datos' }} antes de guardar:</p>
             <ul class="mt-1 list-disc pl-5">
                 @foreach ($errors->all() as $mensaje)<li>{{ $mensaje }}</li>@endforeach
@@ -21,7 +25,7 @@
         </x-aviso>
     @endif
 
-    <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta mt-4 grid max-w-3xl gap-4 p-5 sm:grid-cols-2"
+    <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta mt-4 grid gap-x-5 gap-y-5 p-5 sm:grid-cols-2 sm:p-8"
           action="{{ $registro ? route($catalogo->clave().'.update', $registro->getKey()) : route($catalogo->clave().'.store') }}">
         @csrf
         @if ($registro) @method('PUT') @endif
@@ -53,7 +57,7 @@
                 @endif
 
                 @if ($tipo === 'select')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
+                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @if (count($campo['opciones']) > 8) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
                             @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                         <option value="">Seleccione…</option>
                         @foreach ($campo['opciones'] as $id => $texto)
@@ -61,13 +65,13 @@
                         @endforeach
                     </select>
                 @elseif ($tipo === 'multiple')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}[]" class="campo" multiple size="7" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
+                    <select id="{{ $nombre }}" name="{{ $nombre }}[]" class="campo" multiple size="7" @if (count($campo['opciones']) > 8) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                         @foreach ($campo['opciones'] as $id => $texto)
                             <option value="{{ $id }}" @selected(in_array($id, array_map('intval', (array) $valor), true))>{{ $texto }}</option>
                         @endforeach
                     </select>
                 @elseif ($tipo === 'chips')
-                    <div role="group" aria-labelledby="etiqueta-{{ $nombre }}" class="mt-1 flex flex-wrap gap-2">
+                    <div role="group" aria-labelledby="etiqueta-{{ $nombre }}" class="mt-1 flex flex-wrap gap-2" @if (count($campo['opciones']) > 10) data-buscable-pastillas="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif>
                         <input type="hidden" name="{{ $nombre }}[]" value="">
                         @forelse ($campo['opciones'] as $id => $texto)
                             <label class="chip-opcion">
@@ -110,9 +114,10 @@
             </div>
         @endforeach
 
-        <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
-            <button type="submit" class="boton-primario" data-una-vez-texto="Guardando…"><x-heroicon-o-check class="size-4" aria-hidden="true" />Guardar</button>
-            <a href="{{ $volver }}" class="boton-secundario">Cancelar</a>
+        <div class="flex flex-col-reverse items-stretch gap-2 border-t border-stone-200 pt-5 sm:col-span-2 sm:flex-row sm:justify-center">
+            <a href="{{ $volver }}" class="boton-secundario justify-center sm:min-w-32">Cancelar</a>
+            <button type="submit" class="boton-primario justify-center sm:min-w-40" data-una-vez-texto="Guardando…"><x-heroicon-o-check class="size-4" aria-hidden="true" />Guardar</button>
         </div>
     </form>
+    </div>
 @endsection

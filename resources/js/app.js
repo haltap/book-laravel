@@ -4,6 +4,7 @@ import { iniciarSplash } from './splash';
 import { iniciarMinicarrito } from './minicarrito';
 import { iniciarConfirmacion } from './confirmacion';
 import { iniciarTema } from './tema';
+import { iniciarBuscadores } from './buscador-opciones';
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -19,6 +20,7 @@ document.addEventListener('click', event => {
 // Confirmación con modal propio antes de acciones destructivas (data-confirmar) y cierre de avisos.
 iniciarConfirmacion();
 iniciarTema();
+iniciarBuscadores();
 
 // Va antes del bloqueo «Procesando…»: el panel envía sus formularios sin recargar.
 iniciarMinicarrito();

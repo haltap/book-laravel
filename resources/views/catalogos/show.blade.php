@@ -3,6 +3,7 @@
 @section('title', $catalogo->nombre($registro))
 
 @section('content')
+<div class="mx-auto max-w-3xl">
     @php $imagen = $catalogo->imagen($registro); $relacionados = $catalogo->relacionados($registro); @endphp
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
     <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $catalogo->nombre($registro) }}</h1>
@@ -87,4 +88,5 @@
         </form>
         @endif
     </div>
+</div>
 @endsection
