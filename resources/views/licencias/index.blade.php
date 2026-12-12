@@ -10,7 +10,7 @@
 
 <div class="mt-6">
 <x-barra-filtros :action="route('licencias.index')" region="licencias-region" etiqueta="Buscar licencias" ayuda="Licencia, cliente, libro, ISBN o factura" :filtros="$filtros" :span="8"
-    :ordenes="\App\Queries\LicenciaQuery::ORDENES">
+    :ordenes="\App\Queries\LicenciaQuery::ORDENES" :por-pagina="false">
     <x-filtro name="estado" label="Estado" vacio="Todos" :valor="$filtros['estado'] ?? ''" :opciones="$estados->pluck('nombre', 'codigo')" />
     <x-filtro name="etapa" label="Lectura" vacio="Todos" :valor="$filtros['etapa'] ?? ''" :opciones="$etapas" />
     <x-filtro name="fecha_desde" label="Activada desde" tipo="date" :valor="$filtros['fecha_desde'] ?? ''" />

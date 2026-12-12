@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Licencia\AvanceLicenciaRequest;
 use App\Http\Requests\Licencia\IndexLicenciaRequest;
 use App\Http\Requests\Licencia\OtorgarLicenciaRequest;
-use App\Http\Requests\ListadoRequest;
 use App\Models\Catalogos\EstadoLicencia;
 use App\Models\LicenciaLectura;
 use App\Queries\LicenciaQuery;
@@ -35,7 +34,6 @@ class LicenciaController extends Controller
             'filtros' => $request->validated(),
             'estados' => EstadoLicencia::activos()->orderBy('estadoLicenciaId')->get(),
             'etapas' => IndexLicenciaRequest::ETAPAS,
-            'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }
 

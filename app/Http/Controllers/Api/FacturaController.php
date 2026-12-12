@@ -7,6 +7,7 @@ use App\Http\Requests\Factura\ActualizarFacturaRequest;
 use App\Http\Requests\Factura\AnularFacturaRequest;
 use App\Http\Requests\Factura\EmitirFacturaRequest;
 use App\Http\Requests\Factura\IndexFacturaRequest;
+use App\Http\Requests\Factura\PagarFacturaRequest;
 use App\Http\Resources\FacturaResource;
 use App\Models\Factura;
 use App\Queries\FacturaQuery;
@@ -45,9 +46,9 @@ class FacturaController extends Controller
     }
 
     /** POST /api/facturas/{factura}/pagar */
-    public function pagar(int $factura): FacturaResource
+    public function pagar(PagarFacturaRequest $request, int $factura): FacturaResource
     {
-        return new FacturaResource($this->servicio->pagar($factura));
+        return new FacturaResource($this->servicio->pagar($factura, $request->validated('montoRecibido')));
     }
 
     /** POST /api/facturas/{factura}/anular  {"motivoAnulacion": "..."} */

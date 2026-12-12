@@ -192,7 +192,7 @@ class FacturaApiTest extends TestCase
             ->assertJsonPath('data.rtnIdentidadCliente', '08011990123456')
             ->assertJsonPath('data.total', '1403.00');
 
-        $this->postJson("/api/facturas/{$facturaId}/pagar")->assertOk();
+        $this->postJson("/api/facturas/{$facturaId}/pagar", ['montoRecibido' => 999999])->assertOk();
         $this->putJson("/api/facturas/{$facturaId}", ['metodoPagoId' => MetodoPago::idDe(MetodoPago::TARJETA)])
             ->assertUnprocessable()->assertJsonValidationErrors(['estado']);
     }

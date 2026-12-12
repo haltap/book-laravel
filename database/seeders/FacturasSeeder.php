@@ -52,7 +52,7 @@ class FacturasSeeder extends Seeder
                 continue;
             }
 
-            $facturas->pagar($factura->facturaId);
+            $facturas->pagar($factura->facturaId, (float) $factura->total);
             DB::table('facturas')->where('facturaId', $factura->facturaId)->update(['fechaPago' => $emision->copy()->addHours(3)]);
             DB::table('licenciasLectura')->where('facturaId', $factura->facturaId)->update(['fechaActivacion' => $emision->copy()->addHours(3)]);
 

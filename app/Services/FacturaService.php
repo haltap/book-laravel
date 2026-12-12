@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Catalogos\EstadoFactura;
 use App\Models\Catalogos\EstadoNotificacion;
 use App\Models\Catalogos\EstadoOrden;
+use App\Models\Catalogos\MetodoPago;
 use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Factura;
 use App\Models\OrdenVenta;
@@ -110,11 +111,28 @@ class FacturaService
         });
     }
 
-    public function pagar(int $facturaId): Factura
+    /**
+     * Marca la factura pagada. Si el método es EFECTIVO hay que indicar el efectivo recibido y debe cubrir
+     * el total (el cambio es la diferencia); con otros métodos ese dato no aplica y se ignora.
+     */
+    public function pagar(int $facturaId, string|float|null $montoRecibido = null): Factura
     {
-        return DB::transaction(function () use ($facturaId) {
+        return DB::transaction(function () use ($facturaId, $montoRecibido) {
             $factura = Factura::with(['estado', 'orden', 'detalles.modalidad'])->lockForUpdate()->findOrFail($facturaId);
             $this->exigirEstado($factura, [EstadoFactura::EMITIDA], 'Solo se puede pagar una factura emitida.');
+            $factura->loadMissing('metodoPago');
+
+            if ($factura->metodoPago->codigo === MetodoPago::EFECTIVO) {
+                if ($montoRecibido === null || $montoRecibido === '') {
+                    throw ValidationException::withMessages(['montoRecibido' => 'Indique el efectivo recibido para registrar el pago en efectivo.']);
+                }
+                $recibido = round((float) $montoRecibido, 2);
+                $total = round((float) $factura->total, 2);
+                if ($recibido < $total) {
+                    throw ValidationException::withMessages(['montoRecibido' => 'El efectivo recibido (L '.number_format($recibido, 2).') no cubre el total de L '.number_format($total, 2).'.']);
+                }
+                $factura->montoRecibido = $recibido;
+            }
 
             $factura->estadoFacturaId = EstadoFactura::idDe(EstadoFactura::PAGADA);
             $factura->fechaPago = now();

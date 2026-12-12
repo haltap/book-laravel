@@ -225,3 +225,22 @@ document.addEventListener('click', event => {
     }
     document.addEventListener('click', e => { if (desplegable?.open && !desplegable.contains(e.target) && window.matchMedia('(min-width: 1280px)').matches) desplegable.open = false; });
 })();
+
+// Cobro en efectivo: calcula el cambio y avisa si el efectivo no alcanza.
+document.querySelectorAll('form[data-efectivo]').forEach(form => {
+    const total = Number(form.dataset.total);
+    const campo = form.elements.montoRecibido;
+    const cambio = form.querySelector('[data-cambio]');
+    const dinero = n => 'L ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const actualizar = () => {
+        const recibido = Number(campo.value.replace(/[^0-9.]/g, ''));
+        const falta = campo.value.trim() !== '' && recibido < total;
+        cambio.textContent = falta ? `Faltan ${dinero(total - recibido)}` : dinero(Math.max(recibido - total, 0));
+        cambio.classList.toggle('text-red-700', falta);
+    };
+    campo.addEventListener('input', actualizar);
+    form.addEventListener('submit', e => {
+        const recibido = Number(campo.value.replace(/[^0-9.]/g, ''));
+        if (campo.value.trim() === '' || recibido < total) { e.preventDefault(); campo.setAttribute('aria-invalid', 'true'); campo.focus(); actualizar(); }
+    });
+});

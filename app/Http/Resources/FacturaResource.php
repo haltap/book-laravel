@@ -27,6 +27,8 @@ class FacturaResource extends JsonResource
             'impuesto' => $this->impuesto,
             'total' => $this->total,
             'fechaPago' => $this->fechaPago?->toIso8601String(),
+            'montoRecibido' => $this->montoRecibido,
+            'cambio' => $this->montoRecibido === null ? null : number_format((float) $this->montoRecibido - (float) $this->total, 2, '.', ''),
             'fechaAnulacion' => $this->fechaAnulacion?->toIso8601String(),
             'motivoAnulacion' => $this->motivoAnulacion,
             'detalles' => $this->whenLoaded('detalles', fn () => $this->detalles->map(fn ($d) => [

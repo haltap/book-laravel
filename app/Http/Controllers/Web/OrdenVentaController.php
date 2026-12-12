@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ListadoRequest;
 use App\Http\Requests\OrdenVenta\CambiarEstadoOrdenRequest;
 use App\Http\Requests\OrdenVenta\GuardarOrdenVentaRequest;
 use App\Http\Requests\OrdenVenta\IndexOrdenVentaRequest;
@@ -38,7 +37,6 @@ class OrdenVentaController extends Controller
             'filtros' => $request->validated(),
             'estados' => EstadoOrden::activos()->orderBy('estadoOrdenId')->get(),
             'modalidades' => ModalidadLibro::activos()->orderBy('modalidadLibroId')->get(),
-            'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }
 

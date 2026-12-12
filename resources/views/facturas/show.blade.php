@@ -5,6 +5,7 @@
 @section('title', "Factura {$factura->numeroFactura}")
 
 @section('content')
+    @php $esEfectivo = $factura->metodoPago->codigo === 'EFECTIVO'; @endphp
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('facturas') }}" class="hover:underline">Facturación</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h1 class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
@@ -13,11 +14,15 @@
         <div class="flex flex-wrap gap-2">
             @if ($factura->estado->codigo === EstadoFactura::EMITIDA)
                 <a href="{{ route('facturas.edit', $factura->facturaId) }}" class="boton-secundario">Corregir</a>
-                <form method="POST" action="{{ route('facturas.pagar', $factura->facturaId) }}"
-                      data-confirmar="¿Registrar el pago de L {{ number_format($factura->total, 2) }}? Se activarán las licencias de los libros digitales.">
-                    @csrf
-                    <button type="submit" class="boton-primario">Registrar pago</button>
-                </form>
+                @unless ($esEfectivo)
+                    <form method="POST" action="{{ route('facturas.pagar', $factura->facturaId) }}"
+                          data-confirmar="¿Registrar el pago de L {{ number_format($factura->total, 2) }}? Se activarán las licencias de los libros digitales.">
+                        @csrf
+                        <button type="submit" class="boton-primario">Registrar pago</button>
+                    </form>
+                @else
+                    <a href="#cobro-efectivo" class="boton-primario">Cobrar en efectivo</a>
+                @endunless
             @endif
             @if ($factura->estado->codigo === EstadoFactura::ANULADA)
                 <form method="POST" action="{{ route('facturas.destroy', $factura->facturaId) }}"
@@ -37,10 +42,35 @@
         <div><dt class="text-stone-500">Método de pago</dt><dd class="font-medium">{{ $factura->metodoPago->nombre }}</dd></div>
         <div><dt class="text-stone-500">Emisión</dt><dd class="font-medium">{{ $factura->fechaEmision->format('d/m/Y H:i') }}</dd></div>
         <div><dt class="text-stone-500">Pago</dt><dd class="font-medium">{{ $factura->fechaPago?->format('d/m/Y H:i') ?? '—' }}</dd></div>
+        @if ($factura->montoRecibido !== null)
+            <div><dt class="text-stone-500">Efectivo recibido</dt><dd class="font-medium tabular-nums">L {{ number_format($factura->montoRecibido, 2) }}</dd></div>
+            <div><dt class="text-stone-500">Cambio entregado</dt><dd class="font-medium tabular-nums">L {{ number_format($factura->montoRecibido - $factura->total, 2) }}</dd></div>
+        @endif
         @if ($factura->fechaAnulacion)
             <div class="sm:col-span-2"><dt class="text-stone-500">Anulada el {{ $factura->fechaAnulacion->format('d/m/Y H:i') }}</dt><dd class="font-medium">{{ $factura->motivoAnulacion }}</dd></div>
         @endif
     </dl>
+
+    @if ($esEfectivo && $factura->estado->codigo === EstadoFactura::EMITIDA)
+        <section id="cobro-efectivo" class="tarjeta mt-6 scroll-mt-24 border-l-4 border-l-tierra p-5" aria-labelledby="t-cobro">
+            <h2 id="t-cobro" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-banknotes class="size-6 text-tierra" aria-hidden="true" />Cobro en efectivo</h2>
+            <p class="mt-1 text-sm text-stone-600">Escriba el efectivo que entregó el cliente. Debe cubrir el total de <strong class="tabular-nums">L {{ number_format($factura->total, 2) }}</strong>; el cambio se calcula solo.</p>
+            <form method="POST" action="{{ route('facturas.pagar', $factura->facturaId) }}" novalidate data-efectivo data-total="{{ $factura->total }}" class="mt-4 grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+                @csrf
+                <div>
+                    <label for="montoRecibido" class="etiqueta">Efectivo recibido (L) <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span></label>
+                    <input id="montoRecibido" name="montoRecibido" type="text" inputmode="decimal" autocomplete="off" value="{{ old('montoRecibido') }}" placeholder="{{ number_format($factura->total, 2, '.', '') }}" class="campo tabular-nums" required
+                           @error('montoRecibido') aria-invalid="true" aria-describedby="error-monto" @enderror>
+                    @error('montoRecibido')<p id="error-monto" class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <span class="etiqueta">Cambio a entregar</span>
+                    <p class="rounded-lg bg-bosque-50 px-3 py-2 text-lg font-semibold tabular-nums" data-cambio role="status" aria-live="polite">L 0.00</p>
+                </div>
+                <button type="submit" class="boton-primario">Registrar pago</button>
+            </form>
+        </section>
+    @endif
 
     <div class="tarjeta mt-6 overflow-x-auto">
         <table class="min-w-full divide-y divide-stone-200 text-sm">

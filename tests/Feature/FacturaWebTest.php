@@ -48,7 +48,7 @@ class FacturaWebTest extends TestCase
         $factura = Factura::latest('facturaId')->firstOrFail();
         $this->get("/facturas/{$factura->facturaId}")->assertOk()->assertSee($factura->numeroFactura)->assertSee('ISV (15 %)');
 
-        $this->post("/facturas/{$factura->facturaId}/pagar")->assertRedirect("/facturas/{$factura->facturaId}");
+        $this->post("/facturas/{$factura->facturaId}/pagar", ['montoRecibido' => '99999'])->assertRedirect("/facturas/{$factura->facturaId}");
         $this->assertSame(EstadoFactura::PAGADA, $factura->fresh()->estado->codigo);
 
         $this->from("/facturas/{$factura->facturaId}")->post("/facturas/{$factura->facturaId}/anular", ['motivoAnulacion' => ''])

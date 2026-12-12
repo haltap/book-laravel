@@ -50,7 +50,7 @@ class LicenciasSeeder extends Seeder
 
             $ordenes->cambiarEstado($orden->ordenVentaId, EstadoOrden::CONFIRMADA);
             $factura = $facturas->emitir(['ordenVentaId' => $orden->ordenVentaId, 'metodoPagoId' => $tarjeta]);
-            $facturas->pagar($factura->facturaId);
+            $facturas->pagar($factura->facturaId, (float) $factura->total);
             if ($n % 2 === 0) {
                 $ordenes->cambiarEstado($orden->ordenVentaId, EstadoOrden::ENTREGADA);
             }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ListadoRequest;
 use App\Http\Requests\Seguimiento\GuardarSeguimientoRequest;
 use App\Http\Requests\Seguimiento\IndexSeguimientoRequest;
 use App\Models\Catalogos\EstadoNotificacion;
@@ -40,7 +39,6 @@ class SeguimientoController extends Controller
             'indicadores' => $consulta->indicadores(),
             'rankingEspera' => $consulta->rankingEspera(),
             'masFavoritos' => $consulta->masFavoritos(),
-            'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }
 

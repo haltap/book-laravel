@@ -10,7 +10,7 @@
 
 <div class="mt-6">
 <x-barra-filtros :action="route('facturas.index')" region="facturas-region" etiqueta="Buscar facturas" ayuda="Número, cliente, RTN u orden" :filtros="$filtros" :span="8"
-    :ordenes="\App\Queries\FacturaQuery::ORDENES">
+    :ordenes="\App\Queries\FacturaQuery::ORDENES" :por-pagina="false">
     <x-filtro name="estado" label="Estado" vacio="Todos" :valor="$filtros['estado'] ?? ''" :opciones="$estados->pluck('nombre', 'codigo')" />
     <x-filtro name="metodo_pago" label="Método de pago" vacio="Todos" :valor="$filtros['metodo_pago'] ?? ''" :opciones="$metodos->pluck('nombre', 'codigo')" />
     <x-filtro name="fecha_desde" label="Desde" tipo="date" :valor="$filtros['fecha_desde'] ?? ''" />

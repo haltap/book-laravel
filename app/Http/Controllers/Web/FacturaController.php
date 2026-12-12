@@ -7,7 +7,7 @@ use App\Http\Requests\Factura\ActualizarFacturaRequest;
 use App\Http\Requests\Factura\AnularFacturaRequest;
 use App\Http\Requests\Factura\EmitirFacturaRequest;
 use App\Http\Requests\Factura\IndexFacturaRequest;
-use App\Http\Requests\ListadoRequest;
+use App\Http\Requests\Factura\PagarFacturaRequest;
 use App\Models\Catalogos\EstadoFactura;
 use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\MetodoPago;
@@ -38,7 +38,6 @@ class FacturaController extends Controller
             'filtros' => $request->validated(),
             'estados' => EstadoFactura::activos()->orderBy('estadoFacturaId')->get(),
             'metodos' => MetodoPago::activos()->orderBy('metodoPagoId')->get(),
-            'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }
 
@@ -94,9 +93,9 @@ class FacturaController extends Controller
             ->with('status', "Factura {$factura->numeroFactura} actualizada.");
     }
 
-    public function pagar(int $factura): RedirectResponse
+    public function pagar(PagarFacturaRequest $request, int $factura): RedirectResponse
     {
-        $factura = $this->servicio->pagar($factura);
+        $factura = $this->servicio->pagar($factura, $request->validated('montoRecibido'));
         $licencias = $factura->licencias->count();
 
         return redirect()->route('facturas.show', $factura->facturaId)

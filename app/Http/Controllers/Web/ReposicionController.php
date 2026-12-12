@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ListadoRequest;
 use App\Http\Requests\Reposicion\GuardarReposicionRequest;
 use App\Http\Requests\Reposicion\IndexReposicionRequest;
 use App\Models\Catalogos\EstadoRegistro;
@@ -35,7 +34,6 @@ class ReposicionController extends Controller
             'filtros' => $request->validated(),
             'estados' => EstadoReposicion::activos()->orderBy('estadoReposicionId')->get(),
             'proveedores' => Proveedor::orderBy('razonSocial')->get(['proveedorId', 'razonSocial']),
-            'porPagina' => ListadoRequest::POR_PAGINA,
         ]);
     }
 

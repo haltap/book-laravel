@@ -23,7 +23,7 @@ class Factura extends ModelBase
     protected $fillable = [
         'ordenVentaId', 'nombreCliente', 'rtnIdentidadCliente', 'fechaEmision',
         'subtotal', 'descuento', 'tasaImpuesto', 'metodoPagoId', 'estadoFacturaId',
-        'fechaPago', 'fechaAnulacion', 'motivoAnulacion',
+        'fechaPago', 'montoRecibido', 'fechaAnulacion', 'motivoAnulacion',
     ];
 
     protected function casts(): array
@@ -34,6 +34,7 @@ class Factura extends ModelBase
             'fechaAnulacion' => 'datetime',
             'subtotal' => 'decimal:2',
             'descuento' => 'decimal:2',
+            'montoRecibido' => 'decimal:2',
             'tasaImpuesto' => 'decimal:2',
             'impuesto' => 'decimal:2',
             'total' => 'decimal:2',
