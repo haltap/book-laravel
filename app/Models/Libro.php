@@ -23,7 +23,7 @@ class Libro extends ModelBase
 
     protected $fillable = [
         'isbn', 'titulo', 'sinopsis', 'categoriaId', 'formatoLibroId',
-        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo', 'clasificacionEdad', 'etiquetas',
+        'precioVenta', 'existenciasFisicas', 'rutaArchivoDigital', 'rutaPortada', 'editorial', 'anioPublicacion', 'paginas', 'saga', 'numeroTomo', 'clasificacionEdad',
     ];
 
     protected function casts(): array
@@ -42,10 +42,18 @@ class Libro extends ModelBase
         18 => 'Más de 18 años',
     ];
 
-    /** Etiquetas del libro como lista limpia (sin vacías ni repetidas). @return array<int, string> */
+    /** N:M — 0..N etiquetas (catálogo de etiquetas). */
+    public function etiquetas(): BelongsToMany
+    {
+        return $this->belongsToMany(Etiqueta::class, 'librosEtiquetas', 'libroId', 'etiquetaId')
+            ->withTimestamps('fechaCreacion', 'fechaActualizacion')
+            ->orderBy('nombre');
+    }
+
+    /** Nombres de las etiquetas del libro. @return array<int, string> */
     public function listaEtiquetas(): array
     {
-        return array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $this->etiquetas)))));
+        return $this->etiquetas->pluck('nombre')->all();
     }
 
     /** N:1 — cada libro exige una categoría. */

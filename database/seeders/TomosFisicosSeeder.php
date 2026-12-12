@@ -6,6 +6,7 @@ use App\Models\Autor;
 use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Categoria;
+use App\Models\Etiqueta;
 use App\Models\Libro;
 use App\Models\User;
 use App\Services\MiniaturaPortada;
@@ -116,7 +117,6 @@ class TomosFisicosSeeder extends Seeder
                         'saga' => $saga,
                         'numeroTomo' => $numero,
                         'clasificacionEdad' => $datos['edad'],
-                        'etiquetas' => $datos['etiquetas'],
                     ]);
                     if ($nuevo) {
                         $libro->existenciasFisicas = 4 + (($numero * 3) % 7); // 4 a 10 ejemplares iniciales
@@ -127,6 +127,10 @@ class TomosFisicosSeeder extends Seeder
                         app(MiniaturaPortada::class)->generar($ruta);
                     }
                     $libro->save();
+
+                    $etiquetas = collect(explode(',', $datos['etiquetas']))->map(fn ($n) => trim($n))->filter()
+                        ->map(fn (string $n) => Etiqueta::firstOrCreate(['nombre' => $n])->etiquetaId);
+                    $libro->etiquetas()->sync($etiquetas->all());
 
                     $libro->autores()->sync($autores->mapWithKeys(fn (Autor $a, int $i) => [$a->autorId => ['ordenAutoria' => $i + 1]])->all());
                 }

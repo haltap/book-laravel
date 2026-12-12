@@ -46,7 +46,21 @@
                             </td>
                         @endforeach
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="font-medium text-bosque-800 hover:underline">Ver<span class="sr-only"> {{ $catalogo->nombre($registro) }}</span></a>
+                            <span class="inline-flex items-center gap-3">
+                                <a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="font-medium text-bosque-800 hover:underline">Ver<span class="sr-only"> {{ $catalogo->nombre($registro) }}</span></a>
+                                @if ($registro instanceof \App\Models\Etiqueta)
+                                    <a href="{{ route('etiquetas.edit', $registro->getKey()) }}" class="font-medium text-bosque-800 hover:underline">Editar<span class="sr-only"> {{ $registro->nombre }}</span></a>
+                                    @if ($registro->libros_count > 0)
+                                        <span class="inline-flex cursor-not-allowed items-center gap-1 text-stone-500" title="En uso por {{ $registro->libros_count }} {{ $registro->libros_count === 1 ? 'libro' : 'libros' }}: quítela de ellos para poder eliminarla"><x-heroicon-o-lock-closed class="size-4" aria-hidden="true" /><span class="text-xs">En uso</span></span>
+                                    @else
+                                        <form method="POST" action="{{ route('etiquetas.destroy', $registro->getKey()) }}" data-confirmar="¿Eliminar «{{ $registro->nombre }}»?" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="font-medium text-red-700 hover:underline">Eliminar<span class="sr-only"> {{ $registro->nombre }}</span></button>
+                                        </form>
+                                    @endif
+                                @endif
+                            </span>
                         </td>
                     </tr>
                 @endforeach

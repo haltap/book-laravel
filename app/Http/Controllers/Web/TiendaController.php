@@ -65,7 +65,7 @@ class TiendaController extends Controller
 
     public function show(Request $request, int $libro): View
     {
-        $libro = Libro::with(['formato', 'categoria', 'autores'])->findOrFail($libro);
+        $libro = Libro::with(['formato', 'categoria', 'autores', 'etiquetas'])->findOrFail($libro);
         $descendente = $request->query('orden') === 'final';
 
         return view('tienda.show', [
@@ -124,8 +124,8 @@ class TiendaController extends Controller
         return Libro::query()
             ->with(['formato', 'categoria', 'autores'])
             // Título, saga/tomo, ISBN, editorial, autor, categoría y etiquetas: cada palabra en cualquiera.
-            ->when($texto, fn (Builder $q, string $t) => Busqueda::aplicar($q, $t, ['titulo', 'isbn', 'editorial', 'saga', 'etiquetas'],
-                ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']]))
+            ->when($texto, fn (Builder $q, string $t) => Busqueda::aplicar($q, $t, ['titulo', 'isbn', 'editorial', 'saga'],
+                ['autores' => ['nombreCompleto'], 'categoria' => ['nombre'], 'etiquetas' => ['nombre']]))
             ->when($f['categoria'] ?? null, fn (Builder $q, $id) => $q->where('categoriaId', $id))
             // Un libro híbrido aparece tanto en «Físico» como en «Digital».
             ->when($f['formato'] ?? null, fn (Builder $q, string $formato) => $q->whereHas('formato',

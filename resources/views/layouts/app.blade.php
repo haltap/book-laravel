@@ -52,7 +52,7 @@
                 </nav>
                 <nav aria-label="Catálogos" class="-mx-1 flex w-full flex-wrap items-center gap-1 border-t border-stone-100 pt-2 text-sm">
                     <span class="px-3 text-xs font-semibold uppercase tracking-wide text-stone-600">Catálogos</span>
-                    @foreach (['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']] as $clave => [$texto, $icono])
+                    @foreach (['libros' => ['Libros', 'book-open'], 'categorias' => ['Categorías', 'folder'], 'etiquetas' => ['Etiquetas', 'tag'], 'autores' => ['Autores', 'pencil-square'], 'clientes' => ['Clientes', 'users'], 'proveedores' => ['Proveedores', 'building-storefront']] as $clave => [$texto, $icono])
                         <a href="{{ route("{$clave}.index") }}" @if (request()->routeIs("{$clave}.*")) aria-current="page" @endif
                            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 [&>svg]:text-bosque-600 text-stone-700 hover:bg-stone-100 aria-[current=page]:bg-bosque-100 aria-[current=page]:text-bosque-900"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $texto }}</a>
                     @endforeach

@@ -35,7 +35,7 @@
                 $error = $errors->first($nombre) ?: $errors->first($nombre.'.*');
             @endphp
             <div @class([
-                    'sm:col-span-2' => in_array($tipo, ['textarea', 'multiple'], true) || ($campo['ancho'] ?? false) || $tipo === 'file',
+                    'sm:col-span-2' => in_array($tipo, ['textarea', 'multiple', 'chips'], true) || ($campo['ancho'] ?? false) || $tipo === 'file',
                     'rounded-lg bg-bosque-50 p-3 ring-1 ring-bosque-200' => $solo,
                 ])
                  @if ($solo) data-solo="{{ $solo }}" @endif>
@@ -46,7 +46,7 @@
                         {{ $campo['etiqueta'] }}
                     </label>
                 @else
-                    <label for="{{ $nombre }}" class="etiqueta flex flex-wrap items-center gap-2">
+                    <label for="{{ $nombre }}" id="etiqueta-{{ $nombre }}" class="etiqueta flex flex-wrap items-center gap-2">
                         <span>{{ $campo['etiqueta'] }}@if ($campo['requerido'] ?? false) <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span>@endif</span>
                         @if ($solo)<span class="insignia border border-bosque-300 bg-bosque-100 text-bosque-800"><x-dynamic-component :component="'heroicon-o-'.$rotulos[$solo][1]" class="size-3" aria-hidden="true" />{{ $rotulos[$solo][0] }}</span>@endif
                     </label>
@@ -66,6 +66,18 @@
                             <option value="{{ $id }}" @selected(in_array($id, array_map('intval', (array) $valor), true))>{{ $texto }}</option>
                         @endforeach
                     </select>
+                @elseif ($tipo === 'chips')
+                    <div role="group" aria-labelledby="etiqueta-{{ $nombre }}" class="mt-1 flex flex-wrap gap-2">
+                        <input type="hidden" name="{{ $nombre }}[]" value="">
+                        @forelse ($campo['opciones'] as $id => $texto)
+                            <label class="chip-opcion">
+                                <input @if ($loop->first) id="{{ $nombre }}" @endif type="checkbox" name="{{ $nombre }}[]" value="{{ $id }}" @checked(in_array($id, array_map('intval', array_filter((array) $valor, 'is_numeric')), true)) class="peer sr-only">
+                                <span>{{ $texto }}</span>
+                            </label>
+                        @empty
+                            <p class="text-sm text-stone-600">Aún no hay etiquetas: escriba las nuevas abajo o créelas en Etiquetas.</p>
+                        @endforelse
+                    </div>
                 @elseif ($tipo === 'textarea')
                     <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="{{ $campo['filas'] ?? 3 }}" class="campo" @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
                               @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>{{ $valor }}</textarea>

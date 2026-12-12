@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\CatalogoController;
 use App\Http\Controllers\Web\ContrasenaController;
 use App\Http\Controllers\Web\CuentaController;
 use App\Http\Controllers\Web\EstanteriaController;
+use App\Http\Controllers\Web\EtiquetaLibroController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\FotoAutorController;
 use App\Http\Controllers\Web\LicenciaController;
@@ -116,6 +117,9 @@ Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(fun
             Route::delete('/{id}', 'destroy')->whereNumber('id')->defaults('catalogo', $c)->name('destroy');
         });
     }
+
+    Route::delete('/etiquetas/{etiqueta}/libros/{libro}', [EtiquetaLibroController::class, 'destroy'])
+        ->whereNumber(['etiqueta', 'libro'])->name('etiquetas.libros.quitar');
 
     // Módulo 1: órdenes de venta.
     Route::resource('ordenes', OrdenVentaController::class)

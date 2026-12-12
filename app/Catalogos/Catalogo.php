@@ -21,6 +21,7 @@ abstract class Catalogo
     public const TODOS = [
         'libros' => CatalogoLibros::class,
         'categorias' => CatalogoCategorias::class,
+        'etiquetas' => CatalogoEtiquetas::class,
         'autores' => CatalogoAutores::class,
         'clientes' => CatalogoClientes::class,
         'proveedores' => CatalogoProveedores::class,

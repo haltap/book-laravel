@@ -7,6 +7,7 @@ use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Categoria;
 use App\Models\DetalleOrdenVenta;
+use App\Models\Etiqueta;
 use App\Models\Libro;
 use App\Models\LicenciaLectura;
 use App\Services\MiniaturaPortada;
@@ -49,12 +50,12 @@ class CatalogoLibros extends Catalogo
 
     public function consulta(): Builder
     {
-        return Libro::with(['categoria', 'formato', 'autores']);
+        return Libro::with(['categoria', 'formato', 'autores', 'etiquetas']);
     }
 
     public function buscar(Builder $consulta, string $texto): void
     {
-        Busqueda::aplicar($consulta, $texto, ['titulo', 'isbn', 'editorial', 'saga', 'etiquetas'], ['autores' => ['nombreCompleto'], 'categoria' => ['nombre']]);
+        Busqueda::aplicar($consulta, $texto, ['titulo', 'isbn', 'editorial', 'saga'], ['autores' => ['nombreCompleto'], 'categoria' => ['nombre'], 'etiquetas' => ['nombre']]);
     }
 
     public function ayudaBusqueda(): string
@@ -125,7 +126,7 @@ class CatalogoLibros extends Catalogo
             'Año de publicación' => $registro->anioPublicacion ?: '—',
             'Páginas' => $registro->paginas ?: '—',
             'Clasificación' => $registro->clasificacionEdad !== null ? Libro::CLASIFICACIONES[$registro->clasificacionEdad] : '—',
-            'Etiquetas' => $registro->etiquetas ?: '—',
+            'Etiquetas' => $registro->etiquetas->pluck('nombre')->join(', ') ?: '—',
             'Saga' => $registro->saga ? $registro->saga.' · tomo '.$registro->numeroTomo : '—',
             'Sinopsis' => $registro->sinopsis ?: 'Sin sinopsis',
             'Archivo digital' => $registro->rutaArchivoDigital ? basename($registro->rutaArchivoDigital) : 'Sin archivo',
@@ -134,7 +135,11 @@ class CatalogoLibros extends Catalogo
 
     public function valor(Model $registro, string $campo): mixed
     {
-        return $campo === 'autores' ? $registro->autores->pluck('autorId')->all() : parent::valor($registro, $campo);
+        return match ($campo) {
+            'autores' => $registro->autores->pluck('autorId')->all(),
+            'etiquetas' => $registro->etiquetas->pluck('etiquetaId')->all(),
+            default => parent::valor($registro, $campo),
+        };
     }
 
     public function preparar(array $entrada): array
@@ -155,7 +160,8 @@ class CatalogoLibros extends Catalogo
             ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
             ['nombre' => 'categoriaNueva', 'etiqueta' => '¿No está la categoría? Escriba una nueva', 'tipo' => 'text', 'max' => 60, 'ayuda' => 'Opcional. Se crea al guardar el libro y reemplaza a la categoría elegida arriba.'],
             ['nombre' => 'clasificacionEdad', 'etiqueta' => 'Clasificación por edad', 'tipo' => 'select', 'opciones' => Libro::CLASIFICACIONES, 'ayuda' => 'Opcional. Se muestra como insignia en la ficha.'],
-            ['nombre' => 'etiquetas', 'etiqueta' => 'Etiquetas', 'tipo' => 'text', 'max' => 255, 'ayuda' => 'Opcional. Separe con comas: Drama, Suspenso, Psicológico.'],
+            ['nombre' => 'etiquetas', 'etiqueta' => 'Etiquetas', 'tipo' => 'chips', 'opciones' => Etiqueta::orderBy('nombre')->pluck('nombre', 'etiquetaId')->all(), 'ayuda' => 'Opcional. Marque las que describen el libro; se pueden quitar en cualquier momento.'],
+            ['nombre' => 'etiquetasNuevas', 'etiqueta' => '¿Falta una etiqueta? Escriba las nuevas', 'tipo' => 'text', 'max' => 200, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a las marcadas.'],
             ['nombre' => 'saga', 'etiqueta' => 'Saga o serie', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Use el mismo nombre en todos los tomos.'],
             ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'ayuda' => 'Obligatorio si indica una saga.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => FormatoLibro::activos()->pluck('nombre', 'formatoLibroId')->all(),
@@ -190,7 +196,9 @@ class CatalogoLibros extends Catalogo
             'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
             'categoriaNueva' => ['nullable', 'string', 'max:60'],
             'clasificacionEdad' => ['nullable', 'integer', Rule::in(array_keys(Libro::CLASIFICACIONES))],
-            'etiquetas' => ['nullable', 'string', 'max:255'],
+            'etiquetas' => ['nullable', 'array', 'max:30'],
+            'etiquetas.*' => ['nullable', 'integer', 'distinct', Rule::exists('etiquetas', 'etiquetaId')->whereNull('fechaEliminacion')],
+            'etiquetasNuevas' => ['nullable', 'string', 'max:200'],
             'saga' => ['nullable', 'string', 'max:120', 'required_with:numeroTomo'],
             'numeroTomo' => ['nullable', 'integer', 'between:1,99', 'required_with:saga',
                 Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', trim((string) request('saga'))))
@@ -243,8 +251,29 @@ class CatalogoLibros extends Catalogo
             }
             $libro->autores()->sync($ids->mapWithKeys(fn ($id, $i) => [$id => ['ordenAutoria' => $i + 1]])->all());
 
+            if (array_key_exists('etiquetas', $datos) || filled($datos['etiquetasNuevas'] ?? null)) {
+                $marcadas = collect($datos['etiquetas'] ?? [])->filter()->map(fn ($id) => (int) $id)
+                    ->merge($this->etiquetasNuevas((string) ($datos['etiquetasNuevas'] ?? '')))->unique()->values();
+                $libro->etiquetas()->sync($marcadas->all());
+            }
+
             return $libro;
         });
+    }
+
+    /** Crea (o reutiliza, incluso si estaba eliminada) las etiquetas escritas a mano y devuelve sus ids. */
+    private function etiquetasNuevas(string $texto): Collection
+    {
+        return collect(explode(',', $texto))->map(fn ($n) => mb_substr(Busqueda::normalizar($n), 0, 40))->filter()
+            ->unique(fn ($n) => mb_strtolower($n))
+            ->map(function (string $nombre) {
+                $existente = Etiqueta::withTrashed()->whereRaw('lower(nombre) = ?', [mb_strtolower($nombre)])->first();
+                if ($existente?->trashed()) {
+                    $existente->restore();
+                }
+
+                return ($existente ?? Etiqueta::create(['nombre' => $nombre]))->etiquetaId;
+            })->values();
     }
 
     private function categoriaNueva(string $nombre): Categoria
@@ -308,7 +337,7 @@ class CatalogoLibros extends Catalogo
             'paginas' => $registro->paginas,
             'saga' => $registro->saga,
             'clasificacionEdad' => $registro->clasificacionEdad,
-            'etiquetas' => $registro->listaEtiquetas(),
+            'etiquetas' => $registro->etiquetas->map(fn ($e) => ['etiquetaId' => $e->etiquetaId, 'nombre' => $e->nombre])->all(),
             'numeroTomo' => $registro->numeroTomo,
             'categoria' => ['categoriaId' => $registro->categoria->categoriaId, 'nombre' => $registro->categoria->nombre],
             'formato' => ['codigo' => $registro->formato->codigo, 'nombre' => $registro->formato->nombre],
