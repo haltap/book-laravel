@@ -73,8 +73,8 @@
                     {{-- Selector de imagen con vista previa inmediata, validación en el navegador y opción de quitar. --}}
                     @php $actual = $registro && ! old($campo['quitar']) ? $catalogo->imagen($registro) : null; @endphp
                     <div data-vista class="mt-1 flex flex-wrap items-start gap-4">
-                        <div class="relative grid aspect-[3/4] w-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-bosque-300 bg-bosque-100 text-center text-xs text-bosque-800">
-                            <img data-vista-img alt="Vista previa de la imagen elegida" @if ($actual) src="{{ $actual }}" data-actual="1" @else hidden @endif class="size-full object-contain">
+                        <div class="relative grid aspect-[2/3] w-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-bosque-300 bg-bosque-100 text-center text-xs text-bosque-800">
+                            <img data-vista-img alt="Vista previa de la imagen elegida" @if ($actual) src="{{ $actual }}" data-actual="1" @else hidden @endif class="size-full object-cover">
                             <span data-vista-vacio @if ($actual) hidden @endif class="grid justify-items-center gap-1 px-2"><x-heroicon-o-photo class="size-7" aria-hidden="true" />Sin imagen. Se mostrará una ilustrada.</span>
                         </div>
                         <div class="grid min-w-52 flex-1 gap-2">

@@ -75,13 +75,13 @@ class TomosFisicosSeeder extends Seeder
         ],
         'El pecado original de Takopi' => [
             'autores' => ['Taizan5'],
-            'editorial' => 'VIZ Media',
+            'editorial' => 'Distrito Manga',
             'edad' => 16,
             'etiquetas' => 'Drama, Suspenso, Psicológico, Venganza, Serie completa',
             'resumen' => 'Takopi aterriza en la Tierra desde el planeta Happy con una misión: esparcir la felicidad. Allí recibe la ayuda de una niña terrible, Shizuka, y descubre que hacer feliz a alguien puede ser mucho más difícil, y más oscuro, de lo que imaginaba. Un drama psicológico sobre la infancia y las consecuencias de lo que callamos.',
             'precio' => 300,
-            // El tomo 1 usa el ISBN de la edición VIZ; el 2 lleva un ISBN de demostración: reemplácelo al tener el real.
-            'tomos' => [1 => ['9781974740345', 2023, 416], 2 => ['9789992699002', 2023, 416]],
+            // Edición en español de Distrito Manga (2 tomos); páginas aproximadas, ajústelas con la edición en mano.
+            'tomos' => [1 => ['9788419412447', 2022, 216], 2 => ['9788419412454', 2022, 200]],
         ],
     ];
 

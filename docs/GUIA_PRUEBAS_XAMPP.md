@@ -105,4 +105,4 @@ y no suba nada con rutas personales. Verifique con `composer show laravel/boost`
 
 ## Lote de tomos físicos (manga)
 
-`php artisan db:seed --class=TomosFisicosSeeder` agrega 24 tomos de 5 sagas (Chainsaw Man, Call of the Night, The Promised Neverland, Soul Eater y Neon Genesis Evangelion) en la categoría «Manga y cómic». Es repetible. Las portadas van en `storage/app/private/portadas/<ISBN>.jpg`; luego ejecute `php artisan portadas:miniaturas`. Si falta una, el tomo muestra la portada ilustrada y puede subirla desde Libros → Editar.
+`php artisan db:seed --class=TomosFisicosSeeder` agrega 26 tomos de 5 sagas (Chainsaw Man, Call of the Night, The Promised Neverland, Soul Eater y Neon Genesis Evangelion) en la categoría «Manga y cómic». Es repetible. Las portadas van en `storage/app/private/portadas/<ISBN>.jpg`; luego ejecute `php artisan portadas:miniaturas`. Si falta una, el tomo muestra la portada ilustrada y puede subirla desde Libros → Editar.
