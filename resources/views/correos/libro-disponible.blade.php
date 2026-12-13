@@ -3,7 +3,7 @@
 @section('previa', 'Su libro en espera volvió a nuestro inventario.')
 @section('contenido')
     @php $libro = $seguimiento->libro; @endphp
-    <h1 style="font-size:22px;margin:0 0 10px;color:#386641">Buenas noticias, {{ $seguimiento->cliente->nombreCompleto }}</h1>
+    <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;margin:0 0 12px;color:#386641">Buenas noticias, {{ $seguimiento->cliente->nombreCompleto }}</h1>
     <p style="font-size:15px;line-height:1.6;margin:0 0 18px">El libro que esperaba volvió a nuestro inventario.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F7E8;border:1px solid #DCE8B4;border-radius:8px;margin:0 0 22px">
         <tr>
@@ -18,8 +18,6 @@
             </td>
         </tr>
     </table>
-    <table role="presentation" class="boton" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td style="background:#386641;border-radius:8px">
-        <a href="{{ route('tienda.show', $libro->libroId) }}" style="display:inline-block;padding:14px 24px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px">Ver el libro y comprarlo</a>
-    </td></tr></table>
+    @include('correos._boton', ['url' => route('tienda.show', $libro->libroId), 'texto' => 'Ver el libro y comprarlo'])
     <p style="font-size:13px;color:#4f5f52;margin:0">Las existencias son limitadas. Su solicitud queda marcada como notificada.</p>
 @endsection

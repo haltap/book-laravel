@@ -8,20 +8,28 @@
     y permite saltarla con un clic o una tecla.
 --}}
 @php
-    // Portadas reales del catálogo, recortadas como si fueran paneles de manga.
-    $ids = \App\Models\Libro::whereNotNull('rutaPortada')->whereNotNull('saga')->inRandomOrder()->limit(14)->pluck('libroId')->values();
+    // Portadas reales del catálogo (una por saga), recortadas como si fueran paneles de manga.
+    $paneles = \App\Models\Libro::whereNotNull('rutaPortada')->whereNotNull('saga')->inRandomOrder()->get()
+        ->unique('saga')->take(14)
+        ->map(fn ($libro) => \App\Support\PanelPortada::de($libro))->filter()->values();
     $alturas = [30, 22, 36, 26, 32, 24];
 @endphp
 <div id="splash" class="splash" aria-hidden="true">
     {{-- Fondo: collage de paneles en blanco y negro que suben y bajan sin parar (solo CSS). --}}
-    @if ($ids->isNotEmpty())
+    @if ($paneles->isNotEmpty())
+        {{-- Cada imagen se define una sola vez; los paneles la reutilizan por su clase. --}}
+        <style>
+            @foreach ($paneles as $n => $imagen)
+                .splash-p{{ $n }} { background-image: url('{{ $imagen }}'); }
+            @endforeach
+        </style>
         <div class="splash-paneles">
             @for ($c = 0; $c < 7; $c++)
                 <div class="splash-columna" style="--dur: {{ number_format(5.5 + ($c % 4) * 1.6, 1) }}s; --sentido: {{ $c % 2 ? 'reverse' : 'normal' }}">
                     @for ($copia = 0; $copia < 2; $copia++)
                         @for ($k = 0; $k < 5; $k++)
-                            <span class="splash-panel"
-                                  style="--h: {{ $alturas[($c + $k) % 6] }}; background-image: url('{{ route('portadas.show', ['libro' => $ids[($c * 5 + $k) % $ids->count()], 'm' => 1]) }}'); background-size: cover; background-position: {{ ($c * 29 + $k * 41) % 100 }}% {{ ($c * 17 + $k * 53) % 100 }}%"></span>
+                            <span class="splash-panel splash-p{{ ($c * 5 + $k) % $paneles->count() }}"
+                                  style="--h: {{ $alturas[($c + $k) % 6] }}; background-size: cover; background-position: {{ ($c * 29 + $k * 41) % 100 }}% {{ ($c * 17 + $k * 53) % 100 }}%"></span>
                         @endfor
                     @endfor
                 </div>
