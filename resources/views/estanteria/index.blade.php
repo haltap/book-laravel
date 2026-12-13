@@ -107,19 +107,23 @@
 
     <section class="mt-10" aria-labelledby="t-facturas">
         <h2 id="t-facturas" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-document-text class="size-5 text-bosque-600" aria-hidden="true" />Mis facturas</h2>
-        @forelse ($facturas as $factura)
-            <article class="tarjeta mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                <div>
-                    <h3 class="font-semibold tabular-nums">{{ $factura->numeroFactura }}</h3>
-                    <p class="text-stone-600">{{ $factura->fechaEmision->format('d/m/Y') }} · <span class="tabular-nums text-tierra-oscura">L {{ number_format($factura->total, 2) }}</span></p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <x-estado-factura :estado="$factura->estado" />
-                    <a href="{{ route('estanteria.factura', $factura->facturaId) }}" class="boton-secundario">Ver<span class="sr-only"> {{ $factura->numeroFactura }}</span></a>
-                </div>
-            </article>
-        @empty
+        @if ($facturas->isEmpty())
             <p class="tarjeta mt-3 p-4 text-sm text-stone-600">Todavía no tiene facturas.</p>
-        @endforelse
+        @else
+            <ul class="recibos mt-4">
+                @foreach ($facturas as $factura)
+                    <li class="recibo">
+                        <div class="recibo-cabeza">
+                            <span>Factura</span>
+                            <span @class(['recibo-sello', 'es-pagada' => $factura->estado->codigo === EstadoFactura::PAGADA, 'es-anulada' => $factura->estado->codigo === EstadoFactura::ANULADA])>{{ $factura->estado->nombre }}</span>
+                        </div>
+                        <h3 class="recibo-numero">{{ $factura->numeroFactura }}</h3>
+                        <p class="recibo-fecha">Emitida el {{ $factura->fechaEmision->format('d/m/Y') }}</p>
+                        <p class="recibo-total"><span>Total</span><b>L {{ number_format($factura->total, 2) }}</b></p>
+                        <a href="{{ route('estanteria.factura', $factura->facturaId) }}" class="boton-secundario w-full"><x-heroicon-o-document-text class="size-4" aria-hidden="true" />Ver factura<span class="sr-only"> {{ $factura->numeroFactura }}</span></a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 @endsection

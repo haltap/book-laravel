@@ -59,17 +59,26 @@
                 : array_search($codigo, array_keys($pasos), true);
             $metodo = $factura?->metodoPago->nombre ?? ($codigo === EstadoOrden::CONFIRMADA ? 'Efectivo al recibir' : ($codigo === EstadoOrden::PENDIENTE ? 'Se elige al pagar' : '—'));
         @endphp
-        <article class="tarjeta mt-4 overflow-hidden text-sm" aria-labelledby="pedido-{{ $pedido->ordenVentaId }}">
-            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 bg-stone-50 px-4 py-3">
-                <h2 id="pedido-{{ $pedido->ordenVentaId }}" class="font-semibold tabular-nums">{{ $pedido->numeroOrden }} <span class="font-normal text-stone-600">· {{ $pedido->fechaOrden->format('d/m/Y') }}</span></h2>
-                <p class="hidden grow text-xs text-stone-600 sm:order-none" data-pedido-resumen hidden>{{ $pedido->detalles->sum('cantidad') }} {{ $pedido->detalles->sum('cantidad') === 1 ? 'libro' : 'libros' }} · <span class="font-semibold tabular-nums text-tierra-oscura">L {{ number_format($total, 2) }}</span></p>
-                <div class="flex items-center gap-2">
-                    <x-estado-orden :estado="$pedido->estado" />
-                    <button type="button" class="boton-icono size-8" data-pedido-alternar aria-expanded="true" aria-controls="cuerpo-{{ $pedido->ordenVentaId }}">
-                        <x-heroicon-o-chevron-up class="size-5 transition-transform" aria-hidden="true" />
-                        <span class="sr-only" data-pedido-alternar-texto>Contraer el pedido {{ $pedido->numeroOrden }}</span>
-                    </button>
+        @php
+            $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            $libros = $pedido->detalles->sum('cantidad');
+        @endphp
+        <article class="tarjeta pedido-ficha mt-5 overflow-hidden text-sm" aria-labelledby="pedido-{{ $pedido->ordenVentaId }}">
+            <header class="pedido-encabezado">
+                <time class="pedido-fecha" datetime="{{ $pedido->fechaOrden->toDateString() }}">
+                    <b>{{ $pedido->fechaOrden->format('d') }}</b>
+                    <span>{{ $meses[$pedido->fechaOrden->month - 1] }} {{ $pedido->fechaOrden->year }}</span>
+                </time>
+                <div class="min-w-0 grow">
+                    <p class="pedido-rotulo">Pedido</p>
+                    <h2 id="pedido-{{ $pedido->ordenVentaId }}" class="text-lg font-semibold tabular-nums">{{ $pedido->numeroOrden }}</h2>
+                    <p class="hidden text-xs text-stone-600" data-pedido-resumen hidden>{{ $libros }} {{ $libros === 1 ? 'libro' : 'libros' }} · <span class="font-semibold tabular-nums text-tierra-oscura">L {{ number_format($total, 2) }}</span></p>
                 </div>
+                <p @class(['pedido-sello', 'es-pendiente' => in_array($codigo, [EstadoOrden::PENDIENTE, EstadoOrden::CONFIRMADA], true), 'es-anulado' => $codigo === EstadoOrden::CANCELADA])>{{ $pedido->estado->nombre }}</p>
+                <button type="button" class="boton-icono size-8" data-pedido-alternar aria-expanded="true" aria-controls="cuerpo-{{ $pedido->ordenVentaId }}">
+                    <x-heroicon-o-chevron-up class="size-5 transition-transform" aria-hidden="true" />
+                    <span class="sr-only" data-pedido-alternar-texto>Contraer el pedido {{ $pedido->numeroOrden }}</span>
+                </button>
             </header>
 
             <div id="cuerpo-{{ $pedido->ordenVentaId }}" data-pedido-cuerpo>
@@ -85,29 +94,29 @@
                 </ol>
             @endif
 
-            <ul class="divide-y divide-stone-100 px-4">
+            <ul class="pedido-libros">
                 @foreach ($pedido->detalles as $d)
-                    <li class="flex items-center gap-3 py-3">
-                        <a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless tabindex="-1" aria-hidden="true" class="w-12 shrink-0"><x-portada :libro="$d->libro" mini /></a>
+                    <li>
+                        <a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless tabindex="-1" aria-hidden="true" class="pedido-portada"><x-portada :libro="$d->libro" mini /></a>
                         <div class="min-w-0 flex-1">
-                            <p class="font-medium leading-snug"><a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless class="hover:underline">{{ $d->libro->titulo }}</a>@if ($d->libro->trashed()) <span class="insignia bg-stone-200 text-stone-800">Histórico</span>@endif</p>
-                            <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-stone-600">
+                            <p class="pedido-titulo"><a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless class="hover:underline">{{ $d->libro->titulo }}</a>@if ($d->libro->trashed()) <span class="insignia bg-stone-200 text-stone-800">Histórico</span>@endif</p>
+                            <p class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-stone-600">
                                 <span class="insignia border border-tierra bg-[#F3E9DF] text-tierra-oscura">{{ $d->modalidad->codigo === 'DIGITAL' ? 'Digital' : 'Físico' }}</span>
                                 <span class="tabular-nums">{{ $d->cantidad }} × L {{ number_format($d->precioUnitario, 2) }}</span>
                             </p>
                         </div>
-                        <p class="whitespace-nowrap font-medium tabular-nums">L {{ number_format($d->cantidad * $d->precioUnitario, 2) }}</p>
+                        <p class="whitespace-nowrap font-semibold tabular-nums">L {{ number_format($d->cantidad * $d->precioUnitario, 2) }}</p>
                     </li>
                 @endforeach
             </ul>
             </div>
 
-            <footer class="grid gap-4 border-t border-stone-100 px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-end">
-                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 tabular-nums sm:max-w-xs" data-pedido-detalle>
+            <footer class="pedido-recibo">
+                <dl class="pedido-cuentas" data-pedido-detalle>
                     <dt class="text-stone-600">Subtotal</dt><dd class="text-right">L {{ number_format($subtotal, 2) }}</dd>
                     <dt class="text-stone-600">ISV ({{ number_format(Factura::TASA_ISV, 0) }} %)</dt><dd class="text-right">L {{ number_format($total - $subtotal + ($factura ? (float) $factura->descuento : 0), 2) }}</dd>
                     @if ($factura && (float) $factura->descuento > 0)<dt class="text-stone-600">Descuento</dt><dd class="text-right">− L {{ number_format($factura->descuento, 2) }}</dd>@endif
-                    <dt class="font-semibold">Total</dt><dd class="text-right font-semibold text-tierra-oscura">L {{ number_format($total, 2) }}</dd>
+                    <dt class="pedido-total">Total</dt><dd class="pedido-total text-right">L {{ number_format($total, 2) }}</dd>
                     <dt class="text-stone-600">Pago</dt><dd class="text-right">{{ $metodo }}</dd>
                 </dl>
                 <div class="flex flex-wrap items-center gap-2 sm:justify-end">

@@ -6,11 +6,11 @@
     <h1 class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-building-library class="size-7 text-bosque-700" aria-hidden="true" />Mi biblioteca digital</h1>
 
     @if ($enCurso->isNotEmpty())
-        <section class="mt-6 rounded-xl border border-bosque-200 bg-bosque-100 p-4" aria-labelledby="titulo-curso">
+        <section class="apartado mt-6" aria-labelledby="titulo-curso">
             <h2 id="titulo-curso" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-clock class="size-5" aria-hidden="true" />Esperando pago</h2>
             <ul class="mt-2 grid gap-2 text-sm">
                 @foreach ($enCurso as $libroId => $orden)
-                    <li class="flex flex-wrap justify-between gap-2 rounded-lg bg-white px-3 py-2">
+                    <li class="apartado-fila">
                         <span class="font-medium">{{ $orden->detalles->firstWhere('libroId', $libroId)?->libro?->titulo }}</span>
                         <a href="{{ route('pedidos.index') }}" class="text-bosque-800 underline">Pedido {{ $orden->numeroOrden }}</a>
                     </li>
@@ -75,7 +75,7 @@
     @else
         @php [$historicos, $vigentes] = $licencias->partition(fn ($l) => $l->libro->trashed()); @endphp
         @if ($vigentes->isNotEmpty())
-            <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+            <ul class="sala-lectura mt-6">
                 @foreach ($vigentes as $licencia)
                     @include('estanteria._digital')
                 @endforeach
@@ -85,7 +85,7 @@
             <section class="mt-8" aria-labelledby="titulo-historicos">
                 <h2 id="titulo-historicos" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-archive-box class="size-5 text-bosque-700" aria-hidden="true" />Históricos</h2>
                 <p class="text-sm text-stone-600">Ya no están a la venta, pero siguen siendo suyos y puede leerlos cuando quiera.</p>
-                <ul class="mt-3 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                <ul class="sala-lectura mt-3">
                     @foreach ($historicos as $licencia)
                         @include('estanteria._digital')
                     @endforeach
