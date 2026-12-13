@@ -107,6 +107,9 @@ class CarritoService
         $libros = Libro::with(['formato', 'autores'])
             ->whereIn('libroId', array_map(fn ($clave) => (int) $clave, array_keys($carrito)))
             ->get()->keyBy('libroId');
+        // Un libro retirado del catálogo sale del carrito (y de su contador).
+        $carrito = array_filter($carrito, fn (string $clave) => $libros->has((int) $clave), ARRAY_FILTER_USE_KEY);
+        session([self::CLAVE => $carrito]);
 
         return collect($carrito)->map(function (int $cantidad, string $clave) use ($libros) {
             [$libroId, $modalidad] = explode('-', $clave, 2);

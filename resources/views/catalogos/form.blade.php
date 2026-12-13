@@ -9,7 +9,7 @@
 @section('title', $titulo)
 
 @section('content')
-    <div class="mx-auto max-w-3xl">
+    <div class="mx-auto max-w-6xl">
     <header class="text-center">
         <nav aria-label="Ruta" class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url($catalogo->clave()) }}" class="hover:underline">{{ $catalogo->titulo() }}</a> /</nav>
         <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ $titulo }}</h1>
@@ -25,7 +25,8 @@
         </x-aviso>
     @endif
 
-    <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta mt-4 grid gap-x-5 gap-y-5 p-5 sm:grid-cols-2 sm:p-8"
+    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <form method="POST" enctype="multipart/form-data" novalidate data-una-vez class="tarjeta grid content-start gap-x-5 gap-y-5 p-5 sm:grid-cols-2 sm:p-8"
           action="{{ $registro ? route($catalogo->clave().'.update', $registro->getKey()) : route($catalogo->clave().'.store') }}">
         @csrf
         @if ($registro) @method('PUT') @endif
@@ -126,5 +127,16 @@
             <button type="submit" class="boton-primario justify-center sm:min-w-40" data-una-vez-texto="Guardando…"><x-heroicon-o-check class="size-4" aria-hidden="true" />Guardar</button>
         </div>
     </form>
+    <aside class="tarjeta p-5 lg:sticky lg:top-24" aria-labelledby="titulo-ayuda">
+        @php $iconos = ['libros' => 'book-open', 'categorias' => 'folder', 'etiquetas' => 'tag', 'autores' => 'pencil-square', 'clientes' => 'users', 'proveedores' => 'building-storefront']; @endphp
+        <span class="grid size-16 place-items-center rounded-2xl bg-bosque-100 text-bosque-700"><x-dynamic-component :component="'heroicon-o-'.($iconos[$catalogo->clave()] ?? 'squares-2x2')" class="size-9" aria-hidden="true" /></span>
+        <h2 id="titulo-ayuda" class="mt-3 text-lg font-semibold">Antes de guardar</h2>
+        <ul class="mt-2 space-y-3 text-sm text-stone-600">
+            @foreach ($catalogo->consejos() as $consejo)
+                <li class="flex gap-2"><x-heroicon-o-check-circle class="mt-0.5 size-4 shrink-0 text-bosque-700" aria-hidden="true" />{{ $consejo }}</li>
+            @endforeach
+        </ul>
+    </aside>
+    </div>
     </div>
 @endsection

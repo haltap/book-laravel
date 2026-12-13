@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Catalogos\EstadoRegistro;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Cliente extends ModelBase
 {
@@ -20,6 +21,12 @@ class Cliente extends ModelBase
     public function estado(): BelongsTo
     {
         return $this->belongsTo(EstadoRegistro::class, 'estadoRegistroId', 'estadoRegistroId');
+    }
+
+    /** 1:1 — cuenta de acceso del cliente, si se registró. */
+    public function usuario(): HasOne
+    {
+        return $this->hasOne(User::class, 'clienteId', 'clienteId');
     }
 
     /** 1:N — un cliente tiene 0..N órdenes. */

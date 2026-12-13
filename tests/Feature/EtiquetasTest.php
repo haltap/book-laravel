@@ -6,7 +6,6 @@ use App\Models\Etiqueta;
 use App\Models\Libro;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class EtiquetasTest extends TestCase
@@ -37,27 +36,19 @@ class EtiquetasTest extends TestCase
         $this->get('/etiquetas?uso=SIN_LIBROS&orden=mas')->assertOk()->assertSee('Cotidiano');
     }
 
-    public function test_no_se_elimina_una_etiqueta_con_libros_y_se_elimina_al_quitarla(): void
+    public function test_una_etiqueta_se_quita_de_un_libro_o_se_retira_con_todos(): void
     {
-        $libro = Libro::firstOrFail();
+        [$libro, $otro] = Libro::orderBy('libroId')->limit(2)->get()->all();
         $etiqueta = Etiqueta::create(['nombre' => 'Temporal']);
-        $libro->etiquetas()->attach($etiqueta->etiquetaId);
+        $etiqueta->libros()->attach([$libro->libroId, $otro->libroId]);
 
-        $this->get("/etiquetas/{$etiqueta->etiquetaId}")->assertOk()
-            ->assertSee($libro->titulo, false)->assertSee('Primero quite la etiqueta', false);
-
-        $this->from('/etiquetas')->delete("/etiquetas/{$etiqueta->etiquetaId}")
-            ->assertSessionHasErrors(['estado' => 'No se puede eliminar «Temporal»: está asignada a 1 libro. Primero quite la etiqueta de ese libro.']);
-        $this->assertNotSoftDeleted($etiqueta);
-
-        Sanctum::actingAs($this->admin);
-        $this->deleteJson("/api/etiquetas/{$etiqueta->etiquetaId}")->assertUnprocessable();
-
+        $this->get("/etiquetas/{$etiqueta->etiquetaId}")->assertOk()->assertSee($libro->titulo, false);
         $this->delete("/etiquetas/{$etiqueta->etiquetaId}/libros/{$libro->libroId}")->assertRedirect("/etiquetas/{$etiqueta->etiquetaId}");
         $this->assertFalse($libro->etiquetas()->whereKey($etiqueta->etiquetaId)->exists());
 
-        $this->delete("/etiquetas/{$etiqueta->etiquetaId}")->assertRedirect();
+        $this->from('/etiquetas')->delete("/etiquetas/{$etiqueta->etiquetaId}")->assertSessionHasNoErrors();
         $this->assertSoftDeleted($etiqueta);
+        $this->assertFalse($otro->etiquetas()->whereKey($etiqueta->etiquetaId)->exists());
     }
 
     public function test_el_libro_asigna_y_quita_etiquetas_desde_su_edicion(): void

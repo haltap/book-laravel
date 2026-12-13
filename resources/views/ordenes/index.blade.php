@@ -9,7 +9,7 @@
     </div>
 
 <div class="mt-6">
-<x-barra-filtros :action="route('ordenes.index')" region="ordenes-region" etiqueta="Buscar órdenes" ayuda="Número, cliente, libro o ISBN" :filtros="$filtros" :span="8"
+<x-barra-filtros :action="route('ordenes.index')" region="ordenes-region" etiqueta="Buscar órdenes" ayuda="Número, cliente, libro o ISBN" :filtros="$filtros"
     :ordenes="\App\Queries\OrdenVentaQuery::ORDENES" :por-pagina="false">
     <x-filtro name="estado" label="Estado" vacio="Todos" :valor="$filtros['estado'] ?? ''" :opciones="$estados->pluck('nombre', 'codigo')" />
     <x-filtro name="modalidad" label="Modalidad" vacio="Todos" :valor="$filtros['modalidad'] ?? ''" :opciones="$modalidades->pluck('nombre', 'codigo')" />

@@ -36,7 +36,7 @@ class LicenciaLectura extends ModelBase
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId');
+        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId')->withTrashed();
     }
 
     public function libro(): BelongsTo

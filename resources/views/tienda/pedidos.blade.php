@@ -88,9 +88,9 @@
             <ul class="divide-y divide-stone-100 px-4">
                 @foreach ($pedido->detalles as $d)
                     <li class="flex items-center gap-3 py-3">
-                        <a href="{{ route('tienda.show', $d->libroId) }}" tabindex="-1" aria-hidden="true" class="w-12 shrink-0"><x-portada :libro="$d->libro" mini /></a>
+                        <a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless tabindex="-1" aria-hidden="true" class="w-12 shrink-0"><x-portada :libro="$d->libro" mini /></a>
                         <div class="min-w-0 flex-1">
-                            <p class="font-medium leading-snug"><a href="{{ route('tienda.show', $d->libroId) }}" class="hover:underline">{{ $d->libro->titulo }}</a></p>
+                            <p class="font-medium leading-snug"><a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless class="hover:underline">{{ $d->libro->titulo }}</a>@if ($d->libro->trashed()) <span class="insignia bg-stone-200 text-stone-800">Histórico</span>@endif</p>
                             <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-stone-600">
                                 <span class="insignia border border-tierra bg-[#F3E9DF] text-tierra-oscura">{{ $d->modalidad->codigo === 'DIGITAL' ? 'Digital' : 'Físico' }}</span>
                                 <span class="tabular-nums">{{ $d->cantidad }} × L {{ number_format($d->precioUnitario, 2) }}</span>

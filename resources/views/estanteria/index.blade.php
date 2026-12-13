@@ -31,11 +31,12 @@
                     @php $puede = $licencia->estado->codigo === EstadoLicencia::ACTIVA && $licencia->factura?->estado->codigo === EstadoFactura::PAGADA; $avance = (float) $licencia->porcentajeAvance; @endphp
                     <li class="libro-estante group">
                         <div class="relative">
-                            <a href="{{ $puede ? route('estanteria.titulo', $licencia->licenciaLecturaId) : route('tienda.show', $licencia->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" @class(['opacity-60 grayscale' => ! $puede]) /></a>
+                            <a @if ($puede) href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" @elseif (! $licencia->libro->trashed()) href="{{ route('tienda.show', $licencia->libroId) }}" @endif tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" @class(['opacity-60 grayscale' => ! $puede]) /></a>
                             @if (! $puede)<span class="insignia absolute left-1 top-1 bg-stone-800 text-white">Sin acceso</span>
                             @elseif ($avance >= 100)<span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">Terminado</span>@endif
                         </div>
-                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $licencia->libroId) }}" class="hover:underline">{{ $licencia->libro->titulo }}</a></h3>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a @unless ($licencia->libro->trashed()) href="{{ route('tienda.show', $licencia->libroId) }}" @endunless class="hover:underline">{{ $licencia->libro->titulo }}</a></h3>
+                        @if ($licencia->libro->trashed())<p><span class="insignia bg-stone-200 text-stone-800">Histórico</span></p>@endif
                         @if ($licencia->libro->saga)<p class="text-xs text-tierra-oscura">{{ $licencia->libro->saga }} · tomo {{ $licencia->libro->numeroTomo }}</p>@endif
                         <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" class="mt-2" />
                         @if ($puede)
@@ -60,10 +61,10 @@
                     @php [$etiqueta, $ayuda] = $estadosFisico[$o->estado->codigo] ?? [$o->estado->nombre, '']; @endphp
                     <li class="libro-estante group">
                         <div class="relative">
-                            <a href="{{ route('tienda.show', $d->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$d->libro" /></a>
+                            <a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless tabindex="-1" aria-hidden="true"><x-portada :libro="$d->libro" /></a>
                             <span class="insignia absolute left-1 top-1 bg-tierra-oscura text-white" title="{{ $ayuda }}">{{ $etiqueta }}</span>
                         </div>
-                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $d->libroId) }}" class="hover:underline">{{ $d->libro->titulo }}</a></h3>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a @unless ($d->libro->trashed()) href="{{ route('tienda.show', $d->libroId) }}" @endunless class="hover:underline">{{ $d->libro->titulo }}</a></h3>
                         <p class="text-xs text-stone-600">{{ $d->cantidad }} {{ $d->cantidad === 1 ? 'ejemplar' : 'ejemplares' }} · {{ $o->numeroOrden }}</p>
                         <a href="{{ route('pedidos.index') }}" class="boton-secundario mt-2 w-full">Ver pedido<span class="sr-only"> {{ $o->numeroOrden }}</span></a>
                     </li>
@@ -81,10 +82,10 @@
                 @foreach ($guardados as $guardado)
                     <li class="libro-estante group">
                         <div class="relative">
-                            <a href="{{ route('tienda.show', $guardado->libroId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$guardado->libro" /></a>
+                            <a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless tabindex="-1" aria-hidden="true"><x-portada :libro="$guardado->libro" /></a>
                             <span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">{{ $guardado->tipo->nombre }}</span>
                         </div>
-                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a href="{{ route('tienda.show', $guardado->libroId) }}" class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
+                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
                         <p class="text-xs text-stone-600">{{ $guardado->libro->textoExistencias }}</p>
                         <form method="POST" action="{{ route('estanteria.quitar', $guardado->seguimientoLibroId) }}" class="mt-2"
                               data-confirmar="¿Quitar «{{ $guardado->libro->titulo }}» de su estantería?" data-confirmar-boton="Sí, quitar" data-confirmar-tono="peligro">

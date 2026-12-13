@@ -5,7 +5,7 @@
             $retrato = $catalogo->imagen($autor) ?? $catalogo->imagenRespaldo($autor, true);
             $iniciales = collect(preg_split('/\s+/', trim($autor->nombreCompleto)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->join('');
         @endphp
-        <li class="tarjeta group flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+        <li class="tarjeta kpi group flex flex-col gap-3 p-4">
             <div class="flex items-center gap-4">
                 <span class="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-bosque-100 text-xl font-semibold text-bosque-800 ring-2 ring-bosque-300 dark:ring-[#A78A7F]" aria-hidden="true">
                     @if ($retrato)
@@ -21,7 +21,7 @@
                     </p>
                     <div class="mt-2 flex flex-wrap items-center gap-1.5">
                         <span class="insignia border border-bosque-300 bg-bosque-100 text-bosque-800"><x-heroicon-o-book-open class="size-3.5" aria-hidden="true" />{{ $autor->libros_count }} {{ $autor->libros_count === 1 ? 'libro' : 'libros' }}</span>
-                        @unless ($autor->activo)<span class="insignia bg-stone-200 text-stone-800">Inactivo</span>@endunless
+                        <span class="pildora pildora-{{ $autor->activo ? 'ok' : 'neutro' }}">{{ $autor->activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
                 </div>
             </div>

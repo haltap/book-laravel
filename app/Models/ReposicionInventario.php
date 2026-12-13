@@ -30,12 +30,12 @@ class ReposicionInventario extends ModelBase
 
     public function proveedor(): BelongsTo
     {
-        return $this->belongsTo(Proveedor::class, 'proveedorId', 'proveedorId');
+        return $this->belongsTo(Proveedor::class, 'proveedorId', 'proveedorId')->withTrashed();
     }
 
     public function libro(): BelongsTo
     {
-        return $this->belongsTo(Libro::class, 'libroId', 'libroId');
+        return $this->belongsTo(Libro::class, 'libroId', 'libroId')->withTrashed();
     }
 
     public function estado(): BelongsTo

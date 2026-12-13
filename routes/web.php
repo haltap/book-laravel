@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\EstanteriaController;
 use App\Http\Controllers\Web\EtiquetaLibroController;
 use App\Http\Controllers\Web\FacturaController;
 use App\Http\Controllers\Web\FotoAutorController;
+use App\Http\Controllers\Web\FotoClienteController;
 use App\Http\Controllers\Web\IsbnNuevoController;
 use App\Http\Controllers\Web\LicenciaController;
 use App\Http\Controllers\Web\OrdenVentaController;
@@ -106,6 +107,7 @@ Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(fun
     Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
     Route::get('/reportes/pdf/{tipo}', [ReporteController::class, 'pdf'])->whereIn('tipo', array_keys(ReporteController::PDF))->name('reportes.pdf');
     Route::get('/autores/{autor}/foto', FotoAutorController::class)->whereNumber('autor')->name('autores.foto');
+    Route::get('/clientes/{cliente}/foto', FotoClienteController::class)->whereNumber('cliente')->name('clientes.foto');
 
     Route::get('/libros/isbn-nuevo', IsbnNuevoController::class)->name('libros.isbn-nuevo');
 

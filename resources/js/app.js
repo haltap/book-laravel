@@ -336,3 +336,42 @@ document.querySelectorAll('form[data-efectivo]').forEach(form => {
     try { guardado = localStorage.getItem(clave) === '1'; } catch (e) { /* sin almacenamiento */ }
     if (guardado) { tarjetas.forEach(t => poner(t, true)); estadoGlobal(true); }
 })();
+
+// Copiar al portapapeles (correo, teléfono…) y aviso breve.
+document.addEventListener('click', async event => {
+    const boton = event.target.closest('[data-copiar]');
+    if (!boton) return;
+    const aviso = boton.querySelector('[data-copiar-aviso]');
+    try {
+        await navigator.clipboard.writeText(boton.dataset.copiar);
+        aviso.textContent = 'Copiado';
+    } catch {
+        aviso.textContent = 'No se pudo copiar';
+    }
+    setTimeout(() => { aviso.textContent = ''; }, 2000);
+});
+
+// Menú de acciones rápidas (<details>): se cierra al pulsar fuera o con Esc.
+document.addEventListener('click', event => {
+    document.querySelectorAll('details[data-menu][open]').forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+    });
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('details[data-menu][open]').forEach(menu => {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+    });
+});
+
+// Total en vivo: multiplica los campos data-factor del formulario (cantidad × costo).
+document.querySelectorAll('form[data-calculo]').forEach(form => {
+    const salida = form.querySelector('[data-total-factores]');
+    const calcular = () => {
+        const total = [...form.querySelectorAll('[data-factor]')].reduce((t, campo) => t * (Number(campo.value) || 0), 1);
+        salida.textContent = 'L ' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    form.addEventListener('input', calcular);
+    calcular();
+});

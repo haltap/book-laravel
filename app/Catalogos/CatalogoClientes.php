@@ -2,6 +2,10 @@
 
 namespace App\Catalogos;
 
+use App\Models\Catalogos\EstadoOrden;
+use App\Models\Catalogos\EstadoFactura;
+use App\Models\Catalogos\EstadoRegistro;
+use App\Models\Factura;
 use App\Models\Cliente;
 use App\Models\SecuenciaDocumento;
 use App\Services\NumeracionService;
@@ -57,6 +61,13 @@ class CatalogoClientes extends Catalogo
     public function filtros(): array
     {
         return ['estado' => $this->filtroEstado()];
+    }
+
+    public function avatar(Model $registro): ?string
+    {
+        $usuario = $registro->usuario;
+
+        return $usuario?->foto ? route('clientes.foto', ['cliente' => $registro->clienteId, 'v' => $usuario->updated_at?->timestamp]) : null;
     }
 
     public function columnas(Model $registro): array
@@ -128,12 +139,45 @@ class CatalogoClientes extends Catalogo
         ];
     }
 
+    /** El historial no lo impide; solo un pedido a medias. */
     public function motivoNoEliminar(Model $registro): ?string
     {
-        $tieneHistorial = $registro->ordenes()->exists() || $registro->licencias()->exists() || $registro->seguimientos()->exists();
+        $abierto = $registro->ordenes()
+            ->whereHas('estado', fn ($q) => $q->whereIn('codigo', [EstadoOrden::PENDIENTE, EstadoOrden::CONFIRMADA]))->exists();
 
-        return $tieneHistorial
-            ? 'No se puede eliminar: tiene órdenes, licencias o solicitudes. Márquelo como inactivo.'
-            : null;
+        return $abierto ? 'No se puede retirar todavía: tiene pedidos pendientes o confirmados sin facturar. Termínelos o anúlelos primero.' : null;
+    }
+
+    public function estadisticas(): array
+    {
+        return [
+            ['Clientes', Cliente::count(), 'users', 'Cuentas registradas'],
+            ['Activos', Cliente::whereHas('estado', fn ($q) => $q->where('codigo', EstadoRegistro::ACTIVO))->count(), 'check-circle', 'Pueden comprar'],
+            ['Con pedidos', Cliente::has('ordenes')->count(), 'shopping-bag', 'Han comprado o pedido'],
+            ['Retirados', Cliente::onlyTrashed()->count(), 'archive-box', 'Conservan sus libros digitales'],
+        ];
+    }
+
+    public function avisoRetiro(): string
+    {
+        return 'Conserva sus facturas y libros digitales, pero no podrá hacer compras nuevas.';
+    }
+
+    public function consejos(): array
+    {
+        return [
+            'El correo es su usuario en la tienda y no se repite.',
+            'El RTN o la identidad se copia en sus facturas.',
+            'La dirección de envío se propone al crear un pedido.',
+        ];
+    }
+
+    /** Sus favoritos y listas de espera salen con él: ya no habrá a quién avisar. */
+    public function eliminar(Model $registro): void
+    {
+        DB::transaction(function () use ($registro) {
+            parent::eliminar($registro);
+            $registro->seguimientos()->get()->each->delete();
+        });
     }
 }

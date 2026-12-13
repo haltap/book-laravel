@@ -2,6 +2,7 @@
 
 namespace App\Catalogos;
 
+use App\Models\Libro;
 use App\Models\Categoria;
 use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
@@ -105,10 +106,33 @@ class CatalogoCategorias extends Catalogo
         ];
     }
 
+    /** Se retira aunque tenga libros: ellos conservan el nombre. */
     public function motivoNoEliminar(Model $registro): ?string
     {
-        return $registro->libros()->exists()
-            ? 'No se puede eliminar: tiene libros. Márquela como inactiva.'
-            : null;
+        return null;
+    }
+
+    public function estadisticas(): array
+    {
+        return [
+            ['Categorías', Categoria::count(), 'folder', Categoria::doesntHave('libros')->count().' sin libros'],
+            ['Con libros', Categoria::has('libros')->count(), 'book-open', 'Visibles en la tienda'],
+            ['Libros clasificados', Libro::count(), 'rectangle-stack', 'Sumando todas las categorías'],
+            ['Retiradas', Categoria::onlyTrashed()->count(), 'archive-box', 'Sus libros conservan el nombre'],
+        ];
+    }
+
+    public function avisoRetiro(): string
+    {
+        return 'Los libros que la usan la conservan, pero no se podrá elegir para otros.';
+    }
+
+    public function consejos(): array
+    {
+        return [
+            'Use un nombre corto: aparece como botón en el catálogo.',
+            'El código identifica la categoría y no se repite.',
+            'La descripción ayuda a decidir dónde va cada libro.',
+        ];
     }
 }

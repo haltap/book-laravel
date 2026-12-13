@@ -84,7 +84,7 @@ class Libro extends ModelBase
     /** N:1 — cada libro exige una categoría. */
     public function categoria(): BelongsTo
     {
-        return $this->belongsTo(Categoria::class, 'categoriaId', 'categoriaId');
+        return $this->belongsTo(Categoria::class, 'categoriaId', 'categoriaId')->withTrashed();
     }
 
     /** N:1 — formato físico, digital o híbrido. */
@@ -99,7 +99,8 @@ class Libro extends ModelBase
         return $this->belongsToMany(Autor::class, 'librosAutores', 'libroId', 'autorId')
             ->withPivot('ordenAutoria')
             ->withTimestamps('fechaCreacion', 'fechaActualizacion')
-            ->orderByPivot('ordenAutoria');
+            ->orderByPivot('ordenAutoria')
+            ->withTrashed();
     }
 
     public function reposiciones(): HasMany

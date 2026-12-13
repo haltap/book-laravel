@@ -98,19 +98,37 @@ class CatalogosTest extends TestCase
         }
     }
 
-    public function test_no_se_eliminan_registros_en_uso(): void
+    public function test_solo_las_operaciones_a_medias_impiden_retirar(): void
     {
         Sanctum::actingAs($this->admin());
-        $libro = Libro::whereHas('reposiciones')->firstOrFail();
+        $abiertos = fn ($q) => $q->whereIn('codigo', ['PENDIENTE', 'CONFIRMADA']);
+        $borrador = fn ($q) => $q->where('codigo', 'BORRADOR');
 
         foreach ([
-            "libros/{$libro->libroId}",
-            "categorias/{$libro->categoriaId}",
-            'autores/'.$libro->autores()->firstOrFail()->autorId,
-            'proveedores/'.Proveedor::whereHas('reposiciones')->firstOrFail()->proveedorId,
-            'clientes/'.Cliente::whereHas('ordenes')->firstOrFail()->clienteId,
+            'libros/'.Libro::whereHas('reposiciones.estado', $borrador)->firstOrFail()->libroId,
+            'proveedores/'.Proveedor::whereHas('reposiciones.estado', $borrador)->firstOrFail()->proveedorId,
+            'clientes/'.Cliente::whereHas('ordenes.estado', $abiertos)->firstOrFail()->clienteId,
         ] as $ruta) {
             $this->deleteJson("/api/{$ruta}")->assertStatus(422)->assertJsonValidationErrors('estado');
+        }
+    }
+
+    public function test_categorias_y_autores_con_libros_se_retiran_y_el_libro_conserva_el_nombre(): void
+    {
+        $this->actingAs($this->admin());
+        $libro = Libro::with(['categoria', 'autores'])->firstOrFail();
+        $autor = $libro->autores->first();
+
+        $this->delete("/categorias/{$libro->categoriaId}")->assertSessionHasNoErrors();
+        $this->delete("/autores/{$autor->autorId}")->assertSessionHasNoErrors();
+
+        $libro->refresh()->load(['categoria', 'autores']);
+        $this->assertSame($libro->categoriaId, $libro->categoria->categoriaId);
+        $this->assertTrue($libro->autores->contains('autorId', $autor->autorId));
+        $this->get("/libros/{$libro->libroId}")->assertOk()->assertSee($autor->nombreCompleto);
+        $this->get("/libros/{$libro->libroId}/edit")->assertOk()->assertSee($libro->categoria->nombre);
+        foreach (['/libros', '/categorias', '/autores', '/clientes', '/proveedores', '/etiquetas'] as $ruta) {
+            $this->get($ruta)->assertOk();
         }
     }
 

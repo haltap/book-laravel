@@ -2,14 +2,16 @@
 
 namespace App\Catalogos;
 
+use App\Models\LicenciaLectura;
 use App\Models\Autor;
 use App\Models\Catalogos\EstadoRegistro;
+use App\Models\Catalogos\EstadoOrden;
+use App\Models\Catalogos\EstadoReposicion;
 use App\Models\Catalogos\FormatoLibro;
 use App\Models\Categoria;
 use App\Models\DetalleOrdenVenta;
 use App\Models\Etiqueta;
 use App\Models\Libro;
-use App\Models\LicenciaLectura;
 use App\Services\MiniaturaPortada;
 use App\Support\Busqueda;
 use App\Support\Isbn;
@@ -87,8 +89,9 @@ class CatalogoLibros extends Catalogo
             ],
             'formato' => [
                 'etiqueta' => 'Formato',
-                'opciones' => FormatoLibro::activos()->pluck('nombre', 'codigo')->all(),
-                'aplicar' => fn (Builder $q, string $codigo) => $q->where('formatoLibroId', FormatoLibro::idDe($codigo)),
+                'opciones' => ['FISICO' => 'Físico', 'DIGITAL' => 'Digital'],
+                'aplicar' => fn (Builder $q, string $codigo) => $q->whereHas('formato',
+                    fn (Builder $f) => $f->where($codigo === 'FISICO' ? 'permiteFisico' : 'permiteDigital', true)),
             ],
             'anio' => [
                 'etiqueta' => 'Año',
@@ -178,7 +181,7 @@ class CatalogoLibros extends Catalogo
                 : ['nombre' => 'isbn', 'etiqueta' => 'ISBN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '10 o 13 caracteres; se aceptan guiones.'],
             ['nombre' => 'titulo', 'etiqueta' => 'Título', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'sinopsis', 'etiqueta' => 'Sinopsis', 'tipo' => 'textarea', 'ayuda' => 'Opcional. Se muestra en la ficha y en la biblioteca digital.'],
-            ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
+            ['nombre' => 'categoriaId', 'etiqueta' => 'Categoría', 'tipo' => 'select', 'requerido' => true, 'opciones' => Categoria::withTrashed()->where(fn ($q) => $q->whereNull('fechaEliminacion')->orWhere('categoriaId', $registro?->categoriaId))->orderBy('nombre')->pluck('nombre', 'categoriaId')->all()],
             ['nombre' => 'categoriaNueva', 'etiqueta' => '¿No está la categoría? Escriba una nueva', 'tipo' => 'text', 'max' => 60, 'ayuda' => 'Opcional. Se crea al guardar el libro y reemplaza a la categoría elegida arriba.'],
             ['nombre' => 'clasificacionEdad', 'etiqueta' => 'Clasificación por edad', 'tipo' => 'select', 'opciones' => Libro::CLASIFICACIONES, 'ayuda' => 'Opcional. Se muestra como insignia en la ficha.'],
             ['nombre' => 'etiquetas', 'etiqueta' => 'Etiquetas', 'tipo' => 'chips', 'opciones' => Etiqueta::orderBy('nombre')->pluck('nombre', 'etiquetaId')->all(), 'ayuda' => 'Opcional. Marque las que describen el libro; se pueden quitar en cualquier momento.'],
@@ -209,7 +212,7 @@ class CatalogoLibros extends Catalogo
         return [
             ...$campos,
             ['nombre' => 'portada', 'etiqueta' => 'Portada (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarPortada', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB. Se guarda además una miniatura ligera para el catálogo.'],
-            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'chips', 'caja' => true, 'requerido' => true, 'opciones' => Autor::where('activo', true)->when($registro, fn ($q) => $q->orWhereIn('autorId', $registro->autores->pluck('autorId')))->orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Toque para marcar o quitar (hasta 10). Use la barra para buscar; si falta alguien, escríbalo abajo.'],
+            ['nombre' => 'autores', 'etiqueta' => 'Autores', 'tipo' => 'chips', 'caja' => true, 'requerido' => true, 'opciones' => Autor::withTrashed()->where(fn ($q) => $q->where(fn ($a) => $a->where('activo', true)->whereNull('fechaEliminacion'))->orWhereIn('autorId', $registro?->autores->pluck('autorId') ?? []))->orderBy('nombreCompleto')->pluck('nombreCompleto', 'autorId')->all(), 'ayuda' => 'Toque para marcar o quitar (hasta 10). Use la barra para buscar; si falta alguien, escríbalo abajo.'],
             ['nombre' => 'autoresNuevos', 'etiqueta' => '¿Falta un autor? Escriba los nuevos', 'tipo' => 'text', 'max' => 500, 'ayuda' => 'Opcional. Separe con comas; se crean al guardar y se suman a los elegidos arriba.'],
             ['nombre' => 'archivo', 'etiqueta' => 'Archivo del libro (PDF)', 'tipo' => 'file', 'solo' => 'digital', 'requerido' => $registro?->rutaArchivoDigital === null, 'ayuda' => 'El libro que leerá el cliente; máximo 700 MB.'.($registro?->rutaArchivoDigital ? ' Deje vacío para conservar el actual.' : '')],
         ];
@@ -243,7 +246,7 @@ class CatalogoLibros extends Catalogo
             'isbn' => [$registro === null ? 'nullable' : 'required', 'regex:/^([0-9]{9}[0-9X]|[0-9]{13})$/', $this->unico('isbn', $registro)],
             'titulo' => ['required', 'string', 'max:200'],
             'sinopsis' => ['nullable', 'string', 'max:2000'],
-            'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->whereNull('fechaEliminacion')],
+            'categoriaId' => ['required_without:categoriaNueva', 'nullable', 'integer', Rule::exists('categorias', 'categoriaId')->where(fn ($q) => $q->whereNull('fechaEliminacion')->orWhere('categoriaId', $registro?->categoriaId))],
             'categoriaNueva' => ['nullable', 'string', 'max:60'],
             'clasificacionEdad' => ['nullable', 'integer', Rule::in(array_keys(Libro::CLASIFICACIONES))],
             'etiquetas' => ['nullable', 'array', 'max:30'],
@@ -282,7 +285,7 @@ class CatalogoLibros extends Catalogo
             'quitarPortada' => ['nullable', 'boolean'],
             'autores' => ['required_without:autoresNuevos', 'nullable', 'array', 'max:11'], // 10 + el valor vacío de las pastillas
             'autoresNuevos' => ['nullable', 'string', 'max:500'],
-            'autores.*' => ['nullable', 'integer', 'distinct', Rule::exists('autores', 'autorId')->whereNull('fechaEliminacion')],
+            'autores.*' => ['nullable', 'integer', 'distinct', Rule::exists('autores', 'autorId')->where(fn ($q) => $q->whereNull('fechaEliminacion')->orWhereIn('autorId', $registro?->autores->modelKeys() ?? []))],
             'archivo' => [$formato?->permiteDigital && $registro?->rutaArchivoDigital === null ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:716800'], // 700 MB
         ];
     }
@@ -367,8 +370,12 @@ class CatalogoLibros extends Catalogo
 
     private function categoriaNueva(string $nombre): Categoria
     {
-        $existente = Categoria::whereRaw('lower(nombre) = ?', [mb_strtolower($nombre)])->first();
+        $existente = Categoria::withTrashed()->whereRaw('lower(nombre) = ?', [mb_strtolower($nombre)])->first();
         if ($existente) {
+            if ($existente->trashed()) {
+                $existente->restore();
+            }
+
             return $existente;
         }
 
@@ -388,10 +395,14 @@ class CatalogoLibros extends Catalogo
     private function autoresNuevos(string $texto)
     {
         return collect(preg_split('/[,;\n]+/', $texto))->map(fn ($n) => trim((string) $n))->filter()->unique()
-            ->map(fn (string $nombre) => Autor::firstOrCreate(
-                ['nombreCompleto' => Str::limit($nombre, 150, '')],
-                ['nacionalidad' => null],
-            )->autorId);
+            ->map(function (string $nombre) {
+                $autor = Autor::withTrashed()->firstOrCreate(['nombreCompleto' => Str::limit($nombre, 150, '')], ['nacionalidad' => null]);
+                if ($autor->trashed()) {
+                    $autor->restore();
+                }
+
+                return $autor->autorId;
+            });
     }
 
     private function borrarPortada(Libro $libro): void
@@ -404,14 +415,6 @@ class CatalogoLibros extends Catalogo
     public function imagen(Model $registro): ?string
     {
         return $registro->rutaPortada ? route('portadas.show', ['libro' => $registro->libroId, 'v' => $registro->fechaActualizacion?->timestamp]) : null;
-    }
-
-    public function relacionados(Model $registro): ?array
-    {
-        return [
-            'titulo' => 'Autores',
-            'items' => $registro->autores->map(fn ($a) => ['texto' => $a->nombreCompleto, 'url' => route('autores.show', $a->autorId)])->all(),
-        ];
     }
 
     public function recurso(Model $registro): array
@@ -439,13 +442,51 @@ class CatalogoLibros extends Catalogo
         ];
     }
 
+    /**
+     * Un libro con historial se puede retirar: el borrado es suave y lo vendido sigue a la vista.
+     * Solo lo impiden las operaciones a medias, que todavía necesitan el libro a la venta.
+     */
     public function motivoNoEliminar(Model $registro): ?string
     {
-        $tieneHistorial = DetalleOrdenVenta::where('libroId', $registro->libroId)->exists()
-            || LicenciaLectura::where('libroId', $registro->libroId)->exists()
-            || $registro->reposiciones()->exists()
-            || $registro->seguimientos()->exists();
+        $abiertos = [EstadoOrden::PENDIENTE, EstadoOrden::CONFIRMADA];
+        $pendiente = DetalleOrdenVenta::where('libroId', $registro->libroId)
+            ->whereHas('orden.estado', fn ($q) => $q->whereIn('codigo', $abiertos))->exists()
+            || $registro->reposiciones()
+                ->whereHas('estado', fn ($q) => $q->where('codigo', EstadoReposicion::BORRADOR))->exists();
 
-        return $tieneHistorial ? 'No se puede eliminar: el libro tiene ventas, entradas, licencias o solicitudes.' : null;
+        return $pendiente ? 'No se puede retirar todavía: el libro tiene pedidos pendientes o confirmados sin facturar, o entradas en borrador. Termínelos o anúlelos primero.' : null;
+    }
+
+    /** Al retirar el libro también salen sus favoritos y listas de espera: ya no habrá nada que avisar. */
+    public function eliminar(Model $registro): void
+    {
+        DB::transaction(function () use ($registro) {
+            parent::eliminar($registro);
+            $registro->seguimientos()->get()->each->delete();
+        });
+    }
+
+    public function estadisticas(): array
+    {
+        return [
+            ['Libros en catálogo', Libro::count(), 'book-open', 'En '.Libro::distinct()->count('categoriaId').' categorías'],
+            ['Impresos agotados', Libro::where('existenciasFisicas', 0)->whereHas('formato', fn ($f) => $f->where('permiteFisico', true))->count(), 'exclamation-triangle', 'Conviene reponerlos'],
+            ['Con edición digital', Libro::whereHas('formato', fn ($f) => $f->where('permiteDigital', true))->count(), 'device-tablet', 'Se leen en línea'],
+            ['Retirados', Libro::onlyTrashed()->count(), 'archive-box', 'No aparecen en la tienda'],
+        ];
+    }
+
+    public function avisoRetiro(): string
+    {
+        return 'Dejará de venderse; quien ya lo compró lo conserva en su historial.';
+    }
+
+    public function consejos(): array
+    {
+        return [
+            'Una portada clara ayuda a reconocer el libro en la tienda.',
+            'La sinopsis aparece en la ficha y en la biblioteca digital.',
+            'Vincule la edición impresa con la digital para que el cliente elija.',
+        ];
     }
 }

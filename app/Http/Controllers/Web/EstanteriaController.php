@@ -88,10 +88,10 @@ class EstanteriaController extends Controller
                 default => $q->where('porcentajeAvance', '>=', 100),
             })
             ->tap(fn ($q) => match ($f['orden'] ?? 'reciente') {
-                'titulo' => $q->orderBy(Libro::select('titulo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
+                'titulo' => $q->orderBy(Libro::withTrashed()->select('titulo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
                 'avance' => $q->orderByDesc('porcentajeAvance'),
-                'saga' => $q->orderBy(Libro::select('saga')->whereColumn('libros.libroId', 'licenciasLectura.libroId'))
-                    ->orderBy(Libro::select('numeroTomo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
+                'saga' => $q->orderBy(Libro::withTrashed()->select('saga')->whereColumn('libros.libroId', 'licenciasLectura.libroId'))
+                    ->orderBy(Libro::withTrashed()->select('numeroTomo')->whereColumn('libros.libroId', 'licenciasLectura.libroId')),
                 default => $q->orderByDesc('fechaUltimoAcceso'),
             })
             ->orderByDesc('licenciaLecturaId')->get();
@@ -99,7 +99,7 @@ class EstanteriaController extends Controller
         return view('estanteria.biblioteca', [
             'licencias' => $licencias,
             'total' => $propias->count(),
-            'sagas' => Libro::whereIn('libroId', $propias->keys())->whereNotNull('saga')->distinct()->orderBy('saga')->pluck('saga'),
+            'sagas' => Libro::withTrashed()->whereIn('libroId', $propias->keys())->whereNotNull('saga')->distinct()->orderBy('saga')->pluck('saga'),
             'filtros' => $f,
             'enCurso' => $this->digitales->enCurso($clienteId),
         ]);

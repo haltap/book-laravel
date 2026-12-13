@@ -73,24 +73,24 @@
             <a href="{{ route('tienda.index') }}" class="boton-primario">Explorar el catálogo</a>
         </div>
     @else
-        <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
-            @foreach ($licencias as $licencia)
-                <li class="group tarjeta flex flex-col p-3 transition duration-200 hover:-translate-y-1 hover:border-bosque-300 hover:shadow-lg">
-                    <div class="relative">
-                        <a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" tabindex="-1" aria-hidden="true"><x-portada :libro="$licencia->libro" /></a>
-                        @if ((float) $licencia->porcentajeAvance >= 100)<span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">Terminado</span>@endif
-                    </div>
-                    <h2 class="mt-3 text-base font-semibold leading-snug"><a href="{{ route('estanteria.titulo', $licencia->licenciaLecturaId) }}" class="hover:underline">{{ $licencia->libro->titulo }}</a></h2>
-                    <p class="text-sm text-stone-600">{{ $licencia->libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
-                    @if ($licencia->libro->saga)<p class="text-xs text-tierra-oscura">{{ $licencia->libro->saga }} · tomo {{ $licencia->libro->numeroTomo }}</p>@endif
-                    <div class="mt-auto pt-3">
-                        <x-avance-lectura :porcentaje="$licencia->porcentajeAvance" />
-                        <a href="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" class="boton-primario mt-2 w-full">
-                            <x-heroicon-o-book-open class="size-4" aria-hidden="true" />{{ (float) $licencia->porcentajeAvance >= 100 ? 'Releer' : ((float) $licencia->porcentajeAvance > 0 ? 'Continuar' : 'Leer ahora') }}<span class="sr-only"> {{ $licencia->libro->titulo }}</span>
-                        </a>
-                    </div>
-                </li>
-            @endforeach
-        </ul>
+        @php [$historicos, $vigentes] = $licencias->partition(fn ($l) => $l->libro->trashed()); @endphp
+        @if ($vigentes->isNotEmpty())
+            <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                @foreach ($vigentes as $licencia)
+                    @include('estanteria._digital')
+                @endforeach
+            </ul>
+        @endif
+        @if ($historicos->isNotEmpty())
+            <section class="mt-8" aria-labelledby="titulo-historicos">
+                <h2 id="titulo-historicos" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-archive-box class="size-5 text-bosque-700" aria-hidden="true" />Históricos</h2>
+                <p class="text-sm text-stone-600">Ya no están a la venta, pero siguen siendo suyos y puede leerlos cuando quiera.</p>
+                <ul class="mt-3 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($historicos as $licencia)
+                        @include('estanteria._digital')
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     @endif
 @endsection

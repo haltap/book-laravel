@@ -28,12 +28,12 @@ class SeguimientoLibro extends ModelBase
 
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId');
+        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId')->withTrashed();
     }
 
     public function libro(): BelongsTo
     {
-        return $this->belongsTo(Libro::class, 'libroId', 'libroId');
+        return $this->belongsTo(Libro::class, 'libroId', 'libroId')->withTrashed();
     }
 
     public function tipo(): BelongsTo

@@ -9,7 +9,7 @@
     </div>
 
 <div class="mt-6">
-<x-barra-filtros :action="route('reposiciones.index')" region="reposiciones-region" etiqueta="Buscar entradas" ayuda="Entrada, documento, libro, ISBN o proveedor" :filtros="$filtros" :span="8"
+<x-barra-filtros :action="route('reposiciones.index')" region="reposiciones-region" etiqueta="Buscar entradas" ayuda="Entrada, documento, libro, ISBN o proveedor" :filtros="$filtros"
     :ordenes="\App\Queries\ReposicionQuery::ORDENES" :por-pagina="false">
     <x-filtro name="estado" label="Estado" vacio="Todos" :valor="$filtros['estado'] ?? ''" :opciones="$estados->pluck('nombre', 'codigo')" />
     <x-filtro name="proveedor" label="Proveedor" vacio="Todos" :valor="$filtros['proveedor'] ?? ''" :opciones="$proveedores->pluck('razonSocial', 'proveedorId')" />

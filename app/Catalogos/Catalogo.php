@@ -101,12 +101,6 @@ abstract class Catalogo
         return null;
     }
 
-    /** Registros vinculados que se listan en la ficha. @return array{titulo: string, items: array<int, array{texto: string, url?: ?string, nota?: string}>, vacio?: string}|null */
-    public function relacionados(Model $registro): ?array
-    {
-        return null;
-    }
-
     /** Detalle de la ficha; por defecto, las mismas columnas de la tabla. */
     public function detalle(Model $registro): array
     {
@@ -117,6 +111,30 @@ abstract class Catalogo
     public function valor(Model $registro, string $campo): mixed
     {
         return $registro->getAttribute($campo);
+    }
+
+    /** Cifras sobre el listado. @return array<int, array{0: string, 1: int|string, 2: string}> etiqueta, valor, icono */
+    public function estadisticas(): array
+    {
+        return [];
+    }
+
+    /** Qué pasa al retirar un registro; se muestra en la confirmación. */
+    /** Imagen pequeña para el avatar; si no hay, se muestran las iniciales. */
+    public function avatar(Model $registro): ?string
+    {
+        return null;
+    }
+
+    public function avisoRetiro(): string
+    {
+        return 'Saldrá de las listas; el historial lo conserva.';
+    }
+
+    /** @return array<int, string> ayudas junto al formulario */
+    public function consejos(): array
+    {
+        return [];
     }
 
     public function guardar(?Model $registro, array $datos): Model

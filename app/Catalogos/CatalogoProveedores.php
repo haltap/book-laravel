@@ -2,6 +2,8 @@
 
 namespace App\Catalogos;
 
+use App\Models\Catalogos\EstadoReposicion;
+use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Proveedor;
 use App\Support\Busqueda;
 use App\Support\Listas;
@@ -126,24 +128,35 @@ class CatalogoProveedores extends Catalogo
         ];
     }
 
-    public function relacionados(Model $registro): ?array
+    /** El historial no lo impide; solo una entrada a medias. */
+    public function motivoNoEliminar(Model $registro): ?string
+    {
+        $borrador = $registro->reposiciones()->whereHas('estado', fn ($q) => $q->where('codigo', EstadoReposicion::BORRADOR))->exists();
+
+        return $borrador ? 'No se puede retirar todavía: tiene entradas en borrador. Confírmelas o anúlelas primero.' : null;
+    }
+
+    public function estadisticas(): array
     {
         return [
-            'titulo' => 'Últimas entradas de inventario',
-            'vacio' => 'Todavía no hay reposiciones de este proveedor.',
-            'items' => $registro->reposiciones()->with(['libro', 'estado'])->orderByDesc('reposicionInventarioId')->limit(8)->get()
-                ->map(fn ($r) => [
-                    'texto' => ($r->numeroEntrada ?? 'Entrada '.$r->getKey()).' · '.($r->libro?->titulo ?? '—'),
-                    'url' => route('reposiciones.show', $r->getKey()),
-                    'nota' => $r->cantidadRecibida.' uds. · '.($r->estado?->nombre ?? ''),
-                ])->all(),
+            ['Proveedores', Proveedor::count(), 'building-storefront', 'Registrados'],
+            ['Activos', Proveedor::whereHas('estado', fn ($q) => $q->where('codigo', EstadoRegistro::ACTIVO))->count(), 'check-circle', 'Disponibles para entradas'],
+            ['Con entradas', Proveedor::has('reposiciones')->count(), 'truck', 'Han abastecido el inventario'],
+            ['Retirados', Proveedor::onlyTrashed()->count(), 'archive-box', 'Sus entradas se conservan'],
         ];
     }
 
-    public function motivoNoEliminar(Model $registro): ?string
+    public function avisoRetiro(): string
     {
-        return $registro->reposiciones()->exists()
-            ? 'No se puede eliminar: tiene entradas de inventario. Márquelo como inactivo.'
-            : null;
+        return 'Sus entradas de inventario lo conservan, pero no se podrá usar en otras.';
+    }
+
+    public function consejos(): array
+    {
+        return [
+            'El RTN tiene 14 dígitos y no se repite.',
+            'Anote la persona de contacto para hacer pedidos.',
+            'Las notas comerciales sirven para plazos y condiciones.',
+        ];
     }
 }

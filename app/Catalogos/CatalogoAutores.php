@@ -146,15 +146,6 @@ class CatalogoAutores extends Catalogo
         return $registro->rutaFoto ? route('autores.foto', ['autor' => $registro->autorId, 'v' => $registro->fechaActualizacion?->timestamp]) : null;
     }
 
-    public function relacionados(Model $registro): ?array
-    {
-        return [
-            'titulo' => 'Libros del autor',
-            'vacio' => 'Todavía no tiene libros vinculados.',
-            'items' => $registro->libros()->orderBy('titulo')->get()->map(fn ($l) => ['texto' => $l->titulo, 'url' => route('libros.show', $l->libroId), 'nota' => 'L '.number_format((float) $l->precioVenta, 2)])->all(),
-        ];
-    }
-
     public function recurso(Model $registro): array
     {
         return [
@@ -168,8 +159,33 @@ class CatalogoAutores extends Catalogo
         ];
     }
 
+    /** Se retira aunque tenga libros: ellos conservan el nombre. */
     public function motivoNoEliminar(Model $registro): ?string
     {
-        return $registro->libros()->exists() ? 'No se puede eliminar: tiene libros registrados.' : null;
+        return null;
+    }
+
+    public function estadisticas(): array
+    {
+        return [
+            ['Autores', Autor::count(), 'pencil-square', Autor::has('libros')->count().' con libros'],
+            ['Activos', Autor::where('activo', true)->count(), 'check-circle', 'Disponibles al registrar libros'],
+            ['Nacionalidades', Autor::whereNotNull('nacionalidad')->distinct()->count('nacionalidad'), 'globe-americas', 'Entre los autores registrados'],
+            ['Retirados', Autor::onlyTrashed()->count(), 'archive-box', 'Sus libros conservan el nombre'],
+        ];
+    }
+
+    public function avisoRetiro(): string
+    {
+        return 'Sus libros lo siguen mostrando, pero no se podrá elegir para otros.';
+    }
+
+    public function consejos(): array
+    {
+        return [
+            'Escriba el nombre tal como aparece en la portada.',
+            'Un retrato y una biografía corta completan su ficha.',
+            'Desmarque «activo» para ocultarlo al registrar libros sin retirarlo.',
+        ];
     }
 }

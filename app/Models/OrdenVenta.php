@@ -26,7 +26,7 @@ class OrdenVenta extends ModelBase
     /** N:1 — cada orden exige un cliente. */
     public function cliente(): BelongsTo
     {
-        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId');
+        return $this->belongsTo(Cliente::class, 'clienteId', 'clienteId')->withTrashed();
     }
 
     public function estado(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace App\Catalogos;
 
+use Illuminate\Support\Facades\DB;
 use App\Models\Etiqueta;
 use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,26 +122,41 @@ class CatalogoEtiquetas extends Catalogo
         ];
     }
 
-    public function relacionados(Model $registro): ?array
+    /** Se puede retirar aunque esté asignada. */
+    public function motivoNoEliminar(Model $registro): ?string
+    {
+        return null;
+    }
+
+    public function estadisticas(): array
     {
         return [
-            'titulo' => 'Libros con esta etiqueta',
-            'vacio' => 'Ningún libro tiene esta etiqueta: se puede eliminar.',
-            'items' => $registro->libros()->orderBy('titulo')->get()->map(fn ($l) => [
-                'texto' => $l->titulo,
-                'url' => route('libros.show', $l->libroId),
-            ])->all(),
+            ['Etiquetas', Etiqueta::count(), 'tag', 'Para clasificar libros'],
+            ['En uso', Etiqueta::has('libros')->count(), 'book-open', 'Puestas en algún libro'],
+            ['Sin usar', Etiqueta::doesntHave('libros')->count(), 'minus-circle', 'Puede retirarlas'],
+            ['Retiradas', Etiqueta::onlyTrashed()->count(), 'archive-box', 'Ya no se muestran'],
         ];
     }
 
-    /** Regla de integridad: una etiqueta en uso no se elimina; primero se quita de los libros. */
-    public function motivoNoEliminar(Model $registro): ?string
+    public function avisoRetiro(): string
     {
-        $n = $registro->libros()->count();
+        return 'Se quitará de los libros que la tienen.';
+    }
 
-        return $n === 0 ? null : sprintf(
-            'No se puede eliminar «%s»: está asignada a %d %s. Primero quite la etiqueta de %s.',
-            $registro->nombre, $n, $n === 1 ? 'libro' : 'libros', $n === 1 ? 'ese libro' : 'esos libros',
-        );
+    public function consejos(): array
+    {
+        return [
+            'Una o dos palabras bastan.',
+            'Sirve para agrupar libros por tema, además de la categoría.',
+        ];
+    }
+
+    /** Una etiqueta no guarda historial: al retirarla se quita de sus libros. */
+    public function eliminar(Model $registro): void
+    {
+        DB::transaction(function () use ($registro) {
+            $registro->libros()->detach();
+            parent::eliminar($registro);
+        });
     }
 }

@@ -90,7 +90,7 @@
     </section>
 
 <div class="mt-6">
-<x-barra-filtros :action="route('seguimientos.index')" region="seguimientos-region" etiqueta="Buscar solicitudes" ayuda="Solicitud, cliente, correo, libro o ISBN" :filtros="$filtros" :span="8"
+<x-barra-filtros :action="route('seguimientos.index')" region="seguimientos-region" etiqueta="Buscar solicitudes" ayuda="Solicitud, cliente, correo, libro o ISBN" :filtros="$filtros"
     :ordenes="\App\Queries\SeguimientoQuery::ORDENES" :por-pagina="false">
     <x-filtro name="tipo" label="Tipo" vacio="Todos" :valor="$filtros['tipo'] ?? ''" :opciones="$tipos->pluck('nombre', 'codigo')" />
     <x-filtro name="estado" label="Aviso" vacio="Todos" :valor="$filtros['estado'] ?? ''" :opciones="$estados->pluck('nombre', 'codigo')" />
