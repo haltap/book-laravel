@@ -57,13 +57,16 @@ Route::middleware('auth')->group(function () {
 
     // Confirmación del correo.
     Route::get('/correo/confirmar', [CuentaController::class, 'aviso'])->name('verification.notice');
-    Route::get('/correo/confirmar/{id}/{hash}', [CuentaController::class, 'confirmar'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
     Route::post('/correo/reenviar', [CuentaController::class, 'reenviar'])
         ->middleware('throttle:3,1')
         ->name('verification.send');
 });
+
+// Enlace del correo de confirmación: fuera de «auth» para que funcione sin sesión.
+Route::get('/correo/confirmar/{id}/{hash}', [CuentaController::class, 'confirmar'])
+    ->whereNumber('id')
+    ->middleware('throttle:6,1')
+    ->name('verification.verify');
 
 // Portadas: públicas, como el catálogo.
 Route::get('/portadas/{libro}', PortadaController::class)->whereNumber('libro')->name('portadas.show');

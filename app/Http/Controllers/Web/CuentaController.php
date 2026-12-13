@@ -7,7 +7,7 @@ use App\Http\Requests\Tienda\RegistroRequest;
 use App\Models\User;
 use App\Services\AccionPendiente;
 use App\Services\CarritoService;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,19 +43,48 @@ class CuentaController extends Controller
             : view('cuenta.confirmar');
     }
 
-    /** El enlace firmado del correo; solo sirve para la cuenta con sesión iniciada. */
-    public function confirmar(EmailVerificationRequest $request, CarritoService $carrito): RedirectResponse
+    /**
+     * El enlace firmado del correo confirma la cuenta e inicia su sesión, aunque se abra
+     * sin sesión o con la de otra persona. Como llave sirve una sola vez: si la cuenta ya
+     * estaba confirmada no vuelve a iniciar sesión.
+     */
+    public function confirmar(Request $request, int $id, string $hash, CarritoService $carrito): RedirectResponse
     {
-        $request->fulfill();
-        if (! $request->user()->esAdmin()) {
-            $carrito->fichaCliente($request->user());
+        $usuario = User::find($id);
+        abort_unless(
+            $request->hasValidSignature() && $usuario && hash_equals(sha1($usuario->getEmailForVerification()), $hash),
+            403,
+            'El enlace de confirmación venció o no es válido. Inicie sesión y pida uno nuevo.',
+        );
+        $propia = Auth::id() === $usuario->getKey();
+
+        if ($usuario->hasVerifiedEmail()) {
+            return $propia
+                ? redirect()->route('tienda.index')->with('status', 'Su correo ya estaba confirmado.')
+                : redirect()->route('login')->with('status', 'Esa cuenta ya estaba confirmada. Inicie sesión para entrar.');
         }
 
-        if ($pendiente = app(AccionPendiente::class)->completar($request->user())) {
-            return $pendiente;
+        $usuario->markEmailAsVerified();
+        event(new Verified($usuario));
+
+        if (! $propia) {
+            if (Auth::check()) { // no mezclar el carrito ni los datos de la otra cuenta
+                Auth::logout();
+                $request->session()->invalidate();
+            }
+            Auth::login($usuario);
+            $request->session()->regenerate();
+        }
+        if (! $usuario->esAdmin()) {
+            $carrito->fichaCliente($usuario);
         }
 
-        return redirect()->intended(route('tienda.index'))->with('status', 'Correo confirmado. Ya puede comprar.');
+        $mensaje = "¡Listo, {$usuario->name}! Su correo quedó confirmado y ya inició sesión.";
+        if ($pendiente = app(AccionPendiente::class)->completar($usuario)) {
+            return $pendiente->with('status', trim($mensaje.' '.session('status')));
+        }
+
+        return redirect()->route('tienda.index')->with('status', $mensaje);
     }
 
     public function reenviar(Request $request): RedirectResponse

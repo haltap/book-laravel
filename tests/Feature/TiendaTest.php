@@ -148,6 +148,28 @@ class TiendaTest extends TestCase
         $this->assertSame('ana@correo.test', $usuario->cliente->correo);
     }
 
+    public function test_el_enlace_confirma_inicia_sesion_y_no_sirve_dos_veces(): void
+    {
+        $this->post('/registro', $this->datosRegistro());
+        $enlace = null;
+        Mail::assertSent(ConfirmarCuentaMail::class, function (ConfirmarCuentaMail $correo) use (&$enlace) {
+            $enlace = $correo->enlace;
+
+            return true;
+        });
+        $usuario = User::where('email', 'ana@correo.test')->firstOrFail();
+
+        // Se abre en un navegador donde está la sesión de otra persona.
+        $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail())
+            ->get($enlace)->assertRedirect(route('tienda.index'))->assertSessionHas('status');
+        $this->assertAuthenticatedAs($usuario);
+        $this->assertNotNull($usuario->fresh()->email_verified_at);
+
+        $this->post('/logout');
+        $this->get($enlace)->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
     public function test_confirmar_enlaza_la_ficha_que_ya_tenia_el_cliente(): void
     {
         $existente = Cliente::orderBy('clienteId')->firstOrFail();
