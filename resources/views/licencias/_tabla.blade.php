@@ -1,37 +1,38 @@
 {{-- Parcial que se reemplaza por AJAX: tabla, estado vacío, total y paginación. --}}
 @if ($licencias->isEmpty())
-    <div class="tarjeta px-4 py-10 text-center text-stone-600">
+    <div class="registro-vacio">
+        <x-heroicon-o-book-open class="mx-auto mb-2 size-9" aria-hidden="true" />
         <p class="font-medium">No se encontraron licencias con esos criterios.</p>
         <p class="mt-1 text-sm">Pruebe con otras palabras o quite algún filtro.</p>
         <button type="button" class="boton-secundario mt-4" data-list-limpiar>Limpiar filtros</button>
     </div>
 @else
-    <div class="tarjeta overflow-x-auto">
-        <table class="min-w-full divide-y divide-stone-200 text-sm">
+    <div class="registro overflow-x-auto">
+        <table class="registro-tabla">
             <caption class="sr-only">Licencias de lectura</caption>
-            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <thead>
                 <tr>
-                    <th scope="col" class="px-4 py-3">Licencia</th>
-                    <th scope="col" class="px-4 py-3">Libro</th>
-                    <th scope="col" class="hidden px-4 py-3 md:table-cell">Cliente</th>
-                    <th scope="col" class="hidden px-4 py-3 lg:table-cell">Activación</th>
-                    <th scope="col" class="hidden w-40 px-4 py-3 sm:table-cell">Avance</th>
-                    <th scope="col" class="px-4 py-3">Estado</th>
-                    <th scope="col" class="px-4 py-3"><span class="sr-only">Acciones</span></th>
+                    <th scope="col">Licencia</th>
+                    <th scope="col">Libro</th>
+                    <th scope="col" class="hidden md:table-cell">Cliente</th>
+                    <th scope="col" class="hidden lg:table-cell">Activación</th>
+                    <th scope="col" class="hidden w-40 sm:table-cell">Avance</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody>
                 @foreach ($licencias as $licencia)
-                    <tr class="hover:bg-stone-50">
-                        <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">{{ $licencia->codigoLicencia }}</td>
-                        <td class="px-4 py-3">{{ $licencia->libro->titulo }}</td>
-                        <td class="hidden px-4 py-3 md:table-cell">{{ $licencia->cliente->nombreCompleto }}</td>
-                        <td class="hidden whitespace-nowrap px-4 py-3 lg:table-cell">{{ $licencia->fechaActivacion->format('d/m/Y') }}</td>
-                        <td class="hidden px-4 py-3 sm:table-cell"><x-avance-lectura :porcentaje="$licencia->porcentajeAvance" /></td>
-                        <td class="px-4 py-3"><x-estado-licencia :estado="$licencia->estado" /></td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="font-medium text-bosque-800 hover:underline">
-                                Ver<span class="sr-only"> {{ $licencia->codigoLicencia }}</span>
+                    <tr class="{{ $licencia->estado->codigo === 'ACTIVA' ? 'es-verde' : 'es-rojo' }}">
+                        <td class="whitespace-nowrap"><span class="folio">{{ $licencia->codigoLicencia }}</span></td>
+                        <td><span class="obra"><x-portada :libro="$licencia->libro" mini class="w-9 shrink-0" /><span class="obra-titulo">{{ $licencia->libro->titulo }}</span></span></td>
+                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$licencia->cliente->nombreCompleto" class="size-9 text-xs" /><span>{{ $licencia->cliente->nombreCompleto }}</span></span></td>
+                        <td class="hidden whitespace-nowrap lg:table-cell"><x-fecha-ficha :fecha="$licencia->fechaActivacion" /></td>
+                        <td class="hidden sm:table-cell"><x-avance-lectura :porcentaje="$licencia->porcentajeAvance" /></td>
+                        <td><x-estado-licencia :estado="$licencia->estado" /></td>
+                        <td class="whitespace-nowrap text-right">
+                            <a href="{{ route('licencias.show', $licencia->licenciaLecturaId) }}" class="ver-ficha">
+                                Ver<span class="sr-only"> {{ $licencia->codigoLicencia }}</span><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                             </a>
                         </td>
                     </tr>

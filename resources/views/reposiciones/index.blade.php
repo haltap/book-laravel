@@ -3,10 +3,9 @@
 @section('title', 'Reposición de inventario')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Reposición de inventario</h1>
+    <x-encabezado-modulo titulo="Reposición de inventario" rotulo="Bodega" icono="truck" nota="Las cajas de libros que llegan de los proveedores.">
         <a href="{{ route('reposiciones.create') }}" class="boton-primario">Nueva entrada</a>
-    </div>
+    </x-encabezado-modulo>
 
 <div class="mt-6">
 <x-barra-filtros :action="route('reposiciones.index')" region="reposiciones-region" etiqueta="Buscar entradas" ayuda="Entrada, documento, libro, ISBN o proveedor" :filtros="$filtros"

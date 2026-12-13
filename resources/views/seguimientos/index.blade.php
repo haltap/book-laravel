@@ -3,10 +3,9 @@
 @section('title', 'Favoritos y lista de deseados')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Favoritos y lista de deseados</h1>
+    <x-encabezado-modulo titulo="Favoritos y lista de deseados" rotulo="Buzón de lectores" icono="heart" nota="Lo que los lectores guardan y lo que están esperando.">
         <a href="{{ route('seguimientos.create') }}" class="boton-primario">Nueva solicitud</a>
-    </div>
+    </x-encabezado-modulo>
 
     <section class="mt-6" aria-labelledby="panel-demanda">
         <h2 id="panel-demanda" class="sr-only">Demanda de los clientes</h2>
@@ -17,16 +16,16 @@
                 ['Sin reposición', $indicadores['sinReposicion'], 'truck', 'De esos, los que aún no tienen entrada en borrador'],
                 ['Favoritos guardados', $indicadores['favoritos'], 'heart', 'Interés acumulado en el catálogo'],
             ] as [$titulo, $valor, $icono, $ayuda])
-                <div class="tarjeta border-l-4 border-l-bosque-300 p-4" title="{{ $ayuda }}">
+                <div class="talon" title="{{ $ayuda }}">
                     <dt class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-600"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4 text-bosque-600" aria-hidden="true" />{{ $titulo }}</dt>
-                    <dd class="mt-1 text-2xl font-semibold tabular-nums text-tinta">{{ $valor }}</dd>
+                    <dd class="talon-cifra">{{ $valor }}</dd>
                     <p class="mt-0.5 text-xs text-stone-600">{{ $ayuda }}</p>
                 </div>
             @endforeach
         </dl>
 
         <div class="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
-            <article class="tarjeta p-4" aria-labelledby="rk-espera">
+            <article class="tarjeta vitrina p-4" aria-labelledby="rk-espera">
                 <h3 id="rk-espera" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-clock class="size-5 text-tierra-oscura" aria-hidden="true" />Libros más esperados</h3>
                 <p class="text-xs text-stone-600">Ordenados por clientes pendientes de aviso: dónde conviene reponer primero.</p>
                 @if ($rankingEspera->isEmpty())
@@ -36,7 +35,7 @@
                         @foreach ($rankingEspera as $i => $fila)
                             @php $libro = $fila['libro']; $agotado = $libro->formato->permiteFisico && $libro->existenciasFisicas === 0; @endphp
                             <li class="flex flex-wrap items-center gap-3 py-3">
-                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-bosque-100 text-sm font-bold text-bosque-800" aria-label="Puesto {{ $i + 1 }}">{{ $i + 1 }}</span>
+                                <span class="puesto" aria-label="Puesto {{ $i + 1 }}">{{ $i + 1 }}</span>
                                 <x-portada :libro="$libro" mini class="w-10 shrink-0" />
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-medium text-tinta">{{ $libro->titulo }}</p>
@@ -62,7 +61,7 @@
                 @endif
             </article>
 
-            <article class="tarjeta p-4" aria-labelledby="rk-fav">
+            <article class="tarjeta vitrina p-4" aria-labelledby="rk-fav">
                 <h3 id="rk-fav" class="flex items-center gap-2 text-lg font-semibold"><x-heroicon-o-heart class="size-5 text-tierra-oscura" aria-hidden="true" />Más guardados en favoritos</h3>
                 <p class="text-xs text-stone-600">Los títulos con más interés acumulado.</p>
                 @if ($masFavoritos->isEmpty())

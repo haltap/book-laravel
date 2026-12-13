@@ -3,10 +3,9 @@
 @section('title', 'Licencias de lectura')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Licencias de lectura</h1>
+    <x-encabezado-modulo titulo="Licencias de lectura" rotulo="Sala digital" icono="key" nota="Quién puede leer qué, y cuánto lleva leído.">
         <a href="{{ route('licencias.create') }}" class="boton-primario">Nueva licencia</a>
-    </div>
+    </x-encabezado-modulo>
 
 <div class="mt-6">
 <x-barra-filtros :action="route('licencias.index')" region="licencias-region" etiqueta="Buscar licencias" ayuda="Licencia, cliente, libro, ISBN o factura" :filtros="$filtros"

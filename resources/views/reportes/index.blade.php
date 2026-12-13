@@ -15,7 +15,7 @@
 @endpush
 
 @section('content')
-<div class="catalogo">
+<div class="catalogo reportes-pagina">
     @php
         $f = $datos['filtros'];
         $t = $datos['totales'];
@@ -24,16 +24,11 @@
         $json = ['meses' => $datos['meses'], 'categorias' => $datos['categorias']->take(8)->values(), 'lectura' => $l];
     @endphp
 
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Reportes y analítica</h1>
-            <p class="text-sm text-stone-600">Del {{ \Carbon\Carbon::parse($f['desde'])->isoFormat('D MMM YYYY') }} al {{ \Carbon\Carbon::parse($f['hasta'])->isoFormat('D MMM YYYY') }} · solo facturas pagadas, sin ISV.</p>
-        </div>
-        <div class="no-imprimir flex flex-wrap gap-2">
-            <a href="{{ request()->fullUrlWithQuery(['exportar' => 'csv']) }}" class="boton-secundario"><x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" />Exportar CSV</a>
-            <button type="button" onclick="window.print()" class="boton-secundario"><x-heroicon-o-printer class="size-4" aria-hidden="true" />Imprimir</button>
-        </div>
-    </div>
+    <x-encabezado-modulo titulo="Reportes y analítica" rotulo="Libro de cuentas" icono="chart-bar"
+        :nota="'Del '.\Carbon\Carbon::parse($f['desde'])->isoFormat('D MMM YYYY').' al '.\Carbon\Carbon::parse($f['hasta'])->isoFormat('D MMM YYYY').' · solo facturas pagadas, sin ISV.'">
+        <a href="{{ request()->fullUrlWithQuery(['exportar' => 'csv']) }}" class="boton-secundario"><x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" />Exportar CSV</a>
+        <button type="button" onclick="window.print()" class="boton-secundario"><x-heroicon-o-printer class="size-4" aria-hidden="true" />Imprimir</button>
+    </x-encabezado-modulo>
 
     @php
         $rangos = [
@@ -178,7 +173,7 @@
         <p class="text-xs text-stone-600">Se generan con los filtros de arriba (período, formato y categoría). Incluyen encabezado de B.O.O.K., fecha, usuario y numeración de páginas.</p>
         <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach ($pdfs as $clave => $pdf)
-                <li class="flex flex-col rounded-lg border border-bosque-100 bg-bosque-50 p-3">
+                <li class="informe">
                     <p class="font-semibold text-tinta">{{ $pdf['titulo'] }}</p>
                     <p class="mt-1 flex-1 text-xs text-stone-600">{{ $pdf['descripcion'] }}</p>
                     <a href="{{ route('reportes.pdf', ['tipo' => $clave] + request()->only(['desde', 'hasta', 'formato', 'categoria'])) }}" data-pdf
@@ -201,7 +196,7 @@
                     <tbody class="divide-y divide-stone-100">
                         @foreach ($datos['libros'] as $i => $libro)
                             <tr class="hover:bg-bosque-50">
-                                <td class="py-1.5 pr-3 text-stone-600">{{ $i + 1 }}</td>
+                                <td class="py-1.5 pr-3"><span class="puesto">{{ $i + 1 }}</span></td>
                                 <td class="pr-3 font-medium">{{ $libro['titulo'] }}</td>
                                 <td class="pr-3"><span class="insignia border border-bosque-300 bg-bosque-100 text-bosque-800">{{ $libro['formato'] }}</span></td>
                                 <td class="pr-3 text-right">{{ $libro['unidades'] }}</td>

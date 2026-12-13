@@ -3,10 +3,9 @@
 @section('title', 'Órdenes de venta')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Órdenes de venta</h1>
+    <x-encabezado-modulo titulo="Órdenes de venta" rotulo="Mostrador" icono="shopping-bag" nota="Lo que piden los clientes, del encargo a la entrega.">
         <a href="{{ route('ordenes.create') }}" class="boton-primario">Nueva orden</a>
-    </div>
+    </x-encabezado-modulo>
 
 <div class="mt-6">
 <x-barra-filtros :action="route('ordenes.index')" region="ordenes-region" etiqueta="Buscar órdenes" ayuda="Número, cliente, libro o ISBN" :filtros="$filtros"

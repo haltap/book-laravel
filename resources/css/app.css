@@ -1080,3 +1080,92 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
     html.dark .licencia-icono { background: #3F3A3A; color: #E4D5B7; }
     html.dark .anulacion { background: #4A4242; border-color: #A78A7F; border-left-color: #fca5a5; }
 }
+
+/* Módulos del panel: encabezado con sello, registro de fichas y talones de cifras. */
+.encabezado-modulo { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 3px double #C9B98F; }
+.sello-modulo { display: grid; place-items: center; flex-shrink: 0; width: 3.75rem; height: 3.75rem; border-radius: 9999px; border: 2px solid #7C5A42; outline: 1px dashed #B08968; outline-offset: 3px; background: #FBF6E6; color: #7C5A42; transform: rotate(-7deg); }
+.rotulo-modulo { font-size: .68rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #8A5A3C; }
+.titulo-modulo { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1.15; color: #1F3A26; }
+
+.registro { position: relative; padding-bottom: .25rem; }
+.registro-tabla { width: 100%; border-collapse: separate; border-spacing: 0 .55rem; margin-top: -.55rem; font-size: .875rem; }
+.registro-tabla th { padding: .35rem .875rem; text-align: left; font-size: .65rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8A5A3C; }
+.registro-tabla td { padding: .7rem .875rem; background: #fff; border-block: 1px solid #E8DFC6; vertical-align: middle; transition: background-color .15s ease; }
+.registro-tabla td:first-child { border-left: 7px solid #B08968; border-radius: .25rem 0 0 .25rem; }
+.registro-tabla td:last-child { border-right: 1px solid #E8DFC6; border-radius: 0 .75rem .75rem 0; }
+.registro-tabla tbody tr:hover td { background: #FBF6E6; }
+.registro-tabla tr.es-verde td:first-child { border-left-color: #6A994E; }
+.registro-tabla tr.es-azul td:first-child { border-left-color: #4F7C99; }
+.registro-tabla tr.es-ambar td:first-child { border-left-color: #D9A066; }
+.registro-tabla tr.es-violeta td:first-child { border-left-color: #7D6A9C; }
+.registro-tabla tr.es-rojo td:first-child { border-left-color: #B85C3E; }
+.folio { display: inline-block; padding: .15rem .55rem; border: 1px dashed #B08968; border-radius: .3rem; background: #FBF6E6; font-family: ui-monospace, monospace; font-size: .72rem; white-space: nowrap; }
+.quien, .obra { display: flex; align-items: center; gap: .65rem; }
+.obra-titulo { font-family: var(--font-display); font-size: .95rem; font-weight: 600; }
+.fecha-ficha { display: inline-grid; justify-items: center; min-width: 3.9rem; padding: .2rem .4rem .25rem; border: 1px solid #C9B98F; border-top: 4px solid #B85C3E; border-radius: .35rem; background: #FFFDF6; line-height: 1.1; }
+.fecha-ficha strong { font-family: var(--font-display); font-size: 1.15rem; }
+.fecha-ficha span { font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; color: #7C5A42; white-space: nowrap; }
+.conteo { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .6rem; border-radius: 9999px; background: #F2E8CF; font-weight: 700; font-variant-numeric: tabular-nums; }
+.importe { font-family: var(--font-display); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ver-ficha { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.25rem; padding: .25rem .8rem; border: 1px solid #C9B98F; border-radius: 9999px; font-weight: 600; color: #2C5134; white-space: nowrap; }
+.ver-ficha:hover { background: #DCE8B4; border-color: #6A994E; }
+.ver-ficha:focus-visible { outline: 3px solid #6A994E; outline-offset: 2px; }
+.registro-vacio { padding: 2.5rem 1rem; text-align: center; border: 2px dashed #C9B98F; border-radius: .9rem; background: #FFFDF6; color: #57534e; }
+
+.talon { position: relative; padding: .9rem 1rem 1rem; background: #FBF6E6; border-top: 5px solid #7C5A42; border-bottom: 2px dashed #B08968; border-radius: .35rem .35rem 0 0; }
+.talon-cifra { margin-top: .2rem; font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vitrina { border-top: 5px solid #B08968; }
+.puesto { display: grid; place-items: center; flex-shrink: 0; width: 1.6rem; height: 2.1rem; border-radius: .2rem .35rem .35rem .2rem; border-left: 4px solid rgb(0 0 0 / .18); background: #DCE8B4; font-family: var(--font-display); font-weight: 700; color: #1F3A26; }
+
+.reportes-pagina .kpi { background: #FBF6E6; border-radius: .35rem .35rem 0 0; border: 0; border-top: 5px solid #7C5A42; border-bottom: 2px dashed #B08968; box-shadow: none; }
+.reportes-pagina section.tarjeta > h2, .reportes-pagina section.tarjeta > div:first-child > h2 { font-family: var(--font-display); }
+.reportes-pagina section.tarjeta > h2::before, .reportes-pagina section.tarjeta > div:first-child > h2::before { content: ''; display: inline-block; width: .5rem; height: 1.15rem; margin-right: .55rem; vertical-align: -.2rem; border-radius: .1rem; background: #B85C3E; box-shadow: .65rem .15rem 0 -.05rem #6A994E; }
+.reportes-pagina section.tarjeta > h2::before, .reportes-pagina section.tarjeta > div:first-child > h2::before { margin-right: 1.1rem; }
+.informe { display: flex; flex-direction: column; padding: .8rem .8rem .8rem 1rem; background: #FFFDF6; border: 1px solid #E8DFC6; border-left: 10px solid #21422B; border-radius: .2rem .6rem .6rem .2rem; box-shadow: 3px 3px 0 #EFE6CC; transition: transform .15s ease; }
+.informe:nth-child(2) { border-left-color: #B85C3E; }
+.informe:nth-child(3) { border-left-color: #6A994E; }
+.informe:nth-child(4) { border-left-color: #8C6248; }
+.informe:nth-child(5) { border-left-color: #D9A066; }
+.informe:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .informe { transition: none; } .informe:hover { transform: none; } }
+@media (max-width: 40rem) {
+    .sello-modulo { display: none; }
+    /* En el teléfono cada fila es una ficha completa: nada queda fuera de la pantalla. */
+    .registro-tabla, .registro-tabla tbody { display: block; }
+    .registro-tabla { margin-top: 0; }
+    .registro-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .registro-tabla tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .75rem; margin-bottom: .6rem; padding: .75rem; background: #fff; border: 1px solid #E8DFC6; border-left: 7px solid #B08968; border-radius: .25rem .75rem .75rem .25rem; }
+    .registro-tabla td:not(.hidden) { display: block; }
+    .registro-tabla tbody td { padding: 0; border: 0; background: transparent; }
+    .registro-tabla tbody tr[class] td:first-child, .registro-tabla tbody tr[class] td:last-child { border: 0; }
+    .registro-tabla tbody tr:hover td { background: transparent; }
+    .registro-tabla td:nth-child(2) { flex: 1 1 100%; order: -1; }
+    .registro-tabla td:last-child { margin-left: auto; }
+    .registro-tabla tr.es-verde { border-left-color: #6A994E; }
+    .registro-tabla tr.es-azul { border-left-color: #4F7C99; }
+    .registro-tabla tr.es-ambar { border-left-color: #D9A066; }
+    .registro-tabla tr.es-violeta { border-left-color: #7D6A9C; }
+    .registro-tabla tr.es-rojo { border-left-color: #B85C3E; }
+}
+@media screen {
+    html.dark .encabezado-modulo { border-color: #A78A7F; }
+    html.dark .sello-modulo { background: #4A4242; border-color: #E8C877; outline-color: #A78A7F; color: #E8C877; }
+    html.dark .rotulo-modulo, html.dark .registro-tabla th { color: #E8C877; }
+    html.dark .titulo-modulo { color: #E4D5B7; }
+    html.dark .registro-tabla td { background: #4A4242; border-block-color: #6E5B5B; }
+    html.dark .registro-tabla td:last-child { border-right-color: #6E5B5B; }
+    html.dark .registro-tabla tbody tr:hover td { background: #574C4C; }
+    html.dark :is(.folio, .fecha-ficha, .registro-vacio) { background: #3F3A3A; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .fecha-ficha { border-top-color: #fca5a5; }
+    html.dark .fecha-ficha span { color: #E4D5B7; }
+    html.dark .conteo { background: #3F3A3A; }
+    html.dark .ver-ficha { border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .ver-ficha:hover { background: #6E5B5B; border-color: #E8C877; }
+    html.dark :is(.talon, .informe), html.dark .reportes-pagina .kpi { background: #4A4242; }
+    html.dark .informe { border-block-color: #6E5B5B; border-right-color: #6E5B5B; box-shadow: none; }
+    html.dark .puesto { background: #E4D5B7; color: #3F3A3A; }
+}
+@media screen and (max-width: 40rem) {
+    html.dark .registro-tabla tbody tr { background: #4A4242; border-block-color: #6E5B5B; border-right-color: #6E5B5B; }
+    html.dark .registro-tabla tbody td, html.dark .registro-tabla tbody tr:hover td { background: transparent; }
+}

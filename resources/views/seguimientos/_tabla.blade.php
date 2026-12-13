@@ -1,37 +1,38 @@
 {{-- Parcial que se reemplaza por AJAX: tabla, estado vacío, total y paginación. --}}
 @if ($seguimientos->isEmpty())
-    <div class="tarjeta px-4 py-10 text-center text-stone-600">
+    <div class="registro-vacio">
+        <x-heroicon-o-book-open class="mx-auto mb-2 size-9" aria-hidden="true" />
         <p class="font-medium">No se encontraron solicitudes con esos criterios.</p>
         <p class="mt-1 text-sm">Pruebe con otras palabras o quite algún filtro.</p>
         <button type="button" class="boton-secundario mt-4" data-list-limpiar>Limpiar filtros</button>
     </div>
 @else
-    <div class="tarjeta overflow-x-auto">
-        <table class="min-w-full divide-y divide-stone-200 text-sm">
+    <div class="registro overflow-x-auto">
+        <table class="registro-tabla">
             <caption class="sr-only">Favoritos y lista de deseados</caption>
-            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <thead>
                 <tr>
-                    <th scope="col" class="px-4 py-3">Solicitud</th>
-                    <th scope="col" class="px-4 py-3">Libro</th>
-                    <th scope="col" class="hidden px-4 py-3 md:table-cell">Cliente</th>
-                    <th scope="col" class="px-4 py-3">Tipo</th>
-                    <th scope="col" class="hidden px-4 py-3 lg:table-cell">Registro</th>
-                    <th scope="col" class="hidden px-4 py-3 sm:table-cell">Aviso</th>
-                    <th scope="col" class="px-4 py-3"><span class="sr-only">Acciones</span></th>
+                    <th scope="col">Solicitud</th>
+                    <th scope="col">Libro</th>
+                    <th scope="col" class="hidden md:table-cell">Cliente</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="hidden lg:table-cell">Registro</th>
+                    <th scope="col" class="hidden sm:table-cell">Aviso</th>
+                    <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody>
                 @foreach ($seguimientos as $seguimiento)
-                    <tr class="hover:bg-stone-50">
-                        <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">{{ $seguimiento->codigoSolicitud }}</td>
-                        <td class="px-4 py-3">{{ $seguimiento->libro->titulo }}</td>
-                        <td class="hidden px-4 py-3 md:table-cell">{{ $seguimiento->cliente->nombreCompleto }}</td>
-                        <td class="px-4 py-3"><x-tipo-seguimiento :tipo="$seguimiento->tipo" /></td>
-                        <td class="hidden whitespace-nowrap px-4 py-3 lg:table-cell">{{ $seguimiento->fechaRegistro->format('d/m/Y') }}</td>
-                        <td class="hidden px-4 py-3 sm:table-cell"><x-estado-notificacion :estado="$seguimiento->estadoNotificacion" /></td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <a href="{{ route('seguimientos.show', $seguimiento->seguimientoLibroId) }}" class="font-medium text-bosque-800 hover:underline">
-                                Ver<span class="sr-only"> {{ $seguimiento->codigoSolicitud }}</span>
+                    <tr class="{{ $seguimiento->tipo->codigo === 'FAVORITO' ? 'es-rojo' : 'es-azul' }}">
+                        <td class="whitespace-nowrap"><span class="folio">{{ $seguimiento->codigoSolicitud }}</span></td>
+                        <td><span class="obra"><x-portada :libro="$seguimiento->libro" mini class="w-9 shrink-0" /><span class="obra-titulo">{{ $seguimiento->libro->titulo }}</span></span></td>
+                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$seguimiento->cliente->nombreCompleto" class="size-9 text-xs" /><span>{{ $seguimiento->cliente->nombreCompleto }}</span></span></td>
+                        <td><x-tipo-seguimiento :tipo="$seguimiento->tipo" /></td>
+                        <td class="hidden whitespace-nowrap lg:table-cell"><x-fecha-ficha :fecha="$seguimiento->fechaRegistro" /></td>
+                        <td class="hidden sm:table-cell"><x-estado-notificacion :estado="$seguimiento->estadoNotificacion" /></td>
+                        <td class="whitespace-nowrap text-right">
+                            <a href="{{ route('seguimientos.show', $seguimiento->seguimientoLibroId) }}" class="ver-ficha">
+                                Ver<span class="sr-only"> {{ $seguimiento->codigoSolicitud }}</span><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                             </a>
                         </td>
                     </tr>

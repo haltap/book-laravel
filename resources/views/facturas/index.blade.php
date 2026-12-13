@@ -3,10 +3,9 @@
 @section('title', 'Facturación')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Facturación</h1>
+    <x-encabezado-modulo titulo="Facturación" rotulo="Caja" icono="document-text" nota="Comprobantes emitidos, pagados y anulados.">
         <a href="{{ route('facturas.create') }}" class="boton-primario">Emitir factura</a>
-    </div>
+    </x-encabezado-modulo>
 
 <div class="mt-6">
 <x-barra-filtros :action="route('facturas.index')" region="facturas-region" etiqueta="Buscar facturas" ayuda="Número, cliente, RTN u orden" :filtros="$filtros"
