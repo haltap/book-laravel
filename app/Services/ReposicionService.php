@@ -66,6 +66,7 @@ class ReposicionService
         $avisos = DB::transaction(function () use ($id) {
             $entrada = ReposicionInventario::with('estado')->lockForUpdate()->findOrFail($id);
             $this->exigirEstado($entrada, [EstadoReposicion::BORRADOR], 'Solo se confirma una entrada en borrador.');
+            $this->exigirLibroFisico((int) $entrada->libroId); // pudo pasar a digital después del borrador
 
             $libro = Libro::lockForUpdate()->findOrFail($entrada->libroId);
             $libro->existenciasFisicas += $entrada->cantidadRecibida;

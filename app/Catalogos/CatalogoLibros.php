@@ -124,7 +124,10 @@ class CatalogoLibros extends Catalogo
 
     public function detalle(Model $registro): array
     {
-        return $this->columnas($registro) + [
+        // La ficha de un libro solo digital no habla de existencias: no tiene unidades.
+        $base = collect($this->columnas($registro))->except($registro->formato->permiteFisico ? [] : ['Existencias'])->all();
+
+        return $base + [
             'Autores' => $registro->autores->pluck('nombreCompleto')->join(', '),
             'Editorial' => $registro->editorial ?: '—',
             'Año de publicación' => $registro->anioPublicacion ?: '—',
@@ -316,7 +319,10 @@ class CatalogoLibros extends Catalogo
             $anterior = $libro->getOriginal('edicionVinculadaId');
             $libro->edicionVinculadaId = null; // se fija después, cuando el otro lado ya quedó libre
             if (! $libro->exists) {
-                $libro->existenciasFisicas = $formato->permiteFisico ? (int) ($datos['existenciasFisicas'] ?? 0) : 0;
+                $libro->existenciasFisicas = (int) ($datos['existenciasFisicas'] ?? 0);
+            }
+            if (! $formato->permiteFisico) {
+                $libro->existenciasFisicas = 0; // lo digital no tiene unidades: nunca se agota ni se repone
             }
             if (($datos['archivo'] ?? null) instanceof UploadedFile && $formato->permiteDigital) {
                 $libro->rutaArchivoDigital = $datos['archivo']->store('libros', 'local');
