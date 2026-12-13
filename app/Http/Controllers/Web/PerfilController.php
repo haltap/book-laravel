@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Factura;
+use App\Models\LicenciaLectura;
+use App\Models\OrdenVenta;
+use App\Models\SeguimientoLibro;
 use App\Rules\ContrasenaSegura;
 use App\Services\CarritoService;
+use App\Services\ComprasDigitales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,13 +20,28 @@ use Illuminate\View\View;
 /** «Mi cuenta» del cliente. El correo (su usuario) no se cambia aquí. */
 class PerfilController extends Controller
 {
-    public function __construct(private CarritoService $cuentas) {}
+    public function __construct(private CarritoService $cuentas, private ComprasDigitales $digitales) {}
 
     public function edit(Request $request): View
     {
+        $cliente = $this->cuentas->fichaCliente($request->user());
+        $clienteId = $cliente->clienteId;
+        $propias = $this->digitales->propias($clienteId);
+
         return view('cuenta.perfil', [
             'usuario' => $request->user(),
-            'cliente' => $this->cuentas->fichaCliente($request->user()),
+            'cliente' => $cliente,
+            'totales' => [
+                'libros' => $propias->count(),
+                'pedidos' => OrdenVenta::where('clienteId', $clienteId)->count(),
+                'facturas' => Factura::whereHas('orden', fn ($q) => $q->where('clienteId', $clienteId))->count(),
+                'guardados' => SeguimientoLibro::where('clienteId', $clienteId)->whereHas('libro')->count(),
+            ],
+            // La lectura empezada más reciente, para retomarla desde aquí.
+            'enLectura' => LicenciaLectura::with('libro')
+                ->whereIn('licenciaLecturaId', $propias->values())
+                ->where('porcentajeAvance', '>', 0)->where('porcentajeAvance', '<', 100)
+                ->orderByDesc('fechaUltimoAcceso')->first(),
         ]);
     }
 
