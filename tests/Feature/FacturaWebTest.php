@@ -63,7 +63,7 @@ class FacturaWebTest extends TestCase
     {
         $emitida = Factura::whereHas('estado', fn ($q) => $q->where('codigo', EstadoFactura::EMITIDA))->firstOrFail();
         $this->get("/facturas/{$emitida->facturaId}/edit")->assertOk();
-        $this->put("/facturas/{$emitida->facturaId}", ['metodoPagoId' => MetodoPago::idDe(MetodoPago::TRANSFERENCIA), 'rtnIdentidadCliente' => ''])
+        $this->put("/facturas/{$emitida->facturaId}", ['metodoPagoId' => MetodoPago::idDe(MetodoPago::TARJETA), 'rtnIdentidadCliente' => ''])
             ->assertRedirect("/facturas/{$emitida->facturaId}");
 
         $pagada = Factura::whereHas('estado', fn ($q) => $q->where('codigo', EstadoFactura::PAGADA))->firstOrFail();

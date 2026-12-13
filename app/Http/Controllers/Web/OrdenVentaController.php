@@ -47,10 +47,11 @@ class OrdenVentaController extends Controller
 
     public function store(GuardarOrdenVentaRequest $request): RedirectResponse
     {
-        $orden = $this->servicio->crear($request->validated());
+        $orden = $this->servicio->crearDesdeAdministracion($request->validated());
+        $lista = $orden->soloDigitales() ? ' Ya está lista para facturar.' : '';
 
         return redirect()->route('ordenes.show', $orden->ordenVentaId)
-            ->with('status', "Orden {$orden->numeroOrden} creada.");
+            ->with('status', "Orden {$orden->numeroOrden} creada.{$lista}");
     }
 
     public function show(int $orden): View

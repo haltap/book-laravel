@@ -66,6 +66,24 @@ class OrdenVentaService
     }
 
     /**
+     * Alta desde la administración: una orden solo digital no reserva existencias ni se
+     * envía, así que queda confirmada y lista para facturar. (La tienda usa crear(): allí
+     * el pedido espera el pago del cliente.)
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    public function crearDesdeAdministracion(array $datos): OrdenVenta
+    {
+        return DB::transaction(function () use ($datos) {
+            $orden = $this->crear($datos);
+
+            return $orden->soloDigitales()
+                ? $this->cambiarEstado($orden->ordenVentaId, EstadoOrden::CONFIRMADA)
+                : $orden;
+        });
+    }
+
+    /**
      * Solo una orden PENDIENTE se puede editar; el detalle se reemplaza completo.
      *
      * @param  array{clienteId: int, direccionEnvio?: ?string, detalles: array<int, array<string, mixed>>}  $datos

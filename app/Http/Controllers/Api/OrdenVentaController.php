@@ -34,7 +34,7 @@ class OrdenVentaController extends Controller
 
     public function store(GuardarOrdenVentaRequest $request): JsonResponse
     {
-        return (new OrdenVentaResource($this->servicio->crear($request->validated())))
+        return (new OrdenVentaResource($this->servicio->crearDesdeAdministracion($request->validated())))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }

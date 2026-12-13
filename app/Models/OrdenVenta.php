@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Catalogos\ModalidadLibro;
 use App\Models\Catalogos\EstadoOrden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,5 +45,16 @@ class OrdenVenta extends ModelBase
     public function facturas(): HasMany
     {
         return $this->hasMany(Factura::class, 'ordenVentaId', 'ordenVentaId');
+    }
+
+    public function tieneDigitales(): bool
+    {
+        return $this->detalles()->where('modalidadLibroId', ModalidadLibro::idDe(ModalidadLibro::DIGITAL))->exists();
+    }
+
+    public function soloDigitales(): bool
+    {
+        return $this->tieneDigitales()
+            && ! $this->detalles()->where('modalidadLibroId', '!=', ModalidadLibro::idDe(ModalidadLibro::DIGITAL))->exists();
     }
 }

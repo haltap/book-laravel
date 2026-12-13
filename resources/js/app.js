@@ -305,6 +305,21 @@ document.querySelectorAll('[data-mostrar-mas]').forEach(boton => {
     });
 });
 
+// Emitir factura: una orden con libros digitales solo se paga con tarjeta.
+document.querySelectorAll('form[data-factura]').forEach(form => {
+    const orden = form.elements.ordenVentaId;
+    const metodo = form.elements.metodoPagoId;
+    const ayuda = form.querySelector('[data-ayuda-metodo]');
+    orden.addEventListener('change', () => {
+        const digital = orden.selectedOptions[0]?.hasAttribute('data-digital') ?? false;
+        [...metodo.options].forEach(o => { o.disabled = digital && o.value !== form.dataset.tarjeta; });
+        metodo.value = digital ? form.dataset.tarjeta : form.dataset.efectivoId;
+        ayuda.textContent = digital
+            ? 'La orden tiene libros digitales: solo se paga con tarjeta.'
+            : 'Detectado: efectivo. Las compras con tarjeta en la tienda se facturan solas.';
+    });
+});
+
 // Cobro en efectivo: calcula el cambio y avisa si el efectivo no alcanza.
 document.querySelectorAll('form[data-efectivo]').forEach(form => {
     const total = Number(form.dataset.total);

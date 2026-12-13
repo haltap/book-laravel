@@ -89,7 +89,7 @@ class FacturaApiTest extends TestCase
         $siguiente = Factura::count() + 1;
 
         $respuesta = $this->postJson('/api/facturas', [
-            'ordenVentaId' => $ordenId, 'metodoPagoId' => MetodoPago::idDe(MetodoPago::EFECTIVO), 'descuento' => 20,
+            'ordenVentaId' => $ordenId, 'metodoPagoId' => MetodoPago::idDe(MetodoPago::TARJETA), 'descuento' => 20,
         ]);
 
         // Subtotal 1220, descuento 20, ISV 15 % de 1200 = 180, total 1380.
@@ -185,10 +185,14 @@ class FacturaApiTest extends TestCase
         $this->putJson("/api/facturas/{$facturaId}", ['metodoPagoId' => MetodoPago::idDe(MetodoPago::EFECTIVO), 'rtnIdentidadCliente' => '123'])
             ->assertUnprocessable()->assertJsonValidationErrors(['rtnIdentidadCliente']);
 
+        // La orden lleva un libro digital: no puede pasar a efectivo.
+        $this->putJson("/api/facturas/{$facturaId}", ['metodoPagoId' => MetodoPago::idDe(MetodoPago::EFECTIVO)])
+            ->assertUnprocessable()->assertJsonValidationErrors(['metodoPagoId']);
+
         $this->putJson("/api/facturas/{$facturaId}", [
-            'metodoPagoId' => MetodoPago::idDe(MetodoPago::EFECTIVO), 'rtnIdentidadCliente' => '08011990123456', 'total' => 1,
+            'metodoPagoId' => MetodoPago::idDe(MetodoPago::TARJETA), 'rtnIdentidadCliente' => '08011990123456', 'total' => 1,
         ])->assertOk()
-            ->assertJsonPath('data.metodoPago.codigo', MetodoPago::EFECTIVO)
+            ->assertJsonPath('data.metodoPago.codigo', MetodoPago::TARJETA)
             ->assertJsonPath('data.rtnIdentidadCliente', '08011990123456')
             ->assertJsonPath('data.total', '1403.00');
 

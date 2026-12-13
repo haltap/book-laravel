@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  *           líneas (copia fiscal inmutable), numera 000-001-01-######## y pasa
  *           la orden a FACTURADA. ISV 15 % calculado por la base de datos.
  *   EMITIDA -> PAGADA: crea licencias de lectura de las líneas digitales y marca
- *           como COMPRADO el seguimiento (favorito o lista de espera) del cliente.
+ *           como COMPRADO el seguimiento (favorito o lista de deseados) del cliente.
  *   EMITIDA | PAGADA -> ANULADA: exige motivo, revoca las licencias y cancela la
  *           orden devolviendo las existencias.
  * Los montos nunca se editan: para corregirlos se anula y se emite otra factura.
@@ -59,6 +59,8 @@ class FacturaService
                     'descuento' => 'El descuento no puede ser mayor que el subtotal (L '.number_format($subtotal, 2).').',
                 ]);
             }
+
+            $this->exigirTarjetaSiDigital($orden, (int) $datos['metodoPagoId']);
 
             $factura = new Factura([
                 'ordenVentaId' => $orden->ordenVentaId,
@@ -103,6 +105,7 @@ class FacturaService
             $factura = Factura::with('estado')->lockForUpdate()->findOrFail($facturaId);
             $this->exigirEstado($factura, [EstadoFactura::EMITIDA], 'Solo se corrige una factura emitida (sin pagar ni anular).');
 
+            $this->exigirTarjetaSiDigital($factura->orden, (int) $datos['metodoPagoId']);
             $factura->metodoPagoId = $datos['metodoPagoId'];
             $factura->rtnIdentidadCliente = $datos['rtnIdentidadCliente'] ?? null ?: null;
             $factura->save();
@@ -121,6 +124,7 @@ class FacturaService
             $factura = Factura::with(['estado', 'orden', 'detalles.modalidad'])->lockForUpdate()->findOrFail($facturaId);
             $this->exigirEstado($factura, [EstadoFactura::EMITIDA], 'Solo se puede pagar una factura emitida.');
             $factura->loadMissing('metodoPago');
+            $this->exigirTarjetaSiDigital($factura->orden, (int) $factura->metodoPagoId);
 
             if ($factura->metodoPago->codigo === MetodoPago::EFECTIVO) {
                 if ($montoRecibido === null || $montoRecibido === '') {
@@ -145,7 +149,7 @@ class FacturaService
                 }
             }
 
-            // Favoritos y lista de espera de lo comprado dejan de notificarse.
+            // Favoritos y lista de deseados de lo comprado dejan de notificarse.
             SeguimientoLibro::where('clienteId', $clienteId)
                 ->whereIn('libroId', $factura->detalles->pluck('libroId'))
                 ->update([
@@ -202,5 +206,13 @@ class FacturaService
     private function cargar(Factura $factura): Factura
     {
         return $factura->fresh(['orden.cliente', 'estado', 'metodoPago', 'detalles.modalidad', 'licencias.estado']);
+    }
+
+    /** Lo digital se paga solo con tarjeta: la licencia de lectura se activa al cobrar. */
+    private function exigirTarjetaSiDigital(OrdenVenta $orden, int $metodoPagoId): void
+    {
+        if ($orden->tieneDigitales() && $metodoPagoId !== MetodoPago::idDe(MetodoPago::TARJETA)) {
+            throw ValidationException::withMessages(['metodoPagoId' => 'Los libros digitales solo se pueden pagar con tarjeta.']);
+        }
     }
 }

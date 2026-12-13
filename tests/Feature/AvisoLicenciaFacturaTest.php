@@ -39,7 +39,9 @@ class AvisoLicenciaFacturaTest extends TestCase
             'detalles' => [['libroId' => $libro->libroId, 'modalidadLibroId' => ModalidadLibro::idDe($modalidad), 'cantidad' => 1]],
         ])->assertSessionHasNoErrors();
         $orden = OrdenVenta::latest('ordenVentaId')->firstOrFail();
-        $this->patch("/ordenes/{$orden->ordenVentaId}/estado", ['estado' => 'CONFIRMADA'])->assertSessionHasNoErrors();
+        if (! $orden->soloDigitales()) { // la solo digital ya nace confirmada
+            $this->patch("/ordenes/{$orden->ordenVentaId}/estado", ['estado' => 'CONFIRMADA'])->assertSessionHasNoErrors();
+        }
         $this->post('/facturas', [
             'ordenVentaId' => $orden->ordenVentaId,
             'metodoPagoId' => MetodoPago::where('codigo', 'TARJETA')->value('metodoPagoId'),

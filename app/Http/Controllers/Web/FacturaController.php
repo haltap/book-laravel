@@ -44,7 +44,7 @@ class FacturaController extends Controller
     /** ?orden={id} preselecciona la orden (botón «Emitir factura» de la orden). */
     public function create(Request $request): View
     {
-        $ordenes = OrdenVenta::with('cliente')
+        $ordenes = OrdenVenta::with(['cliente', 'detalles.modalidad'])
             ->whereHas('estado', fn ($q) => $q->where('codigo', EstadoOrden::CONFIRMADA))
             ->orderByDesc('ordenVentaId')->get();
 

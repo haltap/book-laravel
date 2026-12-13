@@ -37,7 +37,7 @@ class FacturasSeeder extends Seeder
 
             $factura = $facturas->emitir([
                 'ordenVentaId' => $orden->ordenVentaId,
-                'metodoPagoId' => $metodos[$n % 3],
+                'metodoPagoId' => $orden->tieneDigitales() ? MetodoPago::idDe(MetodoPago::TARJETA) : $metodos[$n % 3],
                 'descuento' => $n % 4 === 0 ? 50 : 0,
             ]);
             $emision = $orden->fechaOrden->copy()->addDay();

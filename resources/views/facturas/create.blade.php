@@ -20,7 +20,15 @@
             <p class="mt-1 text-sm">Confirme una orden en <a href="{{ route('ordenes.index') }}" class="text-bosque-800 underline">Órdenes de venta</a>.</p>
         </div>
     @else
-        <form method="POST" action="{{ route('facturas.store') }}" class="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" novalidate>
+        @php
+            // Las órdenes con libros digitales solo admiten tarjeta.
+            $conDigital = $ordenes->filter(fn ($o) => $o->detalles->contains(fn ($d) => $d->modalidad->codigo === \App\Models\Catalogos\ModalidadLibro::DIGITAL))->modelKeys();
+            $seleccionada = (int) old('ordenVentaId', $ordenSeleccionada);
+            $soloTarjeta = in_array($seleccionada, $conDigital, true);
+            $tarjetaId = $metodos->firstWhere('codigo', \App\Models\Catalogos\MetodoPago::TARJETA)?->metodoPagoId;
+            $efectivoId = $metodos->firstWhere('codigo', \App\Models\Catalogos\MetodoPago::EFECTIVO)?->metodoPagoId;
+        @endphp
+        <form data-factura data-tarjeta="{{ $tarjetaId }}" data-efectivo-id="{{ $efectivoId }}" method="POST" action="{{ route('facturas.store') }}" class="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" novalidate>
         @csrf
 
         <div class="grid min-w-0 gap-4">
@@ -30,7 +38,7 @@
                         <select id="ordenVentaId" data-buscable="Buscar orden o cliente…" name="ordenVentaId" required class="campo">
                             <option value="">Seleccione…</option>
                             @foreach ($ordenes as $orden)
-                                <option value="{{ $orden->ordenVentaId }}" @selected((string) old('ordenVentaId', $ordenSeleccionada) === (string) $orden->ordenVentaId)>
+                                <option value="{{ $orden->ordenVentaId }}" @if (in_array($orden->ordenVentaId, $conDigital, true)) data-digital @endif @selected((string) old('ordenVentaId', $ordenSeleccionada) === (string) $orden->ordenVentaId)>
                                     {{ $orden->numeroOrden }} — {{ $orden->cliente->nombreCompleto }} — L {{ number_format($orden->montoTotal, 2) }}
                                 </option>
                             @endforeach
@@ -43,13 +51,13 @@
                         <label for="metodoPagoId" class="etiqueta">Método de pago <span class="text-red-700">*</span></label>
                         {{-- Los pagos con tarjeta de la tienda se facturan solos al aprobarse: lo que
                              llega aquí es un pedido por cobrar, así que se propone efectivo. --}}
-                        @php $porDefecto = old('metodoPagoId', $metodos->firstWhere('codigo', \App\Models\Catalogos\MetodoPago::EFECTIVO)?->metodoPagoId); @endphp
+                        @php $porDefecto = $soloTarjeta ? $tarjetaId : old('metodoPagoId', $efectivoId); @endphp
                         <select id="metodoPagoId" name="metodoPagoId" required class="campo" aria-describedby="ayuda-metodo">
                             @foreach ($metodos as $metodo)
-                                <option value="{{ $metodo->metodoPagoId }}" @selected((string) $porDefecto === (string) $metodo->metodoPagoId)>{{ $metodo->nombre }}</option>
+                                <option value="{{ $metodo->metodoPagoId }}" @selected((string) $porDefecto === (string) $metodo->metodoPagoId) @disabled($soloTarjeta && $metodo->metodoPagoId !== $tarjetaId)>{{ $metodo->nombre }}</option>
                             @endforeach
                         </select>
-                        <p id="ayuda-metodo" class="mt-1 text-xs text-stone-600">Detectado: efectivo. Las compras con tarjeta en la tienda se facturan solas.</p>
+                        <p id="ayuda-metodo" class="mt-1 text-xs text-stone-600" data-ayuda-metodo>{{ $soloTarjeta ? 'La orden tiene libros digitales: solo se paga con tarjeta.' : 'Detectado: efectivo. Las compras con tarjeta en la tienda se facturan solas.' }}</p>
                         @error('metodoPagoId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                         <div>
