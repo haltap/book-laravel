@@ -93,7 +93,9 @@ class CatalogoClientes extends Catalogo
     {
         return [
             ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true],
-            ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'requerido' => true],
+            // El correo es el usuario del cliente: se fija al crear la ficha y después no se cambia.
+            ['nombre' => 'correo', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'requerido' => $registro === null,
+                ...($registro ? ['bloqueado' => true, 'nota' => 'no se puede cambiar', 'ayuda' => 'Es el usuario con el que el cliente inicia sesión.'] : [])],
             ['nombre' => 'rtnIdentidad', 'etiqueta' => 'RTN o identidad', 'tipo' => 'text', 'ayuda' => '13 o 14 dígitos.'],
             ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'text', 'max' => 20, 'ayuda' => 'Solo números, espacios, + - ( ).'],
             $this->campoEstado(),
@@ -105,7 +107,8 @@ class CatalogoClientes extends Catalogo
     {
         return [
             'nombreCompleto' => ['required', 'string', 'max:150'],
-            'correo' => ['required', 'email', 'max:150', $this->unico('correo', $registro)],
+            // Al editar se descarta lo que se envíe, también desde la API.
+            'correo' => $registro ? ['exclude'] : ['required', 'email', 'max:150', $this->unico('correo', $registro)],
             'rtnIdentidad' => ['nullable', 'regex:/^[0-9]{13,14}$/', $this->unico('rtnIdentidad', $registro)],
             'telefono' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\s-]{8,20}$/'],
             'direccionEnvio' => ['nullable', 'string', 'max:255'],

@@ -109,7 +109,7 @@
                     @isset($campo['generar'])
                         <div class="flex gap-2">
                     @endisset
-                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ $valor }}" class="campo" @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
+                    <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ ($campo['bloqueado'] ?? false) ? $catalogo->valor($registro, $nombre) : $valor }}" @class(['campo', 'cursor-not-allowed bg-stone-100 text-stone-600' => $campo['bloqueado'] ?? false]) @if ($campo['bloqueado'] ?? false) readonly aria-readonly="true" @endif @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
                            @if ($tipo === 'number') min="{{ $campo['min'] ?? 0 }}" step="{{ $campo['paso'] ?? '1' }}" @endif
                            @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                     @isset($campo['generar'])

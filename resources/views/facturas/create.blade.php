@@ -41,12 +41,15 @@
             <x-form-seccion numero="2" titulo="Cobro" ayuda="Cómo paga y si lleva descuento.">
                 <div>
                         <label for="metodoPagoId" class="etiqueta">Método de pago <span class="text-red-700">*</span></label>
-                        <select id="metodoPagoId" name="metodoPagoId" required class="campo">
-                            <option value="">Seleccione…</option>
+                        {{-- Los pagos con tarjeta de la tienda se facturan solos al aprobarse: lo que
+                             llega aquí es un pedido por cobrar, así que se propone efectivo. --}}
+                        @php $porDefecto = old('metodoPagoId', $metodos->firstWhere('codigo', \App\Models\Catalogos\MetodoPago::EFECTIVO)?->metodoPagoId); @endphp
+                        <select id="metodoPagoId" name="metodoPagoId" required class="campo" aria-describedby="ayuda-metodo">
                             @foreach ($metodos as $metodo)
-                                <option value="{{ $metodo->metodoPagoId }}" @selected((string) old('metodoPagoId') === (string) $metodo->metodoPagoId)>{{ $metodo->nombre }}</option>
+                                <option value="{{ $metodo->metodoPagoId }}" @selected((string) $porDefecto === (string) $metodo->metodoPagoId)>{{ $metodo->nombre }}</option>
                             @endforeach
                         </select>
+                        <p id="ayuda-metodo" class="mt-1 text-xs text-stone-600">Detectado: efectivo. Las compras con tarjeta en la tienda se facturan solas.</p>
                         @error('metodoPagoId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                         <div>
