@@ -47,7 +47,7 @@
                 <select id="clienteId" name="clienteId" required class="campo" data-buscable="Buscar cliente por nombre o código…" @error('clienteId') aria-invalid="true" @enderror>
                     <option value="">Seleccione…</option>
                     @foreach ($clientes as $cliente)
-                        <option value="{{ $cliente->clienteId }}" @selected((string) old('clienteId', $orden->clienteId) === (string) $cliente->clienteId)>
+                        <option value="{{ $cliente->clienteId }}" @selected((string) old('clienteId', $orden->clienteId ?? request()->query('cliente')) === (string) $cliente->clienteId)>
                             {{ $cliente->nombreCompleto }} ({{ $cliente->codigo }})
                         </option>
                     @endforeach

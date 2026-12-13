@@ -3,9 +3,10 @@
 @section('title', 'Emitir factura')
 
 @section('content')
-    <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('facturas') }}" class="hover:underline">Facturación</a> /</nav>
-    <h1 class="mt-1 text-2xl font-semibold tracking-tight">Emitir factura</h1>
-    <p class="mt-1 text-sm text-stone-600">Se factura una orden confirmada. El cliente, su RTN y los libros se copian de la orden; el ISV ({{ number_format($tasa, 0) }} %) lo calcula el sistema.</p>
+<div class="catalogo mx-auto max-w-6xl">
+    <x-form-cabecera :volver="\App\Support\Listado::url('facturas')" rotulo="Facturación" :titulo="'Emitir factura'" icono="receipt-percent">
+        Se factura una orden confirmada.
+    </x-form-cabecera>
 
     @if ($errors->any())
         <x-aviso tipo="error" class="mt-4">
@@ -19,39 +20,56 @@
             <p class="mt-1 text-sm">Confirme una orden en <a href="{{ route('ordenes.index') }}" class="text-bosque-800 underline">Órdenes de venta</a>.</p>
         </div>
     @else
-        <form method="POST" action="{{ route('facturas.store') }}" class="tarjeta mt-6 grid gap-4 p-5 sm:grid-cols-2" novalidate>
-            @csrf
-            <div class="sm:col-span-2">
-                <label for="ordenVentaId" class="etiqueta">Orden confirmada <span class="text-red-700">*</span></label>
-                <select id="ordenVentaId" name="ordenVentaId" required class="campo">
-                    <option value="">Seleccione…</option>
-                    @foreach ($ordenes as $orden)
-                        <option value="{{ $orden->ordenVentaId }}" @selected((string) old('ordenVentaId', $ordenSeleccionada) === (string) $orden->ordenVentaId)>
-                            {{ $orden->numeroOrden }} — {{ $orden->cliente->nombreCompleto }} — L {{ number_format($orden->montoTotal, 2) }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('ordenVentaId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+        <form method="POST" action="{{ route('facturas.store') }}" class="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" novalidate>
+        @csrf
+
+        <div class="grid min-w-0 gap-4">
+            <x-form-seccion numero="1" titulo="Orden a facturar" ayuda="Solo aparecen las órdenes confirmadas.">
+                <div class="sm:col-span-2">
+                        <label for="ordenVentaId" class="etiqueta">Orden confirmada <span class="text-red-700">*</span></label>
+                        <select id="ordenVentaId" data-buscable="Buscar orden o cliente…" name="ordenVentaId" required class="campo">
+                            <option value="">Seleccione…</option>
+                            @foreach ($ordenes as $orden)
+                                <option value="{{ $orden->ordenVentaId }}" @selected((string) old('ordenVentaId', $ordenSeleccionada) === (string) $orden->ordenVentaId)>
+                                    {{ $orden->numeroOrden }} — {{ $orden->cliente->nombreCompleto }} — L {{ number_format($orden->montoTotal, 2) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('ordenVentaId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+            </x-form-seccion>
+            <x-form-seccion numero="2" titulo="Cobro" ayuda="Cómo paga y si lleva descuento.">
+                <div>
+                        <label for="metodoPagoId" class="etiqueta">Método de pago <span class="text-red-700">*</span></label>
+                        <select id="metodoPagoId" name="metodoPagoId" required class="campo">
+                            <option value="">Seleccione…</option>
+                            @foreach ($metodos as $metodo)
+                                <option value="{{ $metodo->metodoPagoId }}" @selected((string) old('metodoPagoId') === (string) $metodo->metodoPagoId)>{{ $metodo->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @error('metodoPagoId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                        <div>
+                        <label for="descuento" class="etiqueta">Descuento (L)</label>
+                        <input id="descuento" type="number" name="descuento" min="0" step="0.01" value="{{ old('descuento', '0.00') }}" class="campo">
+                        @error('descuento')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+            </x-form-seccion>
+        </div>
+
+        <aside class="tarjeta p-5 text-sm lg:sticky lg:top-24" aria-labelledby="t-lateral">
+            <h2 id="t-lateral" class="flex items-center gap-2 font-semibold"><x-heroicon-o-light-bulb class="size-5 text-bosque-600" aria-hidden="true" />Antes de emitir</h2>
+            <ul class="mt-3 space-y-2 text-stone-600">
+                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>El cliente, su RTN y los libros se copian de la orden.</span></li>
+                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>El ISV ({{ number_format($tasa, 0) }} %) lo calcula el sistema.</span></li>
+                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>Los montos no se editan: si hay un error, se anula.</span></li>
+            </ul>
+            <div class="mt-4 grid gap-2">
+                <button type="submit" class="boton-primario w-full"><x-heroicon-o-check class="size-4" aria-hidden="true" />Emitir factura</button>
+                <a href="{{ \App\Support\Listado::url('facturas') }}" class="boton-secundario w-full">Cancelar</a>
             </div>
-            <div>
-                <label for="metodoPagoId" class="etiqueta">Método de pago <span class="text-red-700">*</span></label>
-                <select id="metodoPagoId" name="metodoPagoId" required class="campo">
-                    <option value="">Seleccione…</option>
-                    @foreach ($metodos as $metodo)
-                        <option value="{{ $metodo->metodoPagoId }}" @selected((string) old('metodoPagoId') === (string) $metodo->metodoPagoId)>{{ $metodo->nombre }}</option>
-                    @endforeach
-                </select>
-                @error('metodoPagoId')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-            </div>
-            <div>
-                <label for="descuento" class="etiqueta">Descuento (L)</label>
-                <input id="descuento" type="number" name="descuento" min="0" step="0.01" value="{{ old('descuento', '0.00') }}" class="campo">
-                @error('descuento')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-            </div>
-            <div class="flex flex-wrap gap-2 sm:col-span-2">
-                <button type="submit" class="boton-primario">Emitir factura</button>
-                <a href="{{ \App\Support\Listado::url('facturas') }}" class="boton-secundario">Cancelar</a>
-            </div>
-        </form>
+        </aside>
+    </form>
     @endif
+</div>
 @endsection
