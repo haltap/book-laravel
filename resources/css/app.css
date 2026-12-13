@@ -1195,3 +1195,44 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
     html.dark .cajon-fichero .marca-ficha, html.dark .retrato { background: #3F3A3A; border-color: #E8C877; color: #E8C877; }
     html.dark .ficha-autor:hover { border-color: #E8C877; }
 }
+
+/* Mi cuenta: carné de lector, atril de lectura y fichas con pestaña. */
+.carne { position: relative; padding: 1.25rem 1.1rem 1.1rem; background: #FBF6E6; border: 1px solid #C9B98F; border-radius: 1rem; box-shadow: 4px 4px 0 #EFE6CC; }
+.carne::after { content: ''; position: absolute; top: .65rem; right: .9rem; width: 2.2rem; height: .55rem; border-radius: 9999px; background: #F9F8F3; box-shadow: inset 0 1px 3px rgb(0 0 0 / .25); }
+.carne-titulo { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+.sellos { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem .5rem; margin-top: .9rem; }
+.sello-cifra { display: grid; justify-items: center; gap: .35rem; text-align: center; border-radius: .75rem; }
+.sello-redondo { display: grid; justify-items: center; align-content: center; width: 4.5rem; height: 4.5rem; border-radius: 9999px; border: 2px solid #7C5A42; outline: 1px dashed #B08968; outline-offset: 3px; background: #FFFDF6; color: #7C5A42; transform: rotate(-6deg); transition: transform .2s ease; }
+.sello-redondo strong { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.1; color: #1F3A26; font-variant-numeric: tabular-nums; }
+.sellos li:nth-child(even) .sello-redondo { transform: rotate(5deg); }
+.sello-cifra:hover .sello-redondo { transform: rotate(0) scale(1.06); }
+.carne-datos { margin-top: 1.1rem; font-size: .875rem; }
+.carne-datos > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .45rem 0; border-top: 1px dotted #B08968; }
+.carne-datos dt { color: #57534e; }
+.estampilla { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem; border: 2px solid #4F7A3A; border-radius: .3rem; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #3D6330; transform: rotate(-4deg); }
+
+.atril { display: flex; flex: 1; flex-direction: column; padding: 1.1rem; background: #fff; border: 1px solid #E8DFC6; border-radius: 1rem; }
+.atril-libro { position: relative; padding: 0 1.4rem; border-bottom: 8px solid #B08968; box-shadow: 0 4px 0 #7C5A42; }
+.separador-cinta { position: absolute; z-index: 1; top: -.35rem; right: 1.9rem; width: .75rem; height: 2.6rem; background: #B85C3E; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+
+.ficha-cuenta { position: relative; display: flex; flex-direction: column; margin-top: 1.6rem; background: #fff; border: 1px solid #C9B98F; border-radius: 0 1rem 1rem 1rem; }
+.ficha-cuenta::before { content: attr(data-pestana); position: absolute; left: -1px; bottom: 100%; padding: .3rem 1.1rem .2rem; background: #E9D9B4; border: 1px solid #C9B98F; border-bottom: 0; border-radius: .7rem 1.2rem 0 0; font-size: .65rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #6B4A32; }
+.ficha-cuenta-cabeza { margin: 0 1.25rem; padding: 1.35rem 0 1.1rem; border-bottom: 3px double #C9B98F; }
+.foto-lector { display: grid; place-items: center; flex-shrink: 0; overflow: hidden; width: 6rem; height: 6rem; border-radius: 9999px; border: 4px solid #FFFDF6; outline: 2px dashed #B08968; outline-offset: 2px; background: #F2E8CF; color: #7C5A42; box-shadow: 0 4px 10px -4px rgb(125 90 60 / .5); }
+.requisitos { padding: .75rem .9rem; border: 1px dashed #B08968; border-radius: .6rem; background: #FBF6E6; }
+
+@media (prefers-reduced-motion: reduce) { .sello-redondo { transition: none; } }
+@media screen {
+    html.dark .carne, html.dark .requisitos { background: #4A4242; border-color: #6E5B5B; box-shadow: none; }
+    html.dark .carne::after { background: #3F3A3A; }
+    html.dark .sello-redondo { background: #3F3A3A; border-color: #E8C877; outline-color: #A78A7F; color: #E8C877; }
+    html.dark .sello-redondo strong { color: #E4D5B7; }
+    html.dark .carne-datos > div { border-color: #A78A7F; }
+    html.dark .carne-datos dt { color: #C9B79C; }
+    html.dark .estampilla { border-color: #D5E3A8; color: #D5E3A8; }
+    html.dark .atril, html.dark .ficha-cuenta { background: #4A4242; border-color: #6E5B5B; }
+    html.dark .ficha-cuenta::before { background: #6E5B5B; border-color: #6E5B5B; color: #E4D5B7; }
+    html.dark .ficha-cuenta-cabeza { border-color: #A78A7F; }
+    html.dark .foto-lector { background: #3F3A3A; border-color: #4A4242; outline-color: #E8C877; color: #E8C877; }
+}
+.ficha-cuenta-cabeza .obra-titulo { font-size: 1.45rem; line-height: 1.2; }
