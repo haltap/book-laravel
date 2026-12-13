@@ -1,80 +1,128 @@
-import { esOscuro } from './tema';
-import { Chart, BarController, BarElement, LineController, LineElement, PointElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
+import { Chart, BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip } from 'chart.js';
 
-Chart.register(BarController, BarElement, LineController, LineElement, PointElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
+Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip);
 
-const P = { bosque: '#386641', medio: '#6A994E', lima: '#A7C957', tierra: '#B08968', salvia: '#DCE8B4' };
 const datos = JSON.parse(document.getElementById('datos-reportes').textContent);
-const lempiras = v => 'L ' + Number(v).toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const lempiras = v => 'L ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const corto = v => (v >= 1000 ? `${(v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })} mil` : String(Math.round(v)));
 
-Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
-// Colores de texto, rejilla y bordes según el tema; los gráficos se actualizan al cambiarlo.
-const tema = () => esOscuro()
-    ? { texto: '#E4D5B7', rejilla: 'rgba(201,183,156,0.22)', borde: '#4A4242', salvia: '#6E5B5B', bosque: '#E4D5B7', medio: '#E8C877', lima: '#C9B79C', tierra: '#A78A7F' }
-    : { texto: '#44403c', rejilla: 'rgba(0,0,0,0.1)', borde: '#ffffff', salvia: P.salvia, bosque: P.bosque, medio: P.medio, lima: P.lima, tierra: P.tierra };
-Chart.defaults.color = tema().texto;
-Chart.defaults.borderColor = tema().rejilla;
+// Los colores salen de las variables CSS (app.css), así cambian con el tema.
+const color = nombre => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 12;
 Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 500 };
 Chart.defaults.maintainAspectRatio = false;
+Object.assign(Chart.defaults.plugins.tooltip, { padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true });
 
 const graficos = [];
 const crear = (id, config) => {
     const el = document.getElementById(id);
-    if (el) graficos.push({ chart: new Chart(el, config), config });
+    if (el) graficos.push(new Chart(el, config));
+};
+const pintarEjes = () => {
+    Chart.defaults.color = color('--grafico-texto');
+    Chart.defaults.borderColor = color('--grafico-rejilla');
+};
+pintarEjes();
+
+// Total escrito sobre cada columna apilada o al final de cada barra horizontal.
+const rotulos = {
+    id: 'rotulos',
+    afterDatasetsDraw(chart, _args, opciones) {
+        if (!opciones.texto) return;
+        const { ctx } = chart;
+        const horizontal = chart.options.indexAxis === 'y';
+        ctx.save();
+        ctx.fillStyle = color('--grafico-texto');
+        ctx.font = `600 11px ${Chart.defaults.font.family}`;
+        ctx.textAlign = horizontal ? 'left' : 'center';
+        ctx.textBaseline = horizontal ? 'middle' : 'bottom';
+        chart.data.labels.forEach((_, i) => {
+            const texto = opciones.texto(i);
+            if (!texto) return;
+            const barras = chart.data.datasets.map((_d, d) => chart.getDatasetMeta(d).data[i]);
+            if (horizontal) ctx.fillText(texto, barras[0].x + 8, barras[0].y);
+            else ctx.fillText(texto, barras[0].x, Math.min(...barras.map(b => b.y)) - 4);
+        });
+        ctx.restore();
+    },
 };
 
+const punta = { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 };
+const serie = (label, clave, variable) => ({
+    label,
+    data: datos.meses.map(m => m[clave]),
+    backgroundColor: () => color(variable),
+    // Solo el tramo de arriba lleva las esquinas redondeadas.
+    borderRadius: c => (clave === 'digital' || !datos.meses[c.dataIndex]?.digital ? punta : 0),
+    borderColor: () => color('--grafico-fondo'),
+    borderWidth: clave === 'digital' ? { bottom: 2 } : 0,
+    borderSkipped: false,
+    maxBarThickness: 36,
+    stack: 'v',
+});
+
 crear('graf-meses', {
-    data: {
-        labels: datos.meses.map(m => m.etiqueta),
-        datasets: [
-            { type: 'bar', label: 'Físico', data: datos.meses.map(m => m.fisico), backgroundColor: () => tema().tierra, stack: 'v' },
-            { type: 'bar', label: 'Digital', data: datos.meses.map(m => m.digital), backgroundColor: () => tema().medio, stack: 'v' },
-            { type: 'line', label: 'Total facturado', data: datos.meses.map(m => m.total), borderColor: () => tema().bosque, backgroundColor: () => tema().bosque, borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', tension: 0.25 },
-        ],
-    },
+    type: 'bar',
+    data: { labels: datos.meses.map(m => m.etiqueta), datasets: [serie('Físico', 'fisico', '--serie-fisico'), serie('Digital', 'digital', '--serie-digital')] },
     options: {
-        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => 'L ' + v } } },
-        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${lempiras(c.parsed.y)}` } } },
+        layout: { padding: { top: 18 } },
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 5, callback: v => 'L ' + corto(v) } },
+        },
+        plugins: {
+            rotulos: { texto: i => (datos.meses[i].total > 0 && datos.meses.length <= 14 ? corto(datos.meses[i].total) : '') },
+            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${lempiras(c.parsed.y)}`, footer: items => `Total: ${lempiras(datos.meses[items[0].dataIndex].total)}` } },
+        },
     },
+    plugins: [rotulos],
 });
 
 crear('graf-categorias', {
     type: 'bar',
     data: {
         labels: datos.categorias.map(c => c.nombre),
-        datasets: [
-            { label: 'Unidades', data: datos.categorias.map(c => c.unidades), backgroundColor: () => tema().medio },
-            { label: 'Ingresos (L)', data: datos.categorias.map(c => c.ingresos), backgroundColor: () => tema().lima, borderColor: () => tema().bosque, borderWidth: 1, xAxisID: 'x1' },
-        ],
+        datasets: [{ label: 'Unidades', data: datos.categorias.map(c => c.unidades), backgroundColor: () => color('--serie-unica'), borderRadius: { topRight: 4, bottomRight: 4 }, maxBarThickness: 18 }],
     },
     options: {
         indexAxis: 'y',
-        scales: { x: { beginAtZero: true, position: 'bottom', title: { display: true, text: 'Unidades' } }, x1: { beginAtZero: true, position: 'top', grid: { drawOnChartArea: false }, title: { display: true, text: 'Ingresos (L)' } } },
-        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => c.dataset.xAxisID === 'x1' ? lempiras(c.parsed.x) : `${c.parsed.x} uds.` } } },
+        layout: { padding: { right: 56 } },
+        scales: { x: { display: false, beginAtZero: true }, y: { grid: { display: false }, border: { display: false } } },
+        plugins: {
+            rotulos: { texto: i => `${datos.categorias[i].unidades} uds.` },
+            tooltip: { callbacks: { label: c => [`${c.parsed.x} uds.`, lempiras(datos.categorias[c.dataIndex].ingresos)] } },
+        },
     },
+    plugins: [rotulos],
 });
 
 crear('graf-lectura', {
     type: 'doughnut',
     data: {
-        labels: ['Sin iniciar', 'En progreso', 'Terminados'],
-        datasets: [{ data: [datos.lectura.sinIniciar, datos.lectura.enProgreso, datos.lectura.terminados], backgroundColor: c => [tema().salvia, tema().lima, tema().bosque][c.dataIndex], borderColor: () => tema().borde, borderWidth: 2 }],
+        labels: ['Sin iniciar', 'En progreso', 'Terminadas'],
+        datasets: [{
+            data: [datos.lectura.sinIniciar, datos.lectura.enProgreso, datos.lectura.terminados],
+            backgroundColor: c => color(`--orden-${c.dataIndex + 1}`),
+            borderColor: () => color('--grafico-fondo'),
+            borderWidth: 2,
+            hoverOffset: 4,
+        }],
     },
-    options: { cutout: '62%', plugins: { legend: { position: 'bottom' } } },
+    options: { cutout: '72%', layout: { padding: 4 } },
 });
 
-// Al cambiar de tema se actualizan colores de texto y rejilla y se redibuja (las funciones de color se reevalúan).
+// Al cambiar de tema se releen los colores y se redibuja.
 window.addEventListener('tema-cambiado', () => {
-    Chart.defaults.color = tema().texto;
-    Chart.defaults.borderColor = tema().rejilla;
-    graficos.forEach(({ chart }) => {
-        const ejes = chart.options.scales ?? {};
-        Object.values(ejes).forEach(eje => {
-            eje.ticks = { ...eje.ticks, color: tema().texto };
-            eje.grid = { ...eje.grid, color: tema().rejilla };
-            if (eje.title) eje.title.color = tema().texto;
+    pintarEjes();
+    graficos.forEach(chart => {
+        Object.values(chart.options.scales ?? {}).forEach(eje => {
+            eje.ticks = { ...eje.ticks, color: color('--grafico-texto') };
+            eje.grid = { ...eje.grid, color: color('--grafico-rejilla') };
         });
-        if (chart.options.plugins?.legend) chart.options.plugins.legend.labels = { color: tema().texto };
-        chart.update();
+        // Sin animación: el cambio de tema se ve al instante.
+        chart.update('none');
     });
 });

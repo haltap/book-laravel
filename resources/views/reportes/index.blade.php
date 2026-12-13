@@ -15,6 +15,7 @@
 @endpush
 
 @section('content')
+<div class="catalogo">
     @php
         $f = $datos['filtros'];
         $t = $datos['totales'];
@@ -42,7 +43,8 @@
             'Este año' => [now()->startOfYear(), now()],
         ];
     @endphp
-    <div class="no-imprimir mt-4 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Rangos rápidos">
+    <div class="tarjeta no-imprimir mt-4 p-4">
+    <div class="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-3 text-sm" role="group" aria-label="Rangos rápidos">
         <span class="font-medium text-stone-600">Rango rápido:</span>
         @foreach ($rangos as $texto => [$d, $h])
             @php $activo = $f['desde'] === $d->format('Y-m-d') && $f['hasta'] === $h->format('Y-m-d'); @endphp
@@ -51,7 +53,7 @@
         @endforeach
     </div>
 
-    <form method="GET" action="{{ route('reportes.index') }}" class="tarjeta no-imprimir mt-3 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-start" aria-label="Filtros del reporte">
+    <form method="GET" action="{{ route('reportes.index') }}" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-start" aria-label="Filtros del reporte">
         <div><label for="desde" class="etiqueta">Desde</label><input id="desde" name="desde" type="date" value="{{ $f['desde'] }}" class="campo"></div>
         <div><label for="hasta" class="etiqueta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ $f['hasta'] }}" class="campo"></div>
         <div>
@@ -72,6 +74,7 @@
             <a href="{{ route('reportes.index') }}" class="boton-secundario">Limpiar</a>
         </div>
     </form>
+    </div>
 
     @if ($errores)
         <x-aviso tipo="error" class="mt-3">
@@ -80,14 +83,18 @@
         </x-aviso>
     @endif
 
-    <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        @foreach ([['Ingresos', $dinero($t['ingresos']), 'text-bosque-800', 'banknotes'], ['Unidades vendidas', number_format($t['unidades']), 'text-bosque-800', 'book-open'], ['Facturas pagadas', number_format($t['facturas']), 'text-bosque-800', 'document-text'], ['Físico / digital', $dinero($t['fisico']).' / '.$dinero($t['digital']), 'text-tierra-oscura', 'scale']] as [$rotulo, $valor, $color, $icono])
-            <div class="tarjeta border-l-4 border-l-bosque-400 p-4">
-                <dt class="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-stone-600"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-4" aria-hidden="true" />{{ $rotulo }}</dt>
-                <dd class="mt-1 text-lg font-semibold {{ $color }} sm:text-xl">{{ $valor }}</dd>
-            </div>
-        @endforeach
-    </dl>
+    @php
+        $unidadesFisicas = collect($datos['meses'])->sum('unidadesFisico');
+        $parteDigital = $t['ingresos'] > 0 ? round(100 * $t['digital'] / $t['ingresos']) : 0;
+    @endphp
+    <div class="mt-4">
+        @include('catalogos._cifras', ['cifras' => [
+            ['Ingresos', $dinero($t['ingresos']), 'banknotes', 'Sin ISV, en el período'],
+            ['Unidades vendidas', number_format($t['unidades']), 'book-open', $unidadesFisicas.' físicas · '.($t['unidades'] - $unidadesFisicas).' digitales'],
+            ['Facturas pagadas', number_format($t['facturas']), 'document-text', $t['facturas'] ? 'Promedio: '.$dinero($t['ingresos'] / $t['facturas']) : 'Sin facturas'],
+            ['Venta digital', $parteDigital.' %', 'device-tablet', 'Físico '.$dinero($t['fisico']).' · digital '.$dinero($t['digital'])],
+        ]])
+    </div>
 
     @if ($t['unidades'] === 0)
         <div class="tarjeta mt-4 p-6 text-center text-sm text-stone-700">
@@ -97,9 +104,12 @@
         </div>
     @endif
 
-    <section class="tarjeta mt-4 p-4" aria-labelledby="t-meses">
-        <h2 id="t-meses" class="text-lg font-semibold">Evolución de ventas e ingresos por mes</h2>
-        <div class="grafico mt-2 h-72"><canvas id="graf-meses" role="img" aria-label="Barras apiladas de ingresos mensuales físicos y digitales con línea del total. Los mismos datos están en la tabla siguiente."></canvas></div>
+    <section class="tarjeta mt-4 p-5" aria-labelledby="t-meses">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="t-meses" class="text-lg font-semibold">Ingresos por mes</h2>
+            <p class="leyenda" aria-hidden="true"><span><i class="serie-fisico"></i>Físico</span><span><i class="serie-digital"></i>Digital</span></p>
+        </div>
+        <div class="grafico mt-3 h-72"><canvas id="graf-meses" role="img" aria-label="Barras apiladas de ingresos mensuales físicos y digitales con el total sobre cada mes. Los mismos datos están en la tabla siguiente."></canvas></div>
         <details class="mt-3 text-sm"><summary class="cursor-pointer font-medium text-bosque-800">Ver tabla de datos</summary>
             <div class="mt-2 overflow-x-auto">
                 <table class="w-full text-left">
@@ -115,28 +125,50 @@
     </section>
 
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
-        <section class="tarjeta p-4" aria-labelledby="t-cat">
+        <section class="tarjeta flex flex-col p-5" aria-labelledby="t-cat">
             <h2 id="t-cat" class="text-lg font-semibold">Géneros más vendidos</h2>
+            <p class="text-xs text-stone-600">Unidades vendidas; pase el cursor para ver los ingresos.</p>
             @if ($datos['categorias']->isEmpty())
                 <p class="mt-2 text-sm text-stone-600">Sin ventas en el período.</p>
             @else
-                <div class="grafico mt-2 h-64"><canvas id="graf-categorias" role="img" aria-label="Barras horizontales de unidades e ingresos por categoría. Los datos están en la tabla."></canvas></div>
-                <table class="mt-3 w-full text-left text-sm">
-                    <thead class="text-xs uppercase text-stone-600"><tr><th class="py-1">Categoría</th><th class="text-right">Uds.</th><th class="text-right">Ingresos</th></tr></thead>
-                    <tbody class="divide-y divide-stone-100">
-                        @foreach ($datos['categorias'] as $c)<tr><td class="py-1">{{ $c['nombre'] }}</td><td class="text-right">{{ $c['unidades'] }}</td><td class="text-right">{{ $dinero($c['ingresos']) }}</td></tr>@endforeach
-                    </tbody>
-                </table>
+                <div class="grafico mt-3" style="height: {{ max(8, min(8, $datos['categorias']->count()) * 2.25) }}rem"><canvas id="graf-categorias" role="img" aria-label="Barras horizontales de unidades vendidas por categoría. Los datos están en la tabla."></canvas></div>
+                <details class="mt-auto pt-3 text-sm">
+                    <summary class="cursor-pointer font-medium text-bosque-800">Ver tabla de datos</summary>
+                    <table class="mt-2 w-full text-left tabular-nums">
+                        <thead class="text-xs uppercase text-stone-600"><tr><th class="py-1">Categoría</th><th class="text-right">Uds.</th><th class="text-right">Ingresos</th></tr></thead>
+                        <tbody class="divide-y divide-stone-100">
+                            @foreach ($datos['categorias'] as $c)<tr><td class="py-1">{{ $c['nombre'] }}</td><td class="text-right">{{ $c['unidades'] }}</td><td class="text-right">{{ $dinero($c['ingresos']) }}</td></tr>@endforeach
+                        </tbody>
+                    </table>
+                </details>
             @endif
         </section>
 
-        <section class="tarjeta p-4" aria-labelledby="t-lect">
+        <section class="tarjeta flex flex-col p-5" aria-labelledby="t-lect">
             <h2 id="t-lect" class="text-lg font-semibold">Tasa de lectura digital</h2>
             @if ($l['total'] === 0)
                 <p class="mt-2 text-sm text-stone-600">No hay licencias activas en el período.</p>
             @else
-                <div class="grafico mt-2 h-64"><canvas id="graf-lectura" role="img" aria-label="Dona de licencias: {{ $l['sinIniciar'] }} sin iniciar, {{ $l['enProgreso'] }} en progreso, {{ $l['terminados'] }} terminadas."></canvas></div>
-                <p class="mt-3 text-sm text-stone-700">{{ $l['total'] }} licencias activas: <strong>{{ $l['sinIniciar'] }}</strong> sin iniciar, <strong>{{ $l['enProgreso'] }}</strong> en progreso, <strong>{{ $l['terminados'] }}</strong> terminadas ({{ round($l['terminados'] * 100 / $l['total']) }} %).</p>
+                <p class="text-xs text-stone-600">Cómo van las {{ $l['total'] }} licencias activas.</p>
+                <div class="my-auto grid items-center gap-5 pt-3 sm:grid-cols-[12rem_1fr]">
+                    <div class="relative mx-auto size-48">
+                        <div class="grafico size-full"><canvas id="graf-lectura" role="img" aria-label="Dona de licencias: {{ $l['sinIniciar'] }} sin iniciar, {{ $l['enProgreso'] }} en progreso, {{ $l['terminados'] }} terminadas."></canvas></div>
+                        <p class="pointer-events-none absolute inset-0 grid place-content-center text-center">
+                            <span class="text-3xl font-bold tabular-nums">{{ round($l['terminados'] * 100 / $l['total']) }} %</span>
+                            <span class="text-xs text-stone-600">terminadas</span>
+                        </p>
+                    </div>
+                    <ul class="grid gap-3 text-sm">
+                        @foreach ([['Sin iniciar', $l['sinIniciar']], ['En progreso', $l['enProgreso']], ['Terminadas', $l['terminados']]] as $n => [$rotulo, $cantidad])
+                            <li class="flex items-center gap-2 border-b border-stone-100 pb-2">
+                                <i class="size-3 rounded-sm" style="background: var(--orden-{{ $n + 1 }})" aria-hidden="true"></i>
+                                <span class="flex-1">{{ $rotulo }}</span>
+                                <strong class="tabular-nums">{{ $cantidad }}</strong>
+                                <span class="w-12 text-right text-xs tabular-nums text-stone-600">{{ round($cantidad * 100 / $l['total']) }} %</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
         </section>
     </div>
@@ -188,7 +220,10 @@
             <h2 id="t-av" class="text-lg font-semibold">Autores más vendidos</h2>
             @forelse ($datos['autoresVendidos'] as $a)
                 @if ($loop->first)<ol class="mt-2 divide-y divide-stone-100 text-sm">@endif
-                <li class="flex justify-between gap-2 py-1.5"><span class="font-medium">{{ $loop->iteration }}. {{ $a['nombre'] }}</span><span class="text-stone-600">{{ $a['unidades'] }} uds. · {{ $dinero($a['ingresos']) }}</span></li>
+                <li class="py-1.5">
+                    <div class="flex justify-between gap-2"><span class="font-medium">{{ $loop->iteration }}. {{ $a['nombre'] }}</span><span class="tabular-nums text-stone-600">{{ $a['unidades'] }} uds. · {{ $dinero($a['ingresos']) }}</span></div>
+                    <span class="barra mt-1" style="width: {{ max(3, 100 * $a['unidades'] / max(1, collect($datos['autoresVendidos'])->max('unidades'))) }}%" aria-hidden="true"><span class="serie-unica" style="flex: 1"></span></span>
+                </li>
                 @if ($loop->last)</ol>@endif
             @empty
                 <p class="mt-2 text-sm text-stone-600">Sin ventas en el período.</p>
@@ -200,7 +235,7 @@
                 @if ($loop->first)<ol class="mt-2 divide-y divide-stone-100 text-sm">@endif
                 <li class="py-1.5">
                     <div class="flex justify-between gap-2"><span class="font-medium">{{ $loop->iteration }}. {{ $a['nombre'] }}</span><span class="text-stone-600">{{ $a['licencias'] }} lector(es) · {{ $a['terminados'] }} terminó</span></div>
-                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-bosque-100" role="img" aria-label="Avance promedio {{ $a['avance'] }} %"><div class="h-full bg-bosque-600" style="width: {{ min(100, $a['avance']) }}%"></div></div>
+                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-bosque-100" role="img" aria-label="Avance promedio {{ $a['avance'] }} %"><div class="serie-unica h-full" style="width: {{ min(100, $a['avance']) }}%"></div></div>
                     <span class="text-xs text-stone-600">Avance promedio {{ $a['avance'] }} %</span>
                 </li>
                 @if ($loop->last)</ol>@endif
@@ -232,4 +267,5 @@
     </div>
 
     <script type="application/json" id="datos-reportes">@json($json)</script>
+</div>
 @endsection
