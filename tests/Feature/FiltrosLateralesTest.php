@@ -42,7 +42,9 @@ class FiltrosLateralesTest extends TestCase
         $this->assertSame(8, substr_count($respuesta->getContent(), 'data-tomo-extra'));
 
         $ultimo = Libro::where('saga', 'Hell\'s Paradise')->where('numeroTomo', 13)->firstOrFail();
-        $this->get('/tienda/'.$ultimo->libroId)->assertOk()->assertSee('Mostrar menos')->assertSee('aria-expanded="true"', false); // el tomo actual no queda oculto
+        // También al entrar por el último: entra plegada y ese tomo queda a la vista.
+        $respuesta = $this->get('/tienda/'.$ultimo->libroId)->assertOk()->assertDontSee('Mostrar menos')->assertSee('Mostrar más (7)')->assertSee('Estás aquí');
+        $this->assertSame(7, substr_count($respuesta->getContent(), 'data-tomo-extra'));
 
         $corta = Libro::where('saga', 'Soul Eater')->where('numeroTomo', 1)->firstOrFail(); // 4 tomos
         $this->get('/tienda/'.$corta->libroId)->assertOk()->assertDontSee('data-mostrar-mas', false);

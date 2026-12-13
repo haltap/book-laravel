@@ -204,15 +204,15 @@
             </div>
             <p class="mt-2 text-sm text-stone-600">{{ $tomos->count() }} {{ $tomos->count() === 1 ? 'tomo' : 'tomos' }} · estás viendo el tomo {{ $libro->numeroTomo }}.</p>
             @php
-                // Con más de 5 tomos solo se ven los primeros; el resto se despliega con «Mostrar más».
+                // Con más de 5 tomos la lista entra plegada: los primeros y el que se está viendo;
+                // el resto se despliega con «Mostrar más».
                 $visibles = 5;
-                $recortar = $tomos->count() > $visibles;
-                $abierta = $recortar && $tomos->search(fn ($t) => $t->libroId === $libro->libroId) >= $visibles; // el tomo actual nunca queda oculto
+                $ocultos = $tomos->slice($visibles)->reject(fn ($t) => $t->libroId === $libro->libroId)->count();
             @endphp
             <ul id="lista-tomos" class="mt-4 grid gap-3">
                 @foreach ($tomos as $tomo)
-                    @php $actual = $tomo->libroId === $libro->libroId; $extra = $recortar && $loop->index >= $visibles; @endphp
-                    <li @if ($extra && ! $abierta) hidden @endif @if ($extra) data-tomo-extra @endif @class(['flex items-center gap-4 rounded-xl border bg-white p-3 transition-colors hover:bg-bosque-100', 'border-bosque-300 ring-2 ring-bosque-300' => $actual, 'border-stone-200' => ! $actual])>
+                    @php $actual = $tomo->libroId === $libro->libroId; $extra = $loop->index >= $visibles && ! $actual; @endphp
+                    <li @if ($extra) hidden @endif @if ($extra) data-tomo-extra @endif @class(['flex items-center gap-4 rounded-xl border bg-white p-3 transition-colors hover:bg-bosque-100', 'border-bosque-300 ring-2 ring-bosque-300' => $actual, 'border-stone-200' => ! $actual])>
                         <a href="{{ route('tienda.show', $tomo->libroId) }}" tabindex="-1" aria-hidden="true" class="block w-16 shrink-0"><x-portada :libro="$tomo" mini /></a>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-bold text-tierra-oscura">Tomo {{ $tomo->numeroTomo }}@if ($actual) <span class="ml-1 rounded bg-bosque-300 px-1.5 py-0.5 text-xs text-bosque-950">Estás aquí</span>@endif</p>
@@ -225,12 +225,12 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($recortar)
+            @if ($ocultos > 0)
                 <div class="mt-3 flex justify-center">
-                    <button type="button" data-mostrar-mas="lista-tomos" data-resto="{{ $tomos->count() - $visibles }}" aria-expanded="{{ $abierta ? 'true' : 'false' }}" aria-controls="lista-tomos"
+                    <button type="button" data-mostrar-mas="lista-tomos" data-resto="{{ $ocultos }}" aria-expanded="false" aria-controls="lista-tomos"
                             class="boton-secundario">
-                        <span data-mas-texto>{{ $abierta ? 'Mostrar menos' : 'Mostrar más ('.($tomos->count() - $visibles).')' }}</span>
-                        <x-heroicon-m-chevron-down class="size-4 transition-transform {{ $abierta ? 'rotate-180' : '' }}" data-mas-icono aria-hidden="true" />
+                        <span data-mas-texto>Mostrar más ({{ $ocultos }})</span>
+                        <x-heroicon-m-chevron-down class="size-4 transition-transform" data-mas-icono aria-hidden="true" />
                     </button>
                     <p class="sr-only" role="status" aria-live="polite" data-mas-aviso></p>
                 </div>
