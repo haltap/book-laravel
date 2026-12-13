@@ -1,8 +1,8 @@
-{{-- Autores como tarjetas: retrato (o portada de su obra), datos clave y acciones. --}}
+{{-- Autores como tarjetas: retrato (o iniciales), datos clave y acciones. --}}
 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Autores">
     @foreach ($registros as $autor)
         @php
-            $retrato = $catalogo->imagen($autor) ?? $catalogo->imagenRespaldo($autor, true);
+            $retrato = $catalogo->imagen($autor);
             $iniciales = collect(preg_split('/\s+/', trim($autor->nombreCompleto)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->join('');
         @endphp
         <li class="tarjeta kpi group flex flex-col gap-3 p-4">

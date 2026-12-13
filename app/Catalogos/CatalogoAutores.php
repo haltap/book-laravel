@@ -146,6 +146,12 @@ class CatalogoAutores extends Catalogo
         return $registro->rutaFoto ? route('autores.foto', ['autor' => $registro->autorId, 'v' => $registro->fechaActualizacion?->timestamp]) : null;
     }
 
+    /** El círculo de la ficha muestra el retrato; sin él, las iniciales. */
+    public function avatar(Model $registro): ?string
+    {
+        return $this->imagen($registro);
+    }
+
     public function recurso(Model $registro): array
     {
         return [

@@ -74,7 +74,7 @@ class CatalogosVisualTest extends TestCase
         $this->get('/libros/create')->assertSee('Editorial Nueva SA');
     }
 
-    public function test_autores_se_listan_como_tarjetas_y_sin_retrato_usan_la_portada_de_su_obra(): void
+    public function test_autores_se_listan_como_tarjetas_y_sin_retrato_muestran_iniciales(): void
     {
         $this->actingAs(User::where('email', 'admin@book.test')->firstOrFail());
         $libro = Libro::with('autores')->firstOrFail();
@@ -82,7 +82,9 @@ class CatalogosVisualTest extends TestCase
         $autor = $libro->autores->first();
 
         $this->get('/autores')->assertOk()->assertSee('aria-label="Autores"', false)
-            ->assertSee("/portadas/{$libro->libroId}?m=1", false);
+            ->assertDontSee("/portadas/{$libro->libroId}?m=1", false)
+            ->assertDontSee("/autores/{$autor->autorId}/foto", false)
+            ->assertSee(\App\Support\FichaCatalogo::iniciales($autor->nombreCompleto));
         $this->get('/autores/'.$autor->autorId)->assertOk()->assertSee('Portada de su obra');
     }
 }
