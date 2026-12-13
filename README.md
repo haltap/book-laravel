@@ -4,6 +4,24 @@ Sistema web de venta y facturación de libros físicos y digitales, reposición 
 lectura virtual protegida y lista de espera con aviso por correo. Proyecto final de ISC-305
 Programación Web (UNAH Campus Choluteca).
 
+## Problema que resuelve
+
+Una librería que vende libros impresos y digitales necesita controlar en un solo lugar lo que hoy
+suele llevarse por separado y a mano:
+
+- **Pedidos y facturación:** evitar ventas sin existencias, cálculos de ISV hechos a mano y
+  numeración de facturas repetida.
+- **Inventario:** saber qué está agotado y registrar lo que entra de cada proveedor.
+- **Libros digitales:** entregar la lectura solo a quien la pagó, sin repartir el archivo.
+- **Clientes interesados:** avisar a quien espera un libro agotado cuando vuelve a haber ejemplares.
+
+B.O.O.K. reúne esos procesos: cada venta descuenta existencias, cada pago activa su licencia de
+lectura y cada reposición avisa a la lista de espera.
+
+Los **cinco módulos** principales son: órdenes de venta, facturación, reposición de inventario,
+licencias de lectura, y favoritos y lista de espera. Los complementan los catálogos de libros,
+categorías, autores, clientes y proveedores.
+
 ## Requisitos
 
 - PHP 8.3 o superior y Composer
@@ -249,10 +267,31 @@ proveedores (`/proveedores`), con crear, mostrar, actualizar, eliminar, búsqued
 Solo para el personal. La API usa las mismas rutas bajo `/api` y la colección de Postman trae una
 carpeta por catálogo.
 
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/api/libros?q=&categoria=&formato=&anio=&disponibilidad=&page=&per_page=` | 200 lista paginada |
+| GET | `/api/categorias?q=&estado=&page=&per_page=` | 200 lista paginada |
+| GET | `/api/autores?q=&estado=&nacionalidad=&page=&per_page=` | 200 lista paginada |
+| GET | `/api/clientes?q=&estado=&page=&per_page=` | 200 lista paginada |
+| GET | `/api/proveedores?q=&estado=&page=&per_page=` | 200 lista paginada |
+| POST | `/api/{catalogo}` | 201 creado, 422 validación |
+| GET | `/api/{catalogo}/{id}` | 200, 404 |
+| PUT | `/api/{catalogo}/{id}` | 200, 422 validación |
+| DELETE | `/api/{catalogo}/{id}` | 204, 422 si tiene operaciones a medias |
+
+`{catalogo}` es `libros`, `categorias`, `autores`, `clientes` o `proveedores`.
+
+Valores de los filtros: `estado` es `ACTIVO` o `INACTIVO` (en autores, `1` o `0`); `formato` es
+`FISICO`, `DIGITAL` o `HIBRIDO`; `disponibilidad` es `DISPONIBLE` o `AGOTADO`; `categoria` es el id.
+
 - Las existencias de un libro se capturan al crearlo; después cambian con órdenes y reposiciones.
-- El PDF de un libro se guarda en disco privado (máximo 10 MB).
+- El PDF de un libro se guarda en disco privado (máximo 700 MB).
 - El código de cliente (`CLI-`) lo asigna el sistema.
-- No se elimina un registro en uso (con ventas, entradas, libros, etc.); márquelo como inactivo.
+- **Eliminar es retirar** (borrado suave) en todos los catálogos: el registro sale de las listas, pero
+  pedidos, facturas, entradas, fichas y la biblioteca del cliente lo siguen mostrando. Los libros
+  digitales retirados aparecen en **Históricos** dentro de «Mi biblioteca».
+- Solo lo impiden las operaciones a medias: pedidos pendientes o confirmados sin facturar (libro o
+  cliente) y entradas en borrador (libro o proveedor). El ISBN de un libro retirado no se vuelve a usar.
 - Cada catálogo se define en `app/Catalogos`; los controladores web y API son comunes.
 
 ## Modelo de datos
@@ -276,8 +315,8 @@ Todo el esquema se crea con migraciones (`database/migrations`) en camelCase.
   porcentajes).
 - **Numeración correlativa:** `NumeracionService` asigna `CLI-000001`, `ORD-00000001`,
   `000-001-01-00000001`, `REP-…`, `SOL-…` y `LIC-…`, bloqueando la secuencia dentro de la transacción.
-- **Referencia SQL:** `database/sql/book_db.sql` es un volcado de la base ya migrada y sembrada,
-  solo para consulta. La fuente de verdad son las migraciones y seeders.
+- **Fuente de verdad:** la base se crea con las migraciones y los seeders; no se necesita importar
+  ningún archivo SQL.
 
 ## Base ISC305
 
@@ -299,7 +338,8 @@ Preparada con la skill `isc305` (Laravel 13.46, PHP 8.3, Sanctum 4).
 - `GET /api/me` y `POST /api/logout` requieren `Authorization: Bearer <token>` y admiten
   60 solicitudes por minuto. `logout` revoca solo el token usado.
 - Las pantallas web exigen sesión (`auth`); `POST /login` también se limita a 6 intentos por minuto.
-- No hay registro público ni roles: todo usuario autenticado comparte el mismo acceso.
+- Hay registro público de clientes y dos roles: `ADMIN` usa los módulos y la API; `CLIENTE` solo la
+  tienda (recibe 403 en lo demás).
 
 ### Auditoría
 
