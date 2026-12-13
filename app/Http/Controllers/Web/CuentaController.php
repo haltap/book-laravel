@@ -7,6 +7,7 @@ use App\Http\Requests\Tienda\RegistroRequest;
 use App\Models\User;
 use App\Services\AccionPendiente;
 use App\Services\CarritoService;
+use App\Support\FotoRegistro;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,12 @@ class CuentaController extends Controller
     public function store(RegistroRequest $request): RedirectResponse
     {
         $datos = $request->validated();
-        $datos['foto'] = $request->file('foto')->store('fotos', 'local');
+        if ($request->usaFotoGuardada()) {
+            $datos['foto'] = FotoRegistro::confirmar();
+        } else {
+            $datos['foto'] = $request->file('foto')->store('fotos', 'local');
+            FotoRegistro::olvidar();
+        }
         $usuario = User::create($datos); // rol CLIENTE por defecto
 
         Auth::login($usuario);
@@ -85,6 +91,14 @@ class CuentaController extends Controller
         }
 
         return redirect()->route('tienda.index')->with('status', $mensaje);
+    }
+
+    /** Vista previa de la foto que se conservó tras un error en el registro. */
+    public function fotoRegistro(): StreamedResponse
+    {
+        abort_unless($ruta = FotoRegistro::ruta(), 404);
+
+        return Storage::disk('local')->response($ruta, headers: ['Cache-Control' => 'no-store']);
     }
 
     public function reenviar(Request $request): RedirectResponse

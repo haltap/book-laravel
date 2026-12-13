@@ -42,6 +42,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/registro', [CuentaController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('registro.store');
+    Route::get('/registro/foto', [CuentaController::class, 'fotoRegistro'])->name('registro.foto');
     Route::controller(ContrasenaController::class)->group(function () {
         Route::get('/olvide-contrasena', 'solicitar')->name('password.request');
         Route::post('/olvide-contrasena', 'enviar')->middleware('throttle:3,1')->name('password.email');

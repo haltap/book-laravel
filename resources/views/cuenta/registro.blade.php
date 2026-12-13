@@ -14,29 +14,29 @@
         <form method="POST" action="{{ route('registro.store') }}" enctype="multipart/form-data" class="mt-6 grid gap-5" novalidate data-validar-cuenta>
             @csrf
 
-            {{-- Imagen de perfil: vista previa inmediata, arrastrar y soltar, quitar o cambiar. --}}
+            {{-- Imagen de perfil: vista previa inmediata, arrastrar y soltar, quitar o cambiar.
+                 Si hubo errores en otros datos, la imagen elegida se conserva. --}}
+            @php $conservada = $errors->any() && ! $errors->has('foto') && \App\Support\FotoRegistro::ruta() !== null; @endphp
             <div data-campo data-avatar>
+                @if ($conservada)<input type="hidden" name="fotoGuardada" value="1" data-avatar-guardada>@endif
                 <label for="foto" class="etiqueta">Imagen de perfil <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(obligatorio)</span></label>
                 <div class="mt-1 flex flex-col items-center gap-4 rounded-xl border border-dashed border-bosque-400 bg-bosque-100 p-4 sm:flex-row" data-zona>
                     <div class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-bosque-300 bg-white text-bosque-700">
-                        <img data-avatar-img alt="Vista previa de su imagen de perfil" hidden class="size-full object-cover">
-                        <x-heroicon-o-user class="size-12" data-avatar-vacio aria-hidden="true" />
+                        <img data-avatar-img alt="Vista previa de su imagen de perfil" @if ($conservada) src="{{ route('registro.foto') }}" @else hidden @endif class="size-full object-cover">
+                        <x-heroicon-o-user class="size-12" data-avatar-vacio aria-hidden="true" :hidden="$conservada" />
                     </div>
                     <div class="min-w-0 flex-1 text-center sm:text-left">
-                        <p data-avatar-nombre class="truncate text-sm font-medium">Arrastre su imagen aquí o elíjala</p>
+                        <p data-avatar-nombre class="truncate text-sm font-medium">{{ $conservada ? 'Se conservó la imagen que eligió' : 'Arrastre su imagen aquí o elíjala' }}</p>
                         <p data-avatar-detalle class="mt-0.5 text-xs text-stone-600">JPG, PNG o WebP · máximo 2 MB · mínimo 100 × 100 px</p>
                         <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
-                            <button type="button" data-avatar-elegir class="boton-secundario"><x-heroicon-o-photo class="size-4" aria-hidden="true" /><span data-avatar-texto>Elegir imagen</span></button>
-                            <button type="button" data-avatar-quitar hidden class="boton-secundario"><x-heroicon-o-x-mark class="size-4" aria-hidden="true" />Quitar</button>
+                            <button type="button" data-avatar-elegir class="boton-secundario"><x-heroicon-o-photo class="size-4" aria-hidden="true" /><span data-avatar-texto>{{ $conservada ? 'Cambiar imagen' : 'Elegir imagen' }}</span></button>
+                            <button type="button" data-avatar-quitar @unless ($conservada) hidden @endunless class="boton-secundario"><x-heroicon-o-x-mark class="size-4" aria-hidden="true" />Quitar</button>
                         </div>
                     </div>
                 </div>
-                <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" required class="sr-only" aria-describedby="foto-error"
+                <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" @unless ($conservada) required @endunless class="sr-only" aria-describedby="foto-error"
                        @if ($errors->has('foto')) aria-invalid="true" @endif>
                 <p id="foto-error" data-error class="mt-1 text-sm text-red-700" @unless ($errors->has('foto')) hidden @endunless>{{ $errors->first('foto') }}</p>
-                @if ($errors->any() && ! $errors->has('foto'))
-                    <p class="mt-1 text-xs text-stone-600">Por seguridad, el navegador no conserva la imagen: vuelva a elegirla antes de enviar.</p>
-                @endif
             </div>
 
             <x-campo-acceso name="name" label="Nombre completo" icono="user" autocomplete="name" max="150" ayuda="Nombre y apellido, como aparecerá en sus facturas." />

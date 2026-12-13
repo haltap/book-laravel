@@ -4,6 +4,8 @@ namespace App\Http\Requests\Tienda;
 
 use App\Rules\ContrasenaSegura;
 use App\Support\Busqueda;
+use App\Support\FotoRegistro;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Registro de un cliente: el correo es su nombre de usuario. */
@@ -24,6 +26,23 @@ class RegistroRequest extends FormRequest
         ]);
     }
 
+    /** La foto de un intento anterior sigue valiendo mientras la persona no la quite ni elija otra. */
+    public function usaFotoGuardada(): bool
+    {
+        return ! $this->hasFile('foto') && $this->boolean('fotoGuardada') && FotoRegistro::ruta() !== null;
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($this->hasFile('foto') && ! $validator->errors()->has('foto')) {
+            FotoRegistro::guardar($this->file('foto'));
+        } elseif (! $this->usaFotoGuardada()) {
+            FotoRegistro::olvidar();
+        }
+
+        parent::failedValidation($validator);
+    }
+
     public function rules(): array
     {
         return [
@@ -32,7 +51,7 @@ class RegistroRequest extends FormRequest
             'telefono' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+()\s-]{8,20}$/'],
             'password' => ['required', 'confirmed', 'max:72', ContrasenaSegura::regla()],
             'password_confirmation' => ['required'],
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=100,min_height=100,max_width=8000,max_height=8000'],
+            'foto' => [$this->usaFotoGuardada() ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=100,min_height=100,max_width=8000,max_height=8000'],
         ];
     }
 

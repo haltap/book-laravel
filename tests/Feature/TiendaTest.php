@@ -187,6 +187,27 @@ class TiendaTest extends TestCase
         }
     }
 
+    public function test_la_imagen_se_conserva_cuando_falla_otro_dato_del_registro(): void
+    {
+        // Se sigue la redirección para ver el formulario tal como vuelve.
+        $this->followingRedirects()->from('/registro')
+            ->post('/registro', $this->datosRegistro(['password_confirmation' => 'otra']))
+            ->assertSee('name="fotoGuardada"', false);
+        $this->followRedirects = false;
+        $temporal = session('registro.foto');
+        Storage::disk('local')->assertExists($temporal);
+
+        $this->get('/registro/foto')->assertOk();
+
+        $datos = $this->datosRegistro(['fotoGuardada' => '1']);
+        unset($datos['foto']);
+        $this->post('/registro', $datos)->assertRedirect(route('verification.notice'));
+
+        $usuario = User::where('email', 'ana@correo.test')->firstOrFail();
+        Storage::disk('local')->assertExists($usuario->foto);
+        Storage::disk('local')->assertMissing($temporal);
+    }
+
     public function test_confirmar_enlaza_la_ficha_que_ya_tenia_el_cliente(): void
     {
         $existente = Cliente::orderBy('clienteId')->firstOrFail();

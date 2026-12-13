@@ -93,10 +93,21 @@ function iniciarAvatar(form) {
     const detalle = caja.querySelector('[data-avatar-detalle]');
     const texto = caja.querySelector('[data-avatar-texto]');
     const quitar = caja.querySelector('[data-avatar-quitar]');
-    const inicial = { nombre: nombre.textContent, detalle: detalle.textContent };
+    // Imagen conservada tras un error: deja de valer al quitarla o elegir otra.
+    let guardada = caja.querySelector('[data-avatar-guardada]');
+    const inicial = guardada
+        ? { nombre: 'Arrastre su imagen aquí o elíjala', detalle: detalle.textContent }
+        : { nombre: nombre.textContent, detalle: detalle.textContent };
+    const soltarGuardada = () => {
+        if (!guardada) return;
+        guardada.remove();
+        guardada = null;
+        entrada.required = true;
+    };
     let url = null;
 
     const reiniciar = () => {
+        soltarGuardada();
         if (url) URL.revokeObjectURL(url);
         url = null;
         entrada.value = '';
@@ -114,6 +125,7 @@ function iniciarAvatar(form) {
         const archivo = entrada.files[0];
         delete entrada.dataset.dimensiones;
         if (!archivo) { reiniciar(); return; }
+        soltarGuardada();
         if (url) URL.revokeObjectURL(url);
         url = URL.createObjectURL(archivo);
         img.src = url;
