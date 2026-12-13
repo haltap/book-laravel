@@ -31,7 +31,7 @@
                     <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#386641">Lea, descubra y vuelva por más.</p>
                     <p style="margin:0;font-size:12px;line-height:1.6;color:#4f5f52">
                         Recibe este mensaje porque se usó su correo en nuestra librería. Si no fue usted, ignórelo; no se hará ningún cambio.<br>
-                        <a href="{{ url('/') }}" style="color:#386641">{{ parse_url(config('app.url'), PHP_URL_HOST) ?: config('app.url') }}</a> · Choluteca, Honduras
+                        <a href="{{ route('tienda.index') }}" style="color:#386641">Ir al catálogo</a> · Choluteca, Honduras
                     </p>
                 </td></tr>
             </table>
