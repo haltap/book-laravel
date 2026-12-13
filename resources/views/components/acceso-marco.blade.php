@@ -1,5 +1,6 @@
 {{-- Marco común de login y registro: marca, pestañas «Iniciar sesión | Crear cuenta» y tarjeta. --}}
 @props(['activa' => 'login', 'titulo', 'subtitulo' => null, 'ancho' => 'max-w-md'])
+<x-estanteria-fondo />
 <div {{ $attributes->class(['mx-auto w-full', $ancho]) }}>
     <header class="text-center">
         <a href="{{ route('tienda.index') }}" class="font-display text-3xl font-bold text-tinta" aria-label="B.O.O.K., ir al catálogo">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></a>

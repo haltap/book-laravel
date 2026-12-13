@@ -735,3 +735,36 @@ a.pagina-boton:active { background: #A7C957; }
     html.dark [class*="aria-[current=page]:bg-bosque-700"][aria-current="page"],
     html.dark .group:hover [class*="group-hover:bg-bosque-700"] { background-color: #E4D5B7; color: #3F3A3A; }
 }
+
+/* Estantería ilustrada detrás del inicio de sesión y del registro (solo pantallas anchas). */
+.estanteria-fondo { display: none; }
+@media (min-width: 1024px) { .estanteria-fondo { display: block; position: fixed; inset: 5rem 0 0; z-index: -10; pointer-events: none; } }
+.estanteria { position: absolute; bottom: 0; height: 100%; width: min(22rem, 26vw); opacity: .55; }
+.estanteria-izquierda { left: 0; }
+.estanteria-derecha { right: 0; }
+.estanteria-c0 { fill: #386641; }
+.estanteria-c1 { fill: #6A994E; }
+.estanteria-c2 { fill: #A7C957; }
+.estanteria-c3 { fill: #B08968; }
+.estanteria-c4 { fill: #CCDD94; }
+.estanteria-cinta { fill: #FAF8F2; opacity: .7; }
+.estanteria-tabla { fill: #7D5A3C; }
+.estanteria-linea { fill: none; stroke: #6A994E; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Controles nativos: claros en modo claro aunque el sistema esté en oscuro. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
+
+@media screen {
+    html.dark .estanteria { opacity: .4; }
+    html.dark .estanteria-c0 { fill: #A78A7F; }
+    html.dark .estanteria-c1 { fill: #C9B79C; }
+    html.dark .estanteria-c2 { fill: #E8C877; }
+    html.dark .estanteria-c3 { fill: #6E5B5B; }
+    html.dark .estanteria-c4 { fill: #E4D5B7; }
+    html.dark .estanteria-cinta { fill: #3F3A3A; }
+    html.dark .estanteria-tabla { fill: #6E5B5B; }
+    html.dark .estanteria-linea { stroke: #C9B79C; }
+    html.dark input[type='checkbox'], html.dark input[type='radio'] { accent-color: #E8C877; }
+}
