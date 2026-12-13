@@ -30,7 +30,7 @@ class OrdenVentaQuery
         $porPagina = (int) ($filtros['per_page'] ?? 15);
 
         return OrdenVenta::query()
-            ->with(['cliente', 'estado'])
+            ->with(['cliente.usuario', 'estado'])
             ->withCount('detalles')
             // Búsqueda agrupada: los OR no se escapan de los demás filtros.
             ->when($filtros['q'] ?? null, fn (Builder $query, string $texto) => Busqueda::aplicar($query, $texto, ['numeroOrden'], ['cliente' => ['nombreCompleto', 'codigo'], 'detalles.libro' => ['titulo', 'isbn']]))

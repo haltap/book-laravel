@@ -30,7 +30,7 @@ class SeguimientoQuery
     public function paginar(array $filtros): LengthAwarePaginator
     {
         return SeguimientoLibro::query()
-            ->with(['cliente', 'libro', 'tipo', 'estadoNotificacion'])
+            ->with(['cliente.usuario', 'libro', 'tipo', 'estadoNotificacion'])
             ->when($filtros['q'] ?? null, fn (Builder $query, string $texto) => Busqueda::aplicar($query, $texto, ['codigoSolicitud'], ['libro' => ['titulo', 'isbn'], 'cliente' => ['nombreCompleto', 'codigo', 'correo']]))
             ->when($filtros['tipo'] ?? null, fn (Builder $q, string $c) => $q->whereHas('tipo', fn (Builder $t) => $t->where('codigo', $c)))
             ->when($filtros['estado'] ?? null, fn (Builder $q, string $c) => $q->whereHas('estadoNotificacion', fn (Builder $e) => $e->where('codigo', $c)))

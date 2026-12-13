@@ -25,7 +25,7 @@
                 @foreach ($ordenes as $orden)
                     <tr class="{{ ['PENDIENTE' => 'es-ambar', 'CONFIRMADA' => 'es-azul', 'FACTURADA' => 'es-violeta', 'ENVIADA' => 'es-verde', 'ENTREGADA' => 'es-verde', 'CANCELADA' => 'es-rojo'][$orden->estado->codigo] ?? '' }}">
                         <td class="whitespace-nowrap"><span class="folio">{{ $orden->numeroOrden }}</span></td>
-                        <td><span class="quien"><x-avatar :nombre="$orden->cliente->nombreCompleto" class="size-9 text-xs" /><span>{{ $orden->cliente->nombreCompleto }}</span></span></td>
+                        <td><span class="quien"><x-avatar :nombre="$orden->cliente->nombreCompleto" :src="$orden->cliente?->urlFoto()" class="size-9 text-xs" /><span>{{ $orden->cliente->nombreCompleto }}</span></span></td>
                         <td class="hidden whitespace-nowrap md:table-cell"><x-fecha-ficha :fecha="$orden->fechaOrden" /></td>
                         <td class="hidden sm:table-cell"><span class="conteo"><x-heroicon-o-book-open class="size-4" aria-hidden="true" />{{ $orden->detalles_count }}</span></td>
                         <td class="whitespace-nowrap text-right tabular-nums"><span class="importe">L {{ number_format($orden->montoTotal, 2) }}</span></td>

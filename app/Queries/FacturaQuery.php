@@ -22,7 +22,7 @@ class FacturaQuery
     public function paginar(array $filtros): LengthAwarePaginator
     {
         return Factura::query()
-            ->with(['orden', 'estado', 'metodoPago'])
+            ->with(['orden.cliente.usuario', 'estado', 'metodoPago'])
             ->when($filtros['q'] ?? null, fn (Builder $query, string $texto) => Busqueda::aplicar($query, $texto, ['numeroFactura', 'nombreCliente', 'rtnIdentidadCliente'], ['orden' => ['numeroOrden'], 'estado' => ['nombre'], 'metodoPago' => ['nombre']]))
             ->when($filtros['estado'] ?? null, fn (Builder $q, string $c) => $q->whereHas('estado', fn (Builder $e) => $e->where('codigo', $c)))
             ->when($filtros['metodo_pago'] ?? null, fn (Builder $q, string $c) => $q->whereHas('metodoPago', fn (Builder $m) => $m->where('codigo', $c)))

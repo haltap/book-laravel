@@ -27,7 +27,7 @@ class LicenciaQuery
     public function paginar(array $filtros): LengthAwarePaginator
     {
         return LicenciaLectura::query()
-            ->with(['cliente', 'libro', 'factura', 'estado'])
+            ->with(['cliente.usuario', 'libro', 'factura', 'estado'])
             ->when($filtros['q'] ?? null, fn (Builder $query, string $texto) => Busqueda::aplicar($query, $texto, ['codigoLicencia'], ['libro' => ['titulo', 'isbn'], 'cliente' => ['nombreCompleto', 'codigo', 'correo'], 'factura' => ['numeroFactura']]))
             ->when($filtros['estado'] ?? null, fn (Builder $q, string $c) => $q->whereHas('estado', fn (Builder $e) => $e->where('codigo', $c)))
             ->when($filtros['etapa'] ?? null, fn (Builder $q, string $etapa) => match ($etapa) {

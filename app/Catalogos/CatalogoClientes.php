@@ -68,9 +68,7 @@ class CatalogoClientes extends Catalogo
 
     public function avatar(Model $registro): ?string
     {
-        $usuario = $registro->usuario;
-
-        return $usuario?->foto ? route('clientes.foto', ['cliente' => $registro->clienteId, 'v' => $usuario->updated_at?->timestamp]) : null;
+        return $registro->urlFoto();
     }
 
     public function columnas(Model $registro): array

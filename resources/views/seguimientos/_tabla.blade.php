@@ -26,7 +26,7 @@
                     <tr class="{{ $seguimiento->tipo->codigo === 'FAVORITO' ? 'es-rojo' : 'es-azul' }}">
                         <td class="whitespace-nowrap"><span class="folio">{{ $seguimiento->codigoSolicitud }}</span></td>
                         <td><span class="obra"><x-portada :libro="$seguimiento->libro" mini class="w-9 shrink-0" /><span class="obra-titulo">{{ $seguimiento->libro->titulo }}</span></span></td>
-                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$seguimiento->cliente->nombreCompleto" class="size-9 text-xs" /><span>{{ $seguimiento->cliente->nombreCompleto }}</span></span></td>
+                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$seguimiento->cliente->nombreCompleto" :src="$seguimiento->cliente?->urlFoto()" class="size-9 text-xs" /><span>{{ $seguimiento->cliente->nombreCompleto }}</span></span></td>
                         <td><x-tipo-seguimiento :tipo="$seguimiento->tipo" /></td>
                         <td class="hidden whitespace-nowrap lg:table-cell"><x-fecha-ficha :fecha="$seguimiento->fechaRegistro" /></td>
                         <td class="hidden sm:table-cell"><x-estado-notificacion :estado="$seguimiento->estadoNotificacion" /></td>

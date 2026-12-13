@@ -26,7 +26,7 @@
                 @foreach ($facturas as $factura)
                     <tr class="{{ ['EMITIDA' => 'es-azul', 'PAGADA' => 'es-verde', 'ANULADA' => 'es-rojo'][$factura->estado->codigo] ?? '' }}">
                         <td class="whitespace-nowrap"><span class="folio">{{ $factura->numeroFactura }}</span></td>
-                        <td><span class="quien"><x-avatar :nombre="$factura->nombreCliente" class="size-9 text-xs" /><span>{{ $factura->nombreCliente }}</span></span></td>
+                        <td><span class="quien"><x-avatar :nombre="$factura->nombreCliente" :src="$factura->orden->cliente?->urlFoto()" class="size-9 text-xs" /><span>{{ $factura->nombreCliente }}</span></span></td>
                         <td class="hidden whitespace-nowrap font-mono text-xs lg:table-cell">{{ $factura->orden->numeroOrden }}</td>
                         <td class="hidden whitespace-nowrap md:table-cell"><x-fecha-ficha :fecha="$factura->fechaEmision" /></td>
                         <td class="hidden sm:table-cell">{{ $factura->metodoPago->nombre }}</td>

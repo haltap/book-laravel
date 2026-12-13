@@ -26,7 +26,7 @@
                     <tr class="{{ $licencia->estado->codigo === 'ACTIVA' ? 'es-verde' : 'es-rojo' }}">
                         <td class="whitespace-nowrap"><span class="folio">{{ $licencia->codigoLicencia }}</span></td>
                         <td><span class="obra"><x-portada :libro="$licencia->libro" mini class="w-9 shrink-0" /><span class="obra-titulo">{{ $licencia->libro->titulo }}</span></span></td>
-                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$licencia->cliente->nombreCompleto" class="size-9 text-xs" /><span>{{ $licencia->cliente->nombreCompleto }}</span></span></td>
+                        <td class="hidden md:table-cell"><span class="quien"><x-avatar :nombre="$licencia->cliente->nombreCompleto" :src="$licencia->cliente?->urlFoto()" class="size-9 text-xs" /><span>{{ $licencia->cliente->nombreCompleto }}</span></span></td>
                         <td class="hidden whitespace-nowrap lg:table-cell"><x-fecha-ficha :fecha="$licencia->fechaActivacion" /></td>
                         <td class="hidden sm:table-cell"><x-avance-lectura :porcentaje="$licencia->porcentajeAvance" /></td>
                         <td><x-estado-licencia :estado="$licencia->estado" /></td>

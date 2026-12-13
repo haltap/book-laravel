@@ -29,6 +29,14 @@ class Cliente extends ModelBase
         return $this->hasOne(User::class, 'clienteId', 'clienteId');
     }
 
+    /** Foto de perfil de su cuenta, para el personal; null si no tiene cuenta o no subió foto. */
+    public function urlFoto(): ?string
+    {
+        $usuario = $this->usuario;
+
+        return $usuario?->foto ? route('clientes.foto', ['cliente' => $this->clienteId, 'v' => $usuario->updated_at?->timestamp]) : null;
+    }
+
     /** 1:N — un cliente tiene 0..N órdenes. */
     public function ordenes(): HasMany
     {
