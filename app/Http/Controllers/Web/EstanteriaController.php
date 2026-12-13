@@ -161,7 +161,7 @@ class EstanteriaController extends Controller
         $clienteId = $this->cliente($request)->clienteId;
 
         return view('estanteria.factura', [
-            'factura' => Factura::with(['orden', 'estado', 'metodoPago', 'detalles.modalidad'])
+            'factura' => Factura::with(['orden', 'estado', 'metodoPago', 'detalles.modalidad', 'detalles.libro.autores'])
                 ->whereHas('orden', fn ($q) => $q->where('clienteId', $clienteId))
                 ->findOrFail($factura),
         ]);

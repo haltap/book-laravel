@@ -67,7 +67,7 @@ class FacturaController extends Controller
     public function show(int $factura): View
     {
         return view('facturas.show', [
-            'factura' => Factura::with(['orden', 'estado', 'metodoPago', 'detalles.modalidad', 'licencias.estado'])->findOrFail($factura),
+            'factura' => Factura::with(['orden', 'estado', 'metodoPago', 'detalles.modalidad', 'detalles.libro.autores', 'licencias.estado'])->findOrFail($factura),
         ]);
     }
 
