@@ -5,14 +5,14 @@
 @endphp
 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="{{ $catalogo->titulo() }}">
     @foreach ($registros as $registro)
-        <li class="tarjeta kpi flex flex-col gap-3 p-4">
+        <li @class(['flex flex-col gap-3', 'cajon-fichero' => $esCategoria, 'rotulo-colgante' => ! $esCategoria])>
             <div class="flex items-start gap-3">
-                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-bosque-100 text-bosque-700"><x-dynamic-component :component="'heroicon-o-'.($esCategoria ? 'folder' : 'tag')" class="size-6" aria-hidden="true" /></span>
+                <span class="marca-ficha"><x-dynamic-component :component="'heroicon-o-'.($esCategoria ? 'folder' : 'tag')" class="size-6" aria-hidden="true" /></span>
                 <div class="min-w-0 flex-1">
-                    <h2 class="truncate text-base font-semibold leading-tight"><a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="hover:underline">{{ $registro->nombre }}</a></h2>
+                    <h2 class="obra-titulo truncate text-lg leading-tight"><a href="{{ route($catalogo->clave().'.show', $registro->getKey()) }}" class="hover:underline">{{ $registro->nombre }}</a></h2>
                     <p class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
                         @if ($esCategoria)
-                            <span class="codigo">{{ $registro->codigo }}</span><span class="truncate">{{ $registro->seccionTienda }}</span>
+                            <span class="folio">{{ $registro->codigo }}</span><span class="truncate">{{ $registro->seccionTienda }}</span>
                         @else
                             <span class="line-clamp-1">{{ $registro->descripcion ?: 'Sin descripción' }}</span>
                         @endif
@@ -23,7 +23,7 @@
                 @endif
             </div>
 
-            <div class="flex h-16 items-stretch gap-1.5 rounded-lg border-b-4 border-tierra/60 bg-stone-50 px-2 pt-2">
+            <div class="repisa">
                 @forelse ($registro->libros as $libro)
                     <a href="{{ route('libros.show', $libro->libroId) }}" class="block w-9 shrink-0 transition-transform duration-200 hover:-translate-y-1" title="{{ $libro->titulo }}">
                         <x-portada :libro="$libro" mini />

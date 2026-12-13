@@ -29,22 +29,30 @@
             'proveedores' => ['Proveedor', 'Contacto', 'RTN', 'Entradas', 'Última entrada', 'Estado'],
             default => ['Libro', 'Categoría', 'Formato', 'Precio', 'Existencias'],
         };
-        $fecha = fn ($valor) => $valor ? \Illuminate\Support\Carbon::parse($valor)->format('d/m/Y') : '—';
     @endphp
-    <div class="tarjeta overflow-x-auto">
-        <table class="tabla-fichas min-w-full divide-y divide-stone-200 text-sm">
+    <div class="registro overflow-x-auto">
+        <table class="registro-tabla registro-catalogo">
             <caption class="sr-only">{{ $catalogo->titulo() }}</caption>
-            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <thead>
                 <tr>
                     @foreach ($encabezados as $encabezado)
-                        <th scope="col" class="px-4 py-3">{{ $encabezado }}</th>
+                        <th scope="col">{{ $encabezado }}</th>
                     @endforeach
-                    <th scope="col" class="w-px px-4 py-3"><span class="sr-only">Acciones</span></th>
+                    <th scope="col" class="w-px"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody>
                 @foreach ($registros as $registro)
-                    <tr class="fila">
+                    @php
+                        $lomo = match (true) {
+                            $clave !== 'libros' => $registro->estado->nombre === 'Activo' ? 'es-verde' : '',
+                            ! $registro->formato->permiteFisico => 'es-violeta',
+                            $registro->existenciasFisicas === 0 => 'es-rojo',
+                            $registro->existenciasFisicas <= \App\Models\Libro::POCAS_UNIDADES => 'es-ambar',
+                            default => 'es-verde',
+                        };
+                    @endphp
+                    <tr class="{{ $lomo }}">
                         @if ($clave === 'libros')
                             @php
                                 $formato = $registro->formato->permiteFisico && $registro->formato->permiteDigital ? 'Híbrido' : ($registro->formato->permiteDigital ? 'Digital' : 'Físico');
@@ -55,51 +63,51 @@
                                     default => ['ok', $registro->existenciasFisicas.' disponibles'],
                                 };
                             @endphp
-                            <td data-rotulo="Libro" class="px-4 py-3">
+                            <td data-rotulo="Libro">
                                 <span class="flex items-center gap-3">
-                                    <x-portada :libro="$registro" mini class="w-11 shrink-0" />
+                                    <x-portada :libro="$registro" mini class="w-12 shrink-0" />
                                     <span class="min-w-0">
-                                        <a href="{{ route('libros.show', $registro->libroId) }}" class="block font-semibold text-tinta hover:underline">{{ $registro->titulo }}</a>
+                                        <a href="{{ route('libros.show', $registro->libroId) }}" class="obra-titulo block text-tinta hover:underline">{{ $registro->titulo }}</a>
                                         <span class="block text-xs text-stone-600">{{ $registro->autores->pluck('nombreCompleto')->join(', ') ?: 'Sin autor' }}</span>
-                                        <span class="codigo mt-1">{{ $registro->isbn }}</span>
+                                        <span class="folio mt-1">{{ $registro->isbn }}</span>
                                     </span>
                                 </span>
                             </td>
-                            <td data-rotulo="Categoría" class="px-4 py-3">{{ $registro->categoria->nombre }}</td>
-                            <td data-rotulo="Formato" class="whitespace-nowrap px-4 py-3">
+                            <td data-rotulo="Categoría">{{ $registro->categoria->nombre }}</td>
+                            <td data-rotulo="Formato" class="whitespace-nowrap">
                                 <span @class(['insignia', 'bg-bosque-700 text-white' => $formato === 'Físico', 'bg-tierra-oscura text-white' => $formato === 'Digital', 'border border-bosque-300 bg-bosque-100 text-bosque-800' => $formato === 'Híbrido'])>{{ $formato }}</span>
                             </td>
-                            <td data-rotulo="Precio" class="whitespace-nowrap px-4 py-3 font-semibold tabular-nums">L {{ number_format((float) $registro->precioVenta, 2) }}</td>
-                            <td data-rotulo="Existencias" class="whitespace-nowrap px-4 py-3"><span class="pildora pildora-{{ $tono }} tabular-nums">{{ $texto }}</span></td>
+                            <td data-rotulo="Precio" class="whitespace-nowrap"><span class="importe">L {{ number_format((float) $registro->precioVenta, 2) }}</span></td>
+                            <td data-rotulo="Existencias" class="whitespace-nowrap"><span class="pildora pildora-{{ $tono }} tabular-nums">{{ $texto }}</span></td>
                         @else
                             @php $nombre = $catalogo->nombre($registro); @endphp
-                            <td data-rotulo="{{ $encabezados[0] }}" class="px-4 py-3">
+                            <td data-rotulo="{{ $encabezados[0] }}">
                                 <span class="flex items-center gap-3">
                                     <x-avatar :nombre="$nombre" :src="$catalogo->avatar($registro)" class="size-11 text-sm" />
                                     <span class="min-w-0">
-                                        <a href="{{ route($clave.'.show', $registro->getKey()) }}" class="block font-semibold text-tinta hover:underline">{{ $nombre }}</a>
-                                        <span class="codigo mt-1">{{ $registro->codigo }}</span>
+                                        <a href="{{ route($clave.'.show', $registro->getKey()) }}" class="obra-titulo block text-tinta hover:underline">{{ $nombre }}</a>
+                                        <span class="folio mt-1">{{ $registro->codigo }}</span>
                                     </span>
                                 </span>
                             </td>
-                            <td data-rotulo="Contacto" class="px-4 py-3">
+                            <td data-rotulo="Contacto">
                                 <span class="block">
                                     <span class="flex items-center gap-1.5"><x-heroicon-o-envelope class="size-4 shrink-0 text-bosque-500" aria-hidden="true" /><span class="break-all">{{ $registro->correo ?: 'Sin correo' }}</span></span>
                                     <span class="mt-1 flex items-center gap-1.5 text-stone-600"><x-heroicon-o-phone class="size-4 shrink-0 text-bosque-500" aria-hidden="true" />{{ $registro->telefono ?: 'Sin teléfono' }}</span>
                                 </span>
                             </td>
                             @if ($clave === 'clientes')
-                                <td data-rotulo="Pedidos" class="px-4 py-3 font-semibold tabular-nums">{{ $registro->ordenes_count }}</td>
-                                <td data-rotulo="Digitales" class="px-4 py-3 font-semibold tabular-nums">{{ $registro->licencias_count }}</td>
-                                <td data-rotulo="Último pedido" class="whitespace-nowrap px-4 py-3 tabular-nums">{{ $fecha($registro->ultimoPedido) }}</td>
+                                <td data-rotulo="Pedidos" ><span class="conteo"><x-heroicon-o-shopping-bag class="size-4" aria-hidden="true" />{{ $registro->ordenes_count }}</span></td>
+                                <td data-rotulo="Digitales" ><span class="conteo"><x-heroicon-o-device-tablet class="size-4" aria-hidden="true" />{{ $registro->licencias_count }}</span></td>
+                                <td data-rotulo="Último pedido" class="whitespace-nowrap">@if ($registro->ultimoPedido)<x-fecha-ficha :fecha="\Illuminate\Support\Carbon::parse($registro->ultimoPedido)" />@else — @endif</td>
                             @else
-                                <td data-rotulo="RTN" class="px-4 py-3"><span class="codigo">{{ $registro->rtn ?: '—' }}</span></td>
-                                <td data-rotulo="Entradas" class="px-4 py-3 font-semibold tabular-nums">{{ $registro->reposiciones_count }}</td>
-                                <td data-rotulo="Última entrada" class="whitespace-nowrap px-4 py-3 tabular-nums">{{ $fecha($registro->ultimaEntrada) }}</td>
+                                <td data-rotulo="RTN"><span class="folio">{{ $registro->rtn ?: '—' }}</span></td>
+                                <td data-rotulo="Entradas" ><span class="conteo"><x-heroicon-o-truck class="size-4" aria-hidden="true" />{{ $registro->reposiciones_count }}</span></td>
+                                <td data-rotulo="Última entrada" class="whitespace-nowrap">@if ($registro->ultimaEntrada)<x-fecha-ficha :fecha="\Illuminate\Support\Carbon::parse($registro->ultimaEntrada)" />@else — @endif</td>
                             @endif
-                            <td data-rotulo="Estado" class="px-4 py-3"><span class="pildora pildora-{{ $registro->estado->nombre === 'Activo' ? 'ok' : 'neutro' }}">{{ $registro->estado->nombre }}</span></td>
+                            <td data-rotulo="Estado"><span class="pildora pildora-{{ $registro->estado->nombre === 'Activo' ? 'ok' : 'neutro' }}">{{ $registro->estado->nombre }}</span></td>
                         @endif
-                        <td data-rotulo="" class="w-px whitespace-nowrap px-4 py-2 text-right">
+                        <td data-rotulo="" class="w-px whitespace-nowrap text-right">
                             @include('catalogos._acciones')
                         </td>
                     </tr>

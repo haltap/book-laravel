@@ -5,21 +5,17 @@
 @section('content')
 <div class="catalogo">
     @php
-        $iconos = ['libros' => 'book-open', 'categorias' => 'folder', 'etiquetas' => 'tag', 'autores' => 'pencil-square', 'clientes' => 'users', 'proveedores' => 'building-storefront'];
+        [$icono, $rotulo] = [
+            'libros' => ['book-open', 'Estantería'], 'categorias' => ['folder', 'Fichero'], 'etiquetas' => ['tag', 'Rotulado'],
+            'autores' => ['pencil-square', 'Galería de plumas'], 'clientes' => ['users', 'Registro de lectores'], 'proveedores' => ['building-storefront', 'Casas editoras'],
+        ][$catalogo->clave()] ?? ['squares-2x2', 'Catálogo'];
         $campos = $catalogo->filtros();
     @endphp
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-1">
-        <div class="flex min-w-0 items-center gap-3">
-            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-bosque-100 text-bosque-700"><x-dynamic-component :component="'heroicon-o-'.($iconos[$catalogo->clave()] ?? 'squares-2x2')" class="size-6" aria-hidden="true" /></span>
-            <div class="min-w-0">
-                <h1 class="truncate text-2xl font-semibold leading-tight tracking-tight">{{ $catalogo->titulo() }}</h1>
-                <p class="text-sm text-stone-600">Consulte, filtre y administre {{ mb_strtolower($catalogo->titulo()) }}.</p>
-            </div>
-        </div>
+    <x-encabezado-modulo :titulo="$catalogo->titulo()" :rotulo="$rotulo" :icono="$icono" :nota="'Consulte, filtre y administre '.mb_strtolower($catalogo->titulo()).'.'">
         <a href="{{ route($catalogo->clave().'.create') }}" class="boton-primario"><x-heroicon-o-plus class="size-4" aria-hidden="true" />Agregar {{ $catalogo->singular() }}</a>
-    </header>
+    </x-encabezado-modulo>
 
-    <div class="mt-5">
+    <div class="talones mt-5">
         @include('catalogos._cifras', ['cifras' => $catalogo->estadisticas()])
     </div>
 
