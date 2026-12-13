@@ -195,7 +195,8 @@ class CatalogoLibros extends Catalogo
                 'ayuda' => 'Para ofrecer la edición impresa y la digital, registre cada una y vincúlelas más abajo.',
                 'formatos' => $formatos->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
             ['nombre' => 'edicionVinculadaId', 'etiqueta' => 'Vincular con la otra edición', 'tipo' => 'select', 'vacio' => 'Sin vincular', 'buscable' => true,
-                'opciones' => $this->candidatosVinculo($registro),
+                // El formulario solo ofrece las de formato contrario al elegido (el servidor vuelve a validarlo).
+                'opciones' => $this->candidatosVinculo($registro), 'vinculo' => $this->tiposVinculo(),
                 'ayuda' => 'Opcional. Si este libro es la edición impresa (o la digital) de otro ya registrado, vincúlelos: en la tienda el cliente podrá cambiar entre ambas. Solo aplica a formato Físico o Digital, no Híbrido.'],
             ['nombre' => 'precioVenta', 'etiqueta' => 'Precio de venta (L)', 'tipo' => 'number', 'requerido' => true, 'paso' => '0.01'],
             ['nombre' => 'editorial', 'etiqueta' => 'Editorial', 'tipo' => 'select', 'vacio' => 'Seleccione o escriba una nueva abajo', 'buscable' => true, 'nota' => 'obligatorio en edición impresa',
@@ -233,6 +234,14 @@ class CatalogoLibros extends Catalogo
                 ->when($registro, fn (Builder $w) => $w->orWhere('edicionVinculadaId', $registro->libroId)))
             ->orderBy('titulo')->get()
             ->mapWithKeys(fn (Libro $l) => [$l->libroId => "{$l->titulo} · ".($l->formato->permiteFisico ? 'Físico' : 'Digital')." · ISBN {$l->isbn}"])
+            ->all();
+    }
+
+    /** @return array<int, string> libroId => fisico|digital, para filtrar el vínculo según el formato. */
+    private function tiposVinculo(): array
+    {
+        return Libro::with('formato')->get()
+            ->mapWithKeys(fn (Libro $l) => [$l->libroId => $l->formato->permiteFisico ? 'fisico' : 'digital'])
             ->all();
     }
 

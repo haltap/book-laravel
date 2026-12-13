@@ -58,11 +58,11 @@
                 @endif
 
                 @if ($tipo === 'select')
-                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @if (count($campo['opciones']) > 8 || ($campo['buscable'] ?? false)) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset
+                    <select id="{{ $nombre }}" name="{{ $nombre }}" class="campo" @if (count($campo['opciones']) > 8 || ($campo['buscable'] ?? false)) data-buscable="Buscar {{ mb_strtolower($campo['etiqueta']) }}…" @endif @isset($campo['formatos']) data-formatos='@json($campo['formatos'])' @endisset @isset($campo['vinculo']) data-vinculo="formatoLibroId" @endisset
                             @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                         <option value="">{{ $campo['vacio'] ?? 'Seleccione…' }}</option>
                         @foreach ($campo['opciones'] as $id => $texto)
-                            <option value="{{ $id }}" @selected((string) $valor === (string) $id)>{{ $texto }}</option>
+                            <option value="{{ $id }}" @selected((string) $valor === (string) $id) @isset($campo['vinculo'][$id]) data-edicion="{{ $campo['vinculo'][$id] }}" @endisset>{{ $texto }}</option>
                         @endforeach
                     </select>
                 @elseif ($tipo === 'multiple')

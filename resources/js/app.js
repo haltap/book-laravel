@@ -63,7 +63,8 @@ document.addEventListener('submit', event => {
     // En el siguiente ciclo: el navegador ya recogió los datos del formulario.
     setTimeout(() => {
         boton.dataset.texto = boton.innerHTML;
-        boton.textContent = 'Procesando…';
+        // Los botones de solo icono (salir) no tienen sitio para el texto: basta con atenuarlos.
+        if (boton.textContent.trim() !== '') boton.textContent = 'Procesando…';
         boton.setAttribute('aria-busy', 'true');
         boton.disabled = true;
     });
@@ -91,6 +92,28 @@ document.querySelectorAll('select[data-formatos]').forEach(select => {
         });
     };
     select.addEventListener('change', actualizar);
+    actualizar();
+});
+
+// Vínculo entre ediciones: a un libro impreso solo se le ofrecen las digitales, y al revés.
+document.querySelectorAll('select[data-vinculo]').forEach(select => {
+    const origen = select.form.elements[select.dataset.vinculo];
+    const formatos = JSON.parse(origen.dataset.formatos);
+    const [vacia, ...todas] = select.options;
+    const textoVacio = vacia.textContent;
+    const actualizar = () => {
+        const f = formatos[origen.value];
+        const busca = f && f.fisico !== f.digital ? (f.fisico ? 'digital' : 'fisico') : null;
+        const validas = todas.filter(o => o.dataset.edicion === busca);
+        const elegida = select.value;
+        if (!f) vacia.textContent = 'Elija primero el formato';
+        else if (!busca) vacia.textContent = 'No aplica a este formato';
+        else if (!validas.length) vacia.textContent = `No hay ediciones ${busca === 'digital' ? 'digitales' : 'impresas'} sin vincular`;
+        else vacia.textContent = textoVacio;
+        select.replaceChildren(vacia, ...validas);
+        select.value = validas.some(o => o.value === elegida) ? elegida : '';
+    };
+    origen.addEventListener('change', actualizar);
     actualizar();
 });
 
