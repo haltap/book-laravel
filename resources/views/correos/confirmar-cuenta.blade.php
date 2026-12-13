@@ -36,6 +36,5 @@
         @endforeach
     </table>
 
-    <p style="font-size:13px;line-height:1.6;color:#4f5f52;margin:0 0 14px;padding-top:14px;border-top:1px solid #DCE8B4">El enlace vence en 60 minutos y sirve una sola vez. No lo reenvíe: abre su cuenta. Nunca le pediremos ni le enviaremos su contraseña por correo.</p>
-    <p style="font-size:12px;color:#6b7a6d;margin:0;word-break:break-all">Si el botón no funciona, copie esta dirección en su navegador:<br><a href="{{ $enlace }}" style="color:#386641">{{ $enlace }}</a></p>
+    <p style="font-size:13px;line-height:1.6;color:#4f5f52;margin:0;padding-top:14px;border-top:1px solid #DCE8B4">El enlace vence en 60 minutos y sirve una sola vez. No lo reenvíe: abre su cuenta. Nunca le pediremos ni le enviaremos su contraseña por correo.</p>
 @endsection
