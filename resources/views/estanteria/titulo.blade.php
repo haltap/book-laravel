@@ -16,9 +16,9 @@
     <nav class="text-sm"><a href="{{ route('estanteria.biblioteca') }}" class="inline-flex min-h-10 items-center gap-1 text-bosque-800 hover:underline"><x-heroicon-o-arrow-left class="size-4" aria-hidden="true" />Mi biblioteca</a></nav>
 
     <div class="mt-3 grid items-start gap-8 lg:grid-cols-[20rem_1fr]" @if ($hayArchivo) data-ficha data-archivo="{{ route('estanteria.archivo', $licencia->licenciaLecturaId) }}" data-leer="{{ route('estanteria.leer', $licencia->licenciaLecturaId) }}" data-pagina="{{ $licencia->paginaActual }}" data-porcentaje="{{ (float) $licencia->porcentajeAvance }}" @endif>
-        {{-- Portada prominente sobre un fondo salvia; a la par del contenido en escritorio. --}}
+        {{-- Portada prominente sobre un fondo con su color; a la par del contenido en escritorio. --}}
         <div class="lg:sticky lg:top-24">
-            <div class="rounded-2xl bg-linear-to-b from-bosque-200 to-bosque-50 px-10 py-8">
+            <div class="portada-ambiente rounded-2xl px-10 py-8" @if ($color = \App\Support\ColorPortada::de($libro)) style="--ambiente: {{ $color }}" data-color-portada="{{ $color }}" @endif>
                 <x-portada :libro="$libro" detalle class="mx-auto w-48 border border-bosque-900/20 shadow-xl sm:w-52" />
             </div>
             @if ($hayArchivo)

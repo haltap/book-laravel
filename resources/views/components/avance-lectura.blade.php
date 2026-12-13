@@ -5,5 +5,5 @@
          aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $valor }}" aria-label="Avance de lectura">
         <div class="h-full rounded-full {{ $valor >= 100 ? 'bg-bosque-600' : 'bg-bosque-600' }}" style="width: {{ min(100, max(0, $valor)) }}%"></div>
     </div>
-    <span class="w-12 shrink-0 text-right text-xs tabular-nums text-stone-600">{{ rtrim(rtrim(number_format($valor, 2), '0'), '.') }} %</span>
+    <span class="min-w-14 shrink-0 whitespace-nowrap text-right text-xs font-semibold tabular-nums text-stone-600">{{ rtrim(rtrim(number_format($valor, 2), '0'), '.') }} %</span>
 </div>

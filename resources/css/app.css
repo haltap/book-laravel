@@ -399,17 +399,29 @@ button[aria-busy='true'] { cursor: progress; opacity: 0.7; }
     background: var(--lector-fondo);
     color: var(--lector-texto);
 }
-.lector[data-tema='oscuro'] { --lector-fondo: #142619; --lector-barra: #1F3A26; --lector-texto: #F4F7E7; --lector-borde: #386641; }
+.lector[data-tema='oscuro'] { --lector-fondo: #3F3A3A; --lector-barra: #4A4242; --lector-texto: #E4D5B7; --lector-borde: #6E5B5B; }
 .lector[data-tema='oscuro'] [data-hoja] { filter: brightness(0.86) sepia(0.12); }
 .lector[data-tema='oscuro'] .boton-secundario { background: transparent; color: var(--lector-texto); }
 .lector h1 { color: var(--lector-texto); }
-.lector-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.35rem 0.5rem; background: var(--lector-barra); border-bottom: 1px solid var(--lector-borde); }
+.lector-suave { opacity: .8; }
+.lector-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.4rem 0.6rem; background: var(--lector-barra); border-bottom: 1px solid var(--lector-borde); }
 .lector-pie { background: var(--lector-barra); border-top: 1px solid var(--lector-borde); }
 .lector-area { flex: 1; overflow: auto; padding: 0.75rem; }
-.lector-boton { display: inline-flex; width: 2.5rem; height: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 0.5rem; }
+.lector-herramientas { order: 1; display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.25rem; }
+@media (min-width: 768px) { .lector-herramientas { order: 0; width: auto; } }
+.lector-boton { display: inline-flex; min-width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.5rem; }
+.lector-volver { padding: 0 0.625rem; border: 1px solid var(--lector-borde); font-size: 0.875rem; font-weight: 600; }
 .lector-boton:hover { background: rgb(106 153 78 / 0.2); }
-.lector-boton:focus-visible, .lector-selector:focus-visible { outline: 2px solid #6A994E; outline-offset: 1px; }
-.lector-selector { min-width: 0; max-width: 11rem; height: 2.5rem; border: 1px solid var(--lector-borde); border-radius: 0.5rem; background: var(--lector-barra); padding: 0 0.5rem; font-size: 0.875rem; }
+.lector-boton[aria-pressed='true'] { background: rgb(167 201 87 / 0.35); box-shadow: inset 0 0 0 1px #6A994E; }
+.lector-boton:focus-visible, .lector-selector:focus-visible, .lector-deslizador:focus-visible, .lector .boton:focus-visible { outline: 3px solid #6A994E; outline-offset: 2px; }
+.lector-selector { min-width: 0; max-width: 11rem; height: 2.75rem; border: 1px solid var(--lector-borde); border-radius: 0.5rem; background: var(--lector-barra); padding: 0 0.5rem; font-size: 0.875rem; }
+.lector-deslizador { width: 100%; height: 1.75rem; accent-color: #386641; cursor: pointer; }
+@media screen {
+    html.dark .lector-boton:hover { background: #6E5B5B; }
+    html.dark .lector-boton[aria-pressed='true'] { background: #6E5B5B; box-shadow: inset 0 0 0 1px #E8C877; }
+    html.dark .lector-boton:focus-visible, html.dark .lector-selector:focus-visible, html.dark .lector-deslizador:focus-visible, html.dark .lector .boton:focus-visible { outline-color: #E8C877; }
+    html.dark .lector-deslizador { accent-color: #E8C877; }
+}
 
 /* Accesibilidad: foco siempre visible con teclado, y el encabezado fijo no tapa lo enfocado. */
 html { scroll-padding-top: 7rem; }
@@ -436,49 +448,49 @@ html:has(.confirmar[open]) { overflow: hidden; }
 }
 
 /* ---------------------------------------------------------------------------
- * Modo oscuro (identidad botánica nocturna). Se activa con la clase .dark en <html>
+ * Modo oscuro (espresso, pergamino y dorado). Se activa con la clase .dark en <html>
  * (resources/js/tema.js; el script del <head> la pone antes de pintar).
  * Las utilidades de Tailwind leen estas variables, así que redefinirlas aquí
- * adapta toda la interfaz. Base #011B51 · superficies #192067 · tarjetas #1B1C73 · bordes y
- * hover #3A2E8D · acento/CTA #6034A0 (foco y acentos finos en lavanda #B9A4F5 para llegar a 3:1).
+ * adapta toda la interfaz. Base #3F3A3A · barras y hover #6E5B5B · bordes #A78A7F · textos #E4D5B7 y #C9B79C ·
+ * dorado #E8C877 en iconos, títulos y foco · tarjetas #4A4242 (derivado, por contraste).
  * ------------------------------------------------------------------------- */
 @media screen {
     html.dark {
         color-scheme: dark;
-        --color-papel: #011B51;
-        --color-tinta: #EEF0FF;
-        --color-tierra: #D4B873;
-        --color-tierra-oscura: #E3CD8E;
-        --color-bosque-50: #192067;
-        --color-bosque-100: #3A2E8D;
-        --color-bosque-200: #3A2E8D;
-        --color-bosque-300: #4B3DA6;
-        --color-bosque-400: #7A68D0;
-        --color-bosque-500: #A89BEA;
-        --color-bosque-600: #B9AEF0;
-        --color-bosque-700: #6034A0;
-        --color-bosque-800: #E2DDFB;
-        --color-bosque-900: #EFECFD;
-        --color-bosque-950: #F7F5FE;
-        --color-stone-50: #0A2263;
-        --color-stone-100: #192067;
-        --color-stone-200: #3A2E8D;
-        --color-stone-300: #4B3DA6;
-        --color-stone-400: #8E8CC8;
-        --color-stone-500: #AEB0DF;
-        --color-stone-600: #C3C6EA;
-        --color-stone-700: #D6D9F3;
-        --color-stone-800: #E6E8F8;
-        --color-stone-900: #EEF0FF;
-        --color-gray-100: #192067;
-        --color-gray-200: #3A2E8D;
-        --color-gray-300: #4B3DA6;
-        --color-gray-400: #8E8CC8;
-        --color-gray-500: #AEB0DF;
-        --color-gray-600: #C3C6EA;
-        --color-gray-700: #D6D9F3;
-        --color-gray-800: #E6E8F8;
-        --color-gray-900: #EEF0FF;
+        --color-papel: #3F3A3A;
+        --color-tinta: #E4D5B7;
+        --color-tierra: #E8C877;
+        --color-tierra-oscura: #F0D590;
+        --color-bosque-50: #4A4242;
+        --color-bosque-100: #6E5B5B;
+        --color-bosque-200: #6E5B5B;
+        --color-bosque-300: #A78A7F;
+        --color-bosque-400: #A78A7F;
+        --color-bosque-500: #E8C877;
+        --color-bosque-600: #E8C877;
+        --color-bosque-700: #E4D5B7;
+        --color-bosque-800: #F0DFA8;
+        --color-bosque-900: #F3E6BE;
+        --color-bosque-950: #F8EFD3;
+        --color-stone-50: #454040;
+        --color-stone-100: #4A4242;
+        --color-stone-200: #6E5B5B;
+        --color-stone-300: #8A7370;
+        --color-stone-400: #B8A58F;
+        --color-stone-500: #C9B79C;
+        --color-stone-600: #C9B79C;
+        --color-stone-700: #DCCBAA;
+        --color-stone-800: #E4D5B7;
+        --color-stone-900: #E4D5B7;
+        --color-gray-100: #4A4242;
+        --color-gray-200: #6E5B5B;
+        --color-gray-300: #8A7370;
+        --color-gray-400: #B8A58F;
+        --color-gray-500: #C9B79C;
+        --color-gray-600: #C9B79C;
+        --color-gray-700: #DCCBAA;
+        --color-gray-800: #E4D5B7;
+        --color-gray-900: #E4D5B7;
         --color-red-50: #4B2328;
         --color-red-100: #5A2A30;
         --color-red-200: #7A3A40;
@@ -499,36 +511,36 @@ html:has(.confirmar[open]) { overflow: hidden; }
         --color-blue-800: #CFE2F4;
     }
     /* Utilidades que mezclan «fondo» y «texto» en un mismo color: se separan aquí. */
-    html.dark .bg-white { background-color: #1B1C73; }
-    html.dark .bg-white\/95 { background-color: rgb(27 28 115 / 0.95); }
-    html.dark .tarjeta, html.dark .boton-peligro { background-color: #1B1C73; }
-    html.dark .tarjeta { border-color: #3A2E8D; }
-    html.dark .campo { background-color: #011B51; border-color: #4B3DA6; color: #EEF0FF; }
-    html.dark .campo:focus { border-color: #B9A4F5; --tw-ring-color: #B9A4F5; }
-    html.dark .bg-tinta { background-color: #010F33; }
-    html.dark .text-bosque-700 { color: #D9D3F7; }
-    html.dark .bg-tierra-oscura { background-color: #6034A0; color: #fff; }
-    html.dark .boton-primario { background-color: #6034A0; color: #fff; }
-    html.dark .boton-primario:hover { background-color: #4F2B85; }
-    html.dark .boton-secundario { background-color: transparent; border-color: #A89BEA; color: #E2DDFB; }
-    html.dark .boton-secundario:hover { background-color: #3A2E8D; }
-    html.dark .cajon, html.dark .confirmar { background: #1B1C73; }
-    html.dark .cajon::backdrop, html.dark .confirmar::backdrop { background: rgb(1 15 51 / 0.7); }
+    html.dark .bg-white { background-color: #4A4242; }
+    html.dark .bg-white\/95 { background-color: rgb(110 91 91 / 0.96); }
+    html.dark .tarjeta, html.dark .boton-peligro { background-color: #4A4242; }
+    html.dark .tarjeta { border-color: #6E5B5B; }
+    html.dark .campo { background-color: #383333; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .campo:focus { border-color: #E8C877; --tw-ring-color: #E8C877; }
+    html.dark .bg-tinta { background-color: #2B2727; }
+    html.dark .text-bosque-700 { color: #E8C877; }
+    html.dark .bg-tierra-oscura { background-color: #E4D5B7; color: #3F3A3A; }
+    html.dark .boton-primario { background-color: #E4D5B7; color: #3F3A3A; }
+    html.dark .boton-primario:hover { background-color: #C9B79C; }
+    html.dark .boton-secundario { background-color: transparent; border-color: #E8C877; color: #F0DFA8; }
+    html.dark .boton-secundario:hover { background-color: #6E5B5B; }
+    html.dark .cajon, html.dark .confirmar { background: #4A4242; }
+    html.dark .cajon::backdrop, html.dark .confirmar::backdrop { background: rgb(20 18 18 / 0.7); }
     html.dark a:focus-visible, html.dark summary:focus-visible, html.dark [tabindex]:focus-visible, html.dark select:focus-visible,
-    html.dark button:focus-visible, html.dark input:focus-visible { outline: 3px solid #B9A4F5; outline-offset: 2px; }
-    html.dark .chip-opcion > span { background: #1B1C73; border-color: #4B3DA6; color: #EEF0FF; }
-    html.dark .chip-opcion:hover > span { background: #3A2E8D; }
-    html.dark .chip-opcion > input:checked + span { background: #6034A0; border-color: #B9A4F5; color: #fff; }
-    html.dark .chip-opcion > input:focus-visible + span { outline-color: #B9A4F5; }
-    html.dark .metodo-pago-caja { background: #1B1C73; border-color: #4B3DA6; color: #EEF0FF; }
-    html.dark .metodo-pago:hover .metodo-pago-caja { background: #3A2E8D; }
-    html.dark .metodo-pago > input:checked + .metodo-pago-caja { background: #3A2E8D; border-color: #B9A4F5; box-shadow: 0 0 0 1px #B9A4F5; }
-    html.dark .metodo-pago > input:focus-visible + .metodo-pago-caja { outline-color: #B9A4F5; }
+    html.dark button:focus-visible, html.dark input:focus-visible { outline: 3px solid #E8C877; outline-offset: 2px; }
+    html.dark .chip-opcion > span { background: #4A4242; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .chip-opcion:hover > span { background: #6E5B5B; }
+    html.dark .chip-opcion > input:checked + span { background: #E4D5B7; border-color: #E8C877; color: #3F3A3A; }
+    html.dark .chip-opcion > input:focus-visible + span { outline-color: #E8C877; }
+    html.dark .metodo-pago-caja { background: #4A4242; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .metodo-pago:hover .metodo-pago-caja { background: #6E5B5B; }
+    html.dark .metodo-pago > input:checked + .metodo-pago-caja { background: #6E5B5B; border-color: #E8C877; box-shadow: 0 0 0 1px #E8C877; }
+    html.dark .metodo-pago > input:focus-visible + .metodo-pago-caja { outline-color: #E8C877; }
     html.dark .metodo-pago > input:disabled + .metodo-pago-caja { background: transparent; }
     html.dark .aviso-restriccion { background: #3B3A22; border-color: #786A34; color: #F1E6C4; }
-    html.dark .campo[data-valido] { border-color: #A89BEA; }
+    html.dark .campo[data-valido] { border-color: #E8C877; }
     html.dark .campo[aria-invalid="true"] { border-color: #FDA4AF; }
-    html.dark ::placeholder { color: #A9ADDC; }
+    html.dark ::placeholder { color: #C9B79C; }
     html.dark img:not([class*="blur-"]):not(.splash-vuelo) { filter: brightness(0.94); }
 }
 
@@ -552,13 +564,13 @@ html:has(.confirmar[open]) { overflow: hidden; }
 }
 @media (min-width: 640px) and (max-width: 1279px) { .menu-movil-extra { display: none; } }
 @media screen {
-    html.dark .menu-principal.abierto { background: #011B51; border-color: #3A2E8D; }
-    html.dark .menu-enlace { color: #E6E8F8; }
-    html.dark .menu-enlace > svg:first-child { color: #B9A4F5; }
-    html.dark .menu-enlace:hover { background: #3A2E8D; color: #fff; }
-    html.dark .menu-enlace:focus-visible { outline-color: #B9A4F5; }
-    html.dark .menu-enlace-activo { background: #6034A0; color: #fff; box-shadow: inset 0 -2px 0 #B9A4F5; }
-    html.dark .menu-desplegable-panel { background: #1B1C73; border-color: #3A2E8D; }
+    html.dark .menu-principal.abierto { background: #3F3A3A; border-color: #6E5B5B; }
+    html.dark .menu-enlace { color: #E4D5B7; }
+    html.dark .menu-enlace > svg:first-child { color: #E8C877; }
+    html.dark .menu-enlace:hover { background: #6E5B5B; color: #fff; }
+    html.dark .menu-enlace:focus-visible { outline-color: #E8C877; }
+    html.dark .menu-enlace-activo { background: #E4D5B7; color: #3F3A3A; box-shadow: inset 0 -2px 0 #E8C877; }
+    html.dark .menu-desplegable-panel { background: #4A4242; border-color: #6E5B5B; }
 }
 
 /* Entre 1280 y 1535 px la fila no cabe con iconos: se muestran solo en pantallas más anchas (el desplegable los conserva). */
@@ -571,8 +583,8 @@ html:has(.confirmar[open]) { overflow: hidden; }
 .tarjeta table td a.font-medium { display: inline-block; padding: .25rem .5rem; border-radius: .375rem; }
 .tarjeta table td a.font-medium:hover { background: #DCE8B4; text-decoration: none; }
 @media screen {
-    html.dark .tarjeta table td a:focus-visible, html.dark .tarjeta table td button:focus-visible { outline-color: #B9A4F5; }
-    html.dark .tarjeta table td a.font-medium:hover { background: #3A2E8D; }
+    html.dark .tarjeta table td a:focus-visible, html.dark .tarjeta table td button:focus-visible { outline-color: #E8C877; }
+    html.dark .tarjeta table td a.font-medium:hover { background: #6E5B5B; }
 }
 
 /* Estantería: portadas 2:3 sobre una repisa de madera. */
@@ -598,18 +610,18 @@ html:has(.confirmar[open]) { overflow: hidden; }
 .pedido-hito-hecho::before { background: #A7C957 !important; }
 .pedido-hito-hecho .pedido-punto { background: #386641; border-color: #386641; }
 @media screen {
-    html.dark .libro-estante > div:first-child { border-bottom-color: #6034A0; box-shadow: 0 6px 8px -6px rgb(0 0 0 / .6); }
-    html.dark .pedido-pestana { background: #1B1C73; border-color: #4B3DA6; color: #E6E8F8; }
-    html.dark .pedido-pestana:hover { background: #3A2E8D; }
-    html.dark .pedido-pestana:focus-visible { outline-color: #B9A4F5; }
-    html.dark .pedido-pestana-activa, html.dark .pedido-pestana-activa:hover { background: #6034A0; border-color: #B9A4F5; color: #fff; }
-    html.dark .pedido-cuenta { background: #3A2E8D; color: #fff; }
-    html.dark .pedido-linea { color: #A9ADDC; }
-    html.dark .pedido-hito:not(:first-child)::before { background: #4B3DA6; }
-    html.dark .pedido-punto { background: #011B51; border-color: #4B3DA6; }
-    html.dark .pedido-hito-hecho { color: #EEF0FF; }
-    html.dark .pedido-hito-hecho::before { background: #B9A4F5 !important; }
-    html.dark .pedido-hito-hecho .pedido-punto { background: #B9A4F5; border-color: #B9A4F5; }
+    html.dark .libro-estante > div:first-child { border-bottom-color: #E4D5B7; box-shadow: 0 6px 8px -6px rgb(0 0 0 / .6); }
+    html.dark .pedido-pestana { background: #4A4242; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark .pedido-pestana:hover { background: #6E5B5B; }
+    html.dark .pedido-pestana:focus-visible { outline-color: #E8C877; }
+    html.dark .pedido-pestana-activa, html.dark .pedido-pestana-activa:hover { background: #E4D5B7; border-color: #E8C877; color: #3F3A3A; }
+    html.dark .pedido-cuenta { background: #6E5B5B; color: #fff; }
+    html.dark .pedido-linea { color: #C9B79C; }
+    html.dark .pedido-hito:not(:first-child)::before { background: #A78A7F; }
+    html.dark .pedido-punto { background: #3F3A3A; border-color: #A78A7F; }
+    html.dark .pedido-hito-hecho { color: #E4D5B7; }
+    html.dark .pedido-hito-hecho::before { background: #E8C877 !important; }
+    html.dark .pedido-hito-hecho .pedido-punto { background: #E8C877; border-color: #E8C877; }
 }
 
 /* Barra del cliente: enlaces en píldora (escritorio) o panel desplegable (móvil), contadores discretos. */
@@ -624,10 +636,10 @@ html:has(.confirmar[open]) { overflow: hidden; }
     .nav-cliente-extra { display: none; }
 }
 @media screen {
-    html.dark .nav-cliente.abierto { background: #011B51; border-color: #3A2E8D; }
-    html.dark .nav-cliente-extra { border-color: #3A2E8D; }
-    html.dark .contador-nav { background: #6034A0; color: #fff; box-shadow: 0 0 0 2px #011B51; }
-    html.dark .contador-nav-aviso { background: #B9A4F5; color: #011B51; box-shadow: none; }
+    html.dark .nav-cliente.abierto { background: #3F3A3A; border-color: #6E5B5B; }
+    html.dark .nav-cliente-extra { border-color: #6E5B5B; }
+    html.dark .contador-nav { background: #E4D5B7; color: #3F3A3A; box-shadow: 0 0 0 2px #3F3A3A; }
+    html.dark .contador-nav-aviso { background: #E8C877; color: #2B2727; box-shadow: none; }
 }
 
 /* Barras de filtros: controles de la misma altura, etiquetas alineadas y botones proporcionados. */
@@ -638,8 +650,8 @@ html:has(.confirmar[open]) { overflow: hidden; }
 [data-list-form] input[type="date"].campo { padding-block: .25rem; }
 [data-chips] > * { max-width: 100%; }
 @media screen {
-    html.dark [data-list-form] .etiqueta { color: #C3C6EA; }
-    html.dark img.bg-bosque-100 { background-color: #1B1C73; }
+    html.dark [data-list-form] .etiqueta { color: #C9B79C; }
+    html.dark img.bg-bosque-100 { background-color: #4A4242; }
 }
 
 /* Rango con dos tiradores (precio, año). */
@@ -653,10 +665,10 @@ html:has(.confirmar[open]) { overflow: hidden; }
 .rango-doble input[type="range"]::-moz-range-thumb { pointer-events: auto; cursor: grab; width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #386641; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); }
 .rango-doble input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 @media screen {
-    html.dark .rango-pista { background: #3A2E8D; }
-    html.dark .rango-activo { background: #B9A4F5; }
-    html.dark .rango-doble input[type="range"]::-webkit-slider-thumb { background: #6034A0; border-color: #B9A4F5; }
-    html.dark .rango-doble input[type="range"]::-moz-range-thumb { background: #6034A0; border-color: #B9A4F5; }
+    html.dark .rango-pista { background: #6E5B5B; }
+    html.dark .rango-activo { background: #E8C877; }
+    html.dark .rango-doble input[type="range"]::-webkit-slider-thumb { background: #E4D5B7; border-color: #E8C877; }
+    html.dark .rango-doble input[type="range"]::-moz-range-thumb { background: #E4D5B7; border-color: #E8C877; }
 }
 
 /* Paginación: botones con buen contraste en claro y oscuro (anterior, números, activa, deshabilitada). */
@@ -669,13 +681,13 @@ a.pagina-boton:active { background: #A7C957; }
 .pagina-boton[aria-disabled="true"] { background: transparent; border-style: dashed; border-color: #A8B59B; color: #6B7A63; cursor: not-allowed; }
 .pagina-puntos { display: inline-flex; min-width: 1.5rem; justify-content: center; color: #6B7A63; font-weight: 600; }
 @media screen {
-    html.dark .pagina-boton { background: #1B1C73; border-color: #4B3DA6; color: #EEF0FF; }
-    html.dark a.pagina-boton:hover { background: #3A2E8D; border-color: #B9A4F5; color: #fff; }
-    html.dark a.pagina-boton:active { background: #6034A0; }
-    html.dark .pagina-boton:focus-visible { outline-color: #B9A4F5; }
-    html.dark .pagina-activa { background: #6034A0; border-color: #B9A4F5; color: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .4); }
-    html.dark .pagina-boton[aria-disabled="true"] { background: transparent; border-color: #3A2E8D; color: #A9ADDC; }
-    html.dark .pagina-puntos { color: #A9ADDC; }
+    html.dark .pagina-boton { background: #4A4242; border-color: #A78A7F; color: #E4D5B7; }
+    html.dark a.pagina-boton:hover { background: #6E5B5B; border-color: #E8C877; color: #fff; }
+    html.dark a.pagina-boton:active { background: #E4D5B7; }
+    html.dark .pagina-boton:focus-visible { outline-color: #E8C877; }
+    html.dark .pagina-activa { background: #E4D5B7; border-color: #E8C877; color: #3F3A3A; box-shadow: 0 1px 6px rgb(0 0 0 / .4); }
+    html.dark .pagina-boton[aria-disabled="true"] { background: transparent; border-color: #6E5B5B; color: #C9B79C; }
+    html.dark .pagina-puntos { color: #C9B79C; }
 }
 
 /* Saga: los tomos que aparecen con «Mostrar más» entran con un fundido corto. */
@@ -686,6 +698,31 @@ a.pagina-boton:active { background: #A7C957; }
 
 /* Gráfico de ventas del tablero: la serie «Digital» cambia de verde a violeta en modo oscuro. */
 @media screen {
-    html.dark .barra-digital { fill: #8B6FE0; }
-    html.dark .barra-digital-leyenda { background: #8B6FE0 !important; }
+    html.dark .barra-digital { fill: #E8C877; }
+    html.dark .barra-digital-leyenda { background: #E8C877 !important; }
+}
+
+/* Fondo detrás de la portada: color dominante de la imagen (--ambiente, «R G B»); salvia si no hay. */
+.portada-ambiente { --ambiente: 167 201 87; background: linear-gradient(to bottom right, rgb(var(--ambiente) / .85), rgb(var(--ambiente) / .3)); }
+@media screen {
+    html.dark .portada-ambiente { background: linear-gradient(to bottom right, rgb(var(--ambiente) / .6), rgb(var(--ambiente) / .2)); }
+}
+
+/* Dorado en iconos y títulos; texto espresso sobre los rellenos crema. */
+@media screen {
+    html.dark :is(h1, h2, h3, legend) { color: #E8C877; }
+    html.dark :is([data-cabecera], main, aside, .cajon, .lector) svg[class*="size-"] { color: #E8C877; }
+    html.dark .bg-bosque-700, html.dark .bg-bosque-700:hover { background-color: #E4D5B7; color: #3F3A3A; }
+    html.dark .bg-bosque-700 :is(.text-white, h2, h3) { color: #3F3A3A; }
+    html.dark :is(.boton-primario, .bg-bosque-700, .pagina-activa, .bg-tierra-oscura, .chip-opcion) svg[class*="size-"] { color: inherit; }
+    html.dark [data-cabecera] { color: #E4D5B7; }
+    html.dark [data-cabecera] :is(.menu-enlace, .enlace-nav, .text-stone-600, .text-stone-700, .text-tinta) { color: #E4D5B7; }
+    html.dark header .bg-bosque-700[aria-hidden="true"] { background-color: #6E5B5B; }
+}
+
+/* Estados activos con relleno (variantes de Tailwind). */
+@media screen {
+    html.dark [class*="aria-pressed:bg-bosque-700"][aria-pressed="true"],
+    html.dark [class*="aria-[current=page]:bg-bosque-700"][aria-current="page"],
+    html.dark .group:hover [class*="group-hover:bg-bosque-700"] { background-color: #E4D5B7; color: #3F3A3A; }
 }

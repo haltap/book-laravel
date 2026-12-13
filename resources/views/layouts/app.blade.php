@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-iconos-navegador />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
     {{-- Aplica el tema guardado (o el del sistema) antes del primer pintado: evita el destello blanco. --}}
@@ -31,7 +32,7 @@
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
             <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
-                <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+                <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Módulos" class="menu-principal" data-menu-panel>
                     @foreach ($menu as $item)
@@ -88,7 +89,7 @@
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
             <div class="mx-auto flex {{ request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl' }} items-center gap-3 px-4 py-2">
-                <a href="{{ route('tienda.index') }}" class="py-1 font-display text-2xl font-bold text-tinta md:mr-4"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+                <a href="{{ route('tienda.index') }}" class="py-1 font-display text-2xl font-bold text-tinta md:mr-4"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Tienda" class="nav-cliente" data-menu-panel>
                     @foreach ($secciones as [$ruta, $patron, $texto, $icono, $cuenta, $cuentaTexto])

@@ -33,7 +33,7 @@
             @endphp
             @if ($hF > 0)<rect x="{{ $x }}" y="{{ $base - $hF }}" width="{{ $barra }}" height="{{ $hF }}" fill="#B08968" rx="2"/>@endif
             @if ($hD > 0)<rect x="{{ $x }}" y="{{ $base - $hF - $hD }}" width="{{ $barra }}" height="{{ $hD }}" fill="#386641" class="barra-digital" rx="2"/>@endif
-            @if ($suma > 0)<text x="{{ $x + $barra / 2 }}" y="{{ $base - $hF - $hD - 4 }}" text-anchor="middle" font-size="10" font-weight="600" fill="#1F3A26">{{ number_format($suma) }}</text>@endif
+            @if ($suma > 0)<text x="{{ $x + $barra / 2 }}" y="{{ $base - $hF - $hD - 4 }}" text-anchor="middle" font-size="10" font-weight="600" class="fill-tinta">{{ number_format($suma) }}</text>@endif
             <text x="{{ $x + $barra / 2 }}" y="{{ $alto - 10 }}" text-anchor="middle" font-size="11" class="fill-stone-700">{{ $mes['etiqueta'] }}</text>
         @endforeach
     </svg>

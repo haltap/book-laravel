@@ -3,29 +3,12 @@
 @section('title', 'Catálogo')
 
 @section('content')
-    <header class="grid overflow-hidden rounded-2xl border border-bosque-200 bg-linear-to-br from-bosque-100 via-bosque-50 to-white lg:grid-cols-[1fr_24rem]">
-        <div class="px-6 py-8 sm:px-10 sm:py-12">
-            <p class="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-tierra-oscura"><x-heroicon-o-book-open class="size-5" aria-hidden="true" />Librería y kiosco digital</p>
-            <h1 class="mt-3 max-w-xl text-3xl font-semibold sm:text-5xl">Encuentre su próxima lectura</h1>
-            <p class="mt-3 max-w-lg text-tinta">Libros físicos y digitales. Explore sin cuenta; inicie sesión cuando quiera llevarse uno.</p>
-            <a href="#catalogo-region" class="boton-primario mt-5">Explorar el catálogo<x-heroicon-o-arrow-down class="size-4" aria-hidden="true" /></a>
-        </div>
-        {{-- Composición: libros sobre un estante, con la misma paleta. --}}
-        <div aria-hidden="true" class="hidden items-end justify-center bg-bosque-700 px-6 pt-8 lg:flex">
-            <svg viewBox="0 0 220 160" class="w-full max-w-xs">
-                <circle cx="146" cy="58" r="54" fill="#DCE8B4" opacity=".22"/>
-                <g stroke="#1F3A26" stroke-width="2">
-                    <rect x="30" y="52" width="24" height="94" rx="3" fill="#A7C957"/>
-                    <rect x="56" y="34" width="30" height="112" rx="3" fill="#B08968"/>
-                    <rect x="88" y="64" width="20" height="82" rx="3" fill="#FAF8F2"/>
-                    <rect x="110" y="44" width="28" height="102" rx="3" fill="#6A994E"/>
-                    <rect x="156" y="52" width="24" height="96" rx="3" fill="#DCE8B4" transform="rotate(-16 168 146)"/>
-                </g>
-                <path d="M34 66h16M60 50h22M60 128h22M114 60h20" stroke="#1F3A26" stroke-width="3" stroke-linecap="round"/>
-                <rect x="10" y="146" width="200" height="8" rx="4" fill="#B08968"/>
-            </svg>
-        </div>
-    </header>
+    {{-- La portada de bienvenida solo aparece en el catálogo sin filtros; al filtrar, mandan los resultados. --}}
+    @if ($inicio)
+        @include('tienda._destacado', $inicio)
+    @else
+        <h1 class="text-2xl font-semibold sm:text-3xl">Encuentre su próxima lectura</h1>
+    @endif
 
     @php
         $iconos = ['Novela' => 'book-open', 'Tecnología' => 'cpu-chip', 'Historia' => 'building-library', 'Infantil y juvenil' => 'puzzle-piece', 'Poesía' => 'sparkles', 'Ciencia' => 'beaker', 'Desarrollo personal' => 'light-bulb', 'Literatura hondureña' => 'map-pin', 'Fantasía' => 'sparkles'];

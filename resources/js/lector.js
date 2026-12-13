@@ -92,6 +92,9 @@ async function lector(raiz) {
     let turno = 0;
     let espera;
     let pendiente = false;
+    let completa = localStorage.getItem('lector-ajuste') === 'pagina';
+    const deslizador = $('deslizador');
+    deslizador.max = doc.numPages;
 
     secciones.forEach((parte) => selector.add(new Option(parte.titulo, parte.inicio)));
 
@@ -113,13 +116,24 @@ async function lector(raiz) {
         tarea?.cancel();
         const pagina = await doc.getPage(numero);
         if (actual !== turno) return;
-        tarea = dibujar(pagina, canvas, Math.min(760, $('area').clientWidth - 24) * zoom);
+        let ancho = Math.min(760, $('area').clientWidth - 24);
+        if (completa) {
+            // La página entera cabe en el alto disponible: no hace falta desplazarse.
+            const hoja = pagina.getViewport({ scale: 1 });
+            ancho = Math.min(ancho, ($('area').clientHeight - 24) * (hoja.width / hoja.height));
+        }
+        tarea = dibujar(pagina, canvas, Math.max(160, ancho) * zoom);
         tarea.promise.catch(() => {}); // se cancela al pasar de página deprisa
     }
 
     function ir(destino) {
         numero = Math.min(doc.numPages, Math.max(1, destino));
-        selector.value = [...secciones].reverse().find((p) => p.inicio <= numero).inicio;
+        const parte = [...secciones].reverse().find((p) => p.inicio <= numero);
+        selector.value = parte.inicio;
+        $('parte').textContent = parte.titulo;
+        deslizador.value = numero;
+        deslizador.setAttribute('aria-valuetext', `Página ${numero} de ${doc.numPages}`);
+        $('porciento').textContent = `${Math.round((numero / doc.numPages) * 100)} %`;
         $('contador').textContent = `Página ${numero} de ${doc.numPages}`;
         canvas.setAttribute('aria-label', `Página ${numero} de ${doc.numPages}`);
         maximo = Math.max(maximo, (numero / doc.numPages) * 100);
@@ -141,9 +155,16 @@ async function lector(raiz) {
         mostrar();
     }
 
+    function ajuste(valor) {
+        completa = valor;
+        localStorage.setItem('lector-ajuste', valor ? 'pagina' : 'ancho');
+        $('ajuste').setAttribute('aria-pressed', String(valor));
+    }
+
     function tema(nombre) {
         raiz.dataset.tema = nombre;
-        localStorage.setItem('lector-tema', nombre);
+        // El lector no usa la cabecera de la tienda: la clase .dark le da la paleta a sus botones.
+        document.documentElement.classList.toggle('dark', nombre === 'oscuro');
         $('cambiar-tema').setAttribute('aria-pressed', String(nombre === 'oscuro'));
     }
 
@@ -152,19 +173,43 @@ async function lector(raiz) {
     selector.addEventListener('change', () => ir(Number(selector.value)));
     $('menos').addEventListener('click', () => acercar(-0.2));
     $('mas').addEventListener('click', () => acercar(0.2));
-    $('cambiar-tema').addEventListener('click', () => tema(raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'));
+    $('cambiar-tema').addEventListener('click', () => {
+        const nombre = raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+        localStorage.setItem('lector-tema', nombre);
+        tema(nombre);
+    });
+    $('ajuste').addEventListener('click', () => { ajuste(!completa); mostrar(); });
+    deslizador.addEventListener('change', () => ir(Number(deslizador.value)));
+    deslizador.addEventListener('input', () => { $('contador').textContent = `Página ${deslizador.value} de ${doc.numPages}`; });
+
+    // Deslizar con el dedo pasa de página (solo si la hoja no necesita desplazamiento horizontal).
+    let toque;
+    $('area').addEventListener('touchstart', (e) => { toque = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    $('area').addEventListener('touchend', (e) => {
+        if (!toque || $('area').scrollWidth > $('area').clientWidth) return;
+        const dx = e.changedTouches[0].clientX - toque.clientX;
+        const dy = e.changedTouches[0].clientY - toque.clientY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) ir(numero + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     document.addEventListener('keydown', (event) => {
         if (event.target.matches('select, input') || event.ctrlKey || event.metaKey) return;
-        if (event.key === 'ArrowRight') ir(numero + 1);
-        if (event.key === 'ArrowLeft') ir(numero - 1);
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') ir(numero + 1);
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') ir(numero - 1);
+        if (event.key === 'Home') ir(1);
+        if (event.key === 'End') ir(doc.numPages);
+        if (event.key === '+' || event.key === '=') acercar(0.2);
+        if (event.key === '-') acercar(-0.2);
         // Escape vuelve a la ficha del título (el avance ya se guarda al salir).
-        if (event.key === 'Escape') document.querySelector('a.lector-boton[href]')?.click();
+        if (event.key === 'Escape') $('volver').click();
     });
     let redimension;
     window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(mostrar, 200); });
     window.addEventListener('pagehide', guardar);
 
-    tema(localStorage.getItem('lector-tema') || 'claro');
+    // Sin elección propia en el lector, sigue el tema del sitio.
+    const sitio = localStorage.getItem('book-tema') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    tema(localStorage.getItem('lector-tema') || (sitio === 'dark' ? 'oscuro' : 'claro'));
+    ajuste(completa);
     $('zoom').textContent = `${Math.round(zoom * 100)} %`;
     $('cargando').remove();
     ir(numero);

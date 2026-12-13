@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Tienda\CatalogoRequest;
 use App\Models\Categoria;
 use App\Models\Libro;
+use App\Models\LicenciaLectura;
 use App\Services\ComprasDigitales;
 use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,6 +64,7 @@ class TiendaController extends Controller
 
         return view('tienda.index', $comun + [
             'categorias' => $categorias,
+            'inicio' => $request->query() === [] ? $this->inicio($request, $digitales) : null,
             'ordenes' => CatalogoRequest::ORDENES,
             'formatos' => CatalogoRequest::FORMATOS,
             'disponibilidades' => $esCliente ? CatalogoRequest::DISPONIBILIDAD : Arr::except(CatalogoRequest::DISPONIBILIDAD, 'biblioteca'),
@@ -73,6 +75,35 @@ class TiendaController extends Controller
                 (int) (Libro::whereNotNull('anioPublicacion')->max('anioPublicacion') ?: date('Y')),
             ],
         ]);
+    }
+
+    /**
+     * Datos de «Encuentre su próxima lectura»: la lectura a medias del cliente o la última obra
+     * disponible, más tres obras recientes (una por saga, para no repetir tomos).
+     *
+     * @return array{destacado: ?Libro, licencia: ?LicenciaLectura, novedades: Collection}
+     */
+    private function inicio(Request $request, array $digitales): array
+    {
+        $licencia = LicenciaLectura::with(['libro.autores', 'libro.categoria', 'libro.formato'])
+            ->whereIn('licenciaLecturaId', $digitales['propias']->values())
+            ->where('porcentajeAvance', '>', 0)->where('porcentajeAvance', '<', 100)
+            ->orderByDesc('fechaUltimoAcceso')->first();
+
+        $recientes = Libro::with(['autores', 'categoria', 'formato'])
+            ->whereNotNull('rutaPortada')
+            ->where(fn (Builder $q) => $q->where('existenciasFisicas', '>', 0)
+                ->orWhereHas('formato', fn (Builder $f) => $f->where('permiteDigital', true)))
+            ->orderByDesc('libroId')->limit(80)->get()
+            ->unique(fn (Libro $libro) => $libro->saga ?: $libro->titulo)->values();
+
+        $destacado = $licencia?->libro ?? $recientes->first();
+
+        return [
+            'destacado' => $destacado,
+            'licencia' => $licencia,
+            'novedades' => $recientes->reject(fn (Libro $libro) => $libro->libroId === $destacado?->libroId)->take(3),
+        ];
     }
 
     public function show(Request $request, int $libro): View
