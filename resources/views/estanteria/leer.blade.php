@@ -36,9 +36,14 @@
                         <span data-icono-reducir hidden><x-heroicon-o-arrows-pointing-in class="size-5" aria-hidden="true" /></span>
                         <span class="sr-only">Pantalla completa</span>
                     </button>
+                    <button type="button" data-ocultar title="Ocultar las barras (H)" class="lector-boton"><x-heroicon-o-eye-slash class="size-5" aria-hidden="true" /><span class="sr-only">Ocultar las barras de arriba y abajo</span></button>
                 </div>
             @endif
         </header>
+
+        @if ($hayArchivo)
+            <button type="button" data-mostrar-barras title="Mostrar las barras (H)" class="lector-boton lector-mostrar"><x-heroicon-o-eye class="size-5" aria-hidden="true" /><span class="sr-only">Mostrar las barras</span></button>
+        @endif
 
         <main class="lector-area" data-area tabindex="-1">
             @if ($hayArchivo)
@@ -65,7 +70,7 @@
                         <p class="text-center text-sm"><span data-contador aria-live="polite" class="font-semibold tabular-nums"></span><span data-porciento class="lector-suave ml-2 tabular-nums"></span><span data-guardado role="status" class="lector-suave block text-xs"></span></p>
                         <button type="button" data-siguiente class="boton-primario"><span class="sr-only sm:not-sr-only">Siguiente</span><x-heroicon-o-chevron-right class="size-5" aria-hidden="true" /></button>
                     </div>
-                    <p class="lector-suave mt-1 hidden text-center text-xs lg:block">Teclado: ← → pasan la página · + − cambian el tamaño · V lectura vertical · F pantalla completa · Esc vuelve a la ficha</p>
+                    <p class="lector-suave mt-1 hidden text-center text-xs lg:block">Teclado: ← → pasan la página · + − cambian el tamaño · V lectura vertical · F pantalla completa · H oculta las barras · Esc vuelve a la ficha</p>
                 </div>
             </footer>
         @endif

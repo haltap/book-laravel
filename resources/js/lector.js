@@ -259,6 +259,13 @@ async function lector(raiz) {
         });
     }, { passive: true });
 
+    function barras(ocultas) {
+        raiz.classList.toggle('sin-barras', ocultas);
+        // El foco pasa al botón que deshace el cambio, para no perderse con el teclado.
+        $(ocultas ? 'mostrar-barras' : 'ocultar').focus({ preventScroll: true });
+        redibujar(); // cambia el alto disponible
+    }
+
     function pantalla() {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen().catch(() => { $('guardado').textContent = 'El navegador no permitió la pantalla completa'; });
@@ -301,6 +308,8 @@ async function lector(raiz) {
         acercar(0);
     });
     $('vertical').addEventListener('click', () => modo(!vertical));
+    $('ocultar').addEventListener('click', () => barras(true));
+    $('mostrar-barras').addEventListener('click', () => barras(false));
     if (document.fullscreenEnabled) {
         $('pantalla').hidden = false;
         $('pantalla').addEventListener('click', pantalla);
@@ -335,7 +344,13 @@ async function lector(raiz) {
         if (event.key === '+' || event.key === '=') acercar(0.2);
         if (event.key === '-') acercar(-0.2);
         // Escape vuelve a la ficha del título (el avance ya se guarda al salir).
-        if (event.key === 'Escape' && !document.fullscreenElement) $('volver').click();
+        const ocultas = raiz.classList.contains('sin-barras');
+        if (event.key.toLowerCase() === 'h') barras(!ocultas);
+        // Con las barras ocultas, Esc las devuelve en lugar de salir del libro.
+        if (event.key === 'Escape' && !document.fullscreenElement) {
+            if (ocultas) barras(false);
+            else $('volver').click();
+        }
     });
     let redimension;
     window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(redibujar, 200); });
