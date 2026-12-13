@@ -27,7 +27,7 @@
         @foreach ([
             ['Comprar libros impresos', 'Con entrega en su dirección y pago con tarjeta o en efectivo.'],
             ['Leer ediciones digitales', 'Quedan en su biblioteca y la lectura sigue donde la dejó.'],
-            ['Guardar y esperar libros', 'Marque favoritos y reciba un correo cuando vuelva uno agotado.'],
+            ['Favoritos y lista de deseados', 'Marque sus favoritos y reciba un correo cuando vuelva un libro agotado que desea.'],
         ] as [$titulo, $detalle])
             <tr>
                 <td width="18" valign="top" style="padding:4px 0;color:#A7C957;font-size:18px;line-height:1.2">&#9679;</td>

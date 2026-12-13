@@ -73,31 +73,37 @@
         @endif
     </section>
 
-    <section class="mt-10" aria-labelledby="t-guardados">
-        <h2 id="t-guardados" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-heart class="size-5 text-bosque-600" aria-hidden="true" />Favoritos y lista de espera</h2>
-        @if ($guardados->isEmpty())
-            <p class="tarjeta mt-3 p-4 text-sm text-stone-600">No ha guardado libros. Use «Guardar en favoritos» en la ficha de un libro.</p>
-        @else
-            <ul class="estante mt-4">
-                @foreach ($guardados as $guardado)
-                    <li class="libro-estante group">
-                        <div class="relative">
-                            <a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless tabindex="-1" aria-hidden="true"><x-portada :libro="$guardado->libro" /></a>
-                            <span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">{{ $guardado->tipo->nombre }}</span>
-                        </div>
-                        <h3 class="mt-3 text-sm font-semibold leading-snug"><a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
-                        <p class="text-xs text-stone-600">{{ $guardado->libro->textoExistencias }}</p>
-                        <form method="POST" action="{{ route('estanteria.quitar', $guardado->seguimientoLibroId) }}" class="mt-2"
-                              data-confirmar="¿Quitar «{{ $guardado->libro->titulo }}» de su estantería?" data-confirmar-boton="Sí, quitar" data-confirmar-tono="peligro">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="boton-secundario w-full">Quitar<span class="sr-only"> {{ $guardado->libro->titulo }}</span></button>
-                        </form>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
+    @foreach ([
+        ['favoritos', 'FAVORITO', 'heart', 'Favoritos', 'Aún no tiene favoritos. Pulse el corazón de un libro.'],
+        ['deseados', 'EN_ESPERA', 'bell', 'Lista de deseados', 'Aquí van los libros agotados que quiere: le enviamos un correo cuando vuelvan.'],
+    ] as [$clave, $codigo, $icono, $titulo, $vacio])
+        @php $grupo = $guardados->filter(fn ($g) => $g->tipo->codigo === $codigo); @endphp
+        <section class="mt-10 scroll-mt-24" aria-labelledby="t-{{ $clave }}">
+            <h2 id="t-{{ $clave }}" class="flex items-center gap-2 text-xl font-semibold"><x-dynamic-component :component="'heroicon-o-'.$icono" class="size-5 text-bosque-600" aria-hidden="true" />{{ $titulo }}</h2>
+            @if ($grupo->isEmpty())
+                <p class="tarjeta mt-3 p-4 text-sm text-stone-600">{{ $vacio }}</p>
+            @else
+                <ul class="estante mt-4">
+                    @foreach ($grupo as $guardado)
+                        <li class="libro-estante group">
+                            <div class="relative">
+                                <a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless tabindex="-1" aria-hidden="true"><x-portada :libro="$guardado->libro" /></a>
+                                @if ($codigo === 'EN_ESPERA' && $guardado->libro->existenciasFisicas > 0)<span class="insignia absolute left-1 top-1 bg-bosque-700 text-white">¡Ya hay!</span>@endif
+                            </div>
+                            <h3 class="mt-3 text-sm font-semibold leading-snug"><a @unless ($guardado->libro->trashed()) href="{{ route('tienda.show', $guardado->libroId) }}" @endunless class="hover:underline">{{ $guardado->libro->titulo }}</a></h3>
+                            <p class="text-xs text-stone-600">{{ $guardado->libro->textoExistencias }}</p>
+                            <form method="POST" action="{{ route('estanteria.quitar', $guardado->seguimientoLibroId) }}" class="mt-2"
+                                  data-confirmar="¿Quitar «{{ $guardado->libro->titulo }}» de {{ $codigo === 'FAVORITO' ? 'sus favoritos' : 'su lista de deseados' }}?" data-confirmar-boton="Sí, quitar" data-confirmar-tono="peligro">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="boton-secundario w-full">Quitar<span class="sr-only"> {{ $guardado->libro->titulo }}</span></button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endforeach
 
     <section class="mt-10" aria-labelledby="t-facturas">
         <h2 id="t-facturas" class="flex items-center gap-2 text-xl font-semibold"><x-heroicon-o-document-text class="size-5 text-bosque-600" aria-hidden="true" />Mis facturas</h2>

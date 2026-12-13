@@ -16,7 +16,7 @@
         ['facturas.index', 'Facturación', 'document-text', $con(\App\Models\Factura::class, 'estado', EstadoFactura::EMITIDA), 'por cobrar'],
         ['reposiciones.index', 'Reposición', 'truck', $con(\App\Models\ReposicionInventario::class, 'estado', EstadoReposicion::BORRADOR), 'entradas por confirmar'],
         ['licencias.index', 'Licencias', 'key', $con(\App\Models\LicenciaLectura::class, 'estado', EstadoLicencia::ACTIVA), 'activas'],
-        ['seguimientos.index', 'Favoritos y espera', 'heart', $con(\App\Models\SeguimientoLibro::class, 'tipo', TipoSeguimiento::EN_ESPERA), 'en lista de espera'],
+        ['seguimientos.index', 'Favoritos y deseados', 'heart', $con(\App\Models\SeguimientoLibro::class, 'tipo', TipoSeguimiento::EN_ESPERA), 'en lista de deseados'],
     ];
     $catalogos = [
         ['libros', 'Libros', 'book-open', \App\Models\Libro::count()],

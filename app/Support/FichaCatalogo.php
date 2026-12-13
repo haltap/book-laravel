@@ -185,7 +185,7 @@ final class FichaCatalogo
             ['Pedidos', $c->ordenes()->count(), 'shopping-bag', $ultima ? 'Último '.$this->hace($ultima) : 'Sin pedidos todavía'],
             ['Libros digitales', $c->licencias()->count(), 'device-tablet', $this->plural($empezados, 'empezado', 'empezados')],
             ['Total pagado', self::lempiras($total), 'banknotes', $facturas ? 'Ticket promedio: '.self::lempiras($total / $facturas) : 'Sin facturas pagadas'],
-            ['Guardados', $c->seguimientos()->count(), 'heart', $espera.' en lista de espera'],
+            ['Guardados', $c->seguimientos()->count(), 'heart', $espera.' en lista de deseados'],
         ];
     }
 
@@ -220,7 +220,7 @@ final class FichaCatalogo
         if ($l->formato->permiteFisico) {
             $cifras[] = ['Entradas', $l->reposiciones()->count(), 'truck', $ultima ? 'Última '.$this->hace($ultima) : 'Sin reposiciones'];
         }
-        $cifras[] = ['Guardados', $l->seguimientos()->count(), 'heart', $l->formato->permiteFisico ? $espera.' en lista de espera' : 'Marcado como favorito'];
+        $cifras[] = ['Guardados', $l->seguimientos()->count(), 'heart', $l->formato->permiteFisico ? $espera.' en lista de deseados' : 'Marcado como favorito'];
 
         return $cifras;
     }

@@ -1,10 +1,10 @@
 @extends('correos.base')
 @section('asunto', 'Su libro ya está disponible')
-@section('previa', 'Su libro en espera volvió a nuestro inventario.')
+@section('previa', 'Un libro de su lista de deseados volvió a estar disponible.')
 @section('contenido')
     @php $libro = $seguimiento->libro; @endphp
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;margin:0 0 12px;color:#386641">Buenas noticias, {{ $seguimiento->cliente->nombreCompleto }}</h1>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 18px">El libro que esperaba volvió a nuestro inventario.</p>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 18px">Un libro de su lista de deseados volvió a estar disponible.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F7E8;border:1px solid #DCE8B4;border-radius:8px;margin:0 0 22px">
         <tr>
             @if ($rutaPortada)

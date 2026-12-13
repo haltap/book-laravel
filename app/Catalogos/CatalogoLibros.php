@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Las existencias solo se capturan al crear: después cambian con las órdenes y la
- * reposición de inventario (que además avisa a la lista de espera).
+ * reposición de inventario (que además avisa a la lista de deseados).
  */
 class CatalogoLibros extends Catalogo
 {

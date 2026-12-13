@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 
-/** Aviso al cliente en lista de espera: el libro físico volvió a estar disponible. */
+/** Aviso al cliente en lista de deseados: el libro físico volvió a estar disponible. */
 class LibroDisponibleMail extends Mailable
 {
     use Queueable, SerializesModels;

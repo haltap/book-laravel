@@ -6,8 +6,8 @@
     <x-iconos-navegador />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
-    {{-- Aplica el tema guardado (o el del sistema) antes del primer pintado: evita el destello blanco. --}}
-    <script>(function(){try{var t=localStorage.getItem('book-tema');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();</script>
+    {{-- Claro por defecto; el oscuro solo si la persona lo eligió. Se aplica antes del primer pintado. --}}
+    <script>(function(){try{if(localStorage.getItem('book-tema')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();</script>
     <title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -23,7 +23,7 @@
                 ['ruta' => 'reportes.index', 'icono' => 'chart-bar', 'patron' => 'reportes.*', 'texto' => 'Reportes'],
                 ['ruta' => 'reposiciones.index', 'icono' => 'truck', 'patron' => 'reposiciones.*', 'texto' => 'Reposición'],
                 ['ruta' => 'licencias.index', 'icono' => 'key', 'patron' => 'licencias.*', 'texto' => 'Licencias'],
-                ['ruta' => 'seguimientos.index', 'icono' => 'heart', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y espera'],
+                ['ruta' => 'seguimientos.index', 'icono' => 'heart', 'patron' => 'seguimientos.*', 'texto' => 'Favoritos y deseados'],
             ];
         @endphp
         @php
@@ -111,10 +111,12 @@
                 <div class="ml-auto flex items-center gap-1">
                     <x-selector-tema />
                     @auth
-                        <a href="{{ route('estanteria.index') }}#t-guardados" class="boton-icono relative" title="Favoritos y lista de espera" aria-label="Favoritos y lista de espera{{ $resumen['guardados'] ? ': '.$resumen['guardados'] : '' }}">
-                            <x-heroicon-o-heart class="size-6" aria-hidden="true" />
-                            @if ($resumen['guardados'] > 0)<span class="contador-nav absolute -right-0.5 -top-0.5" aria-hidden="true">{{ $resumen['guardados'] }}</span>@endif
-                        </a>
+                        @foreach ([['favoritos', 'heart', 'Favoritos'], ['deseados', 'bell', 'Lista de deseados']] as [$clave, $icono, $rotulo])
+                            <a href="{{ route('estanteria.index') }}#t-{{ $clave }}" class="boton-icono relative" title="{{ $rotulo }}" aria-label="{{ $rotulo }}{{ $resumen[$clave] ? ': '.$resumen[$clave] : '' }}">
+                                <x-dynamic-component :component="'heroicon-o-'.$icono" class="size-6" aria-hidden="true" />
+                                <span data-contador="{{ $clave }}" class="contador-nav absolute -right-0.5 -top-0.5" aria-hidden="true" @if ($resumen[$clave] === 0) hidden @endif>{{ $resumen[$clave] }}</span>
+                            </a>
+                        @endforeach
                         <a href="{{ route('perfil.edit') }}" @if (request()->routeIs('perfil.edit')) aria-current="page" @endif class="boton-icono max-md:hidden" title="Mi cuenta" aria-label="Mi cuenta">
                             @if ($usuario->foto)
                                 <img src="{{ route('perfil.foto') }}" alt="" width="32" height="32" class="size-8 shrink-0 rounded-full object-cover ring-2 ring-bosque-300">
@@ -172,6 +174,7 @@
 
         @yield('content')
     </main>
+    <p data-guardar-aviso role="status" aria-live="polite" class="aviso-flotante" hidden></p>
     <x-modal-confirmacion />
 </body>
 </html>

@@ -899,3 +899,27 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
 
 /* Lo oculto para lectores de pantalla no debe ensanchar la página desde una tabla con desplazamiento. */
 .tarjeta.overflow-x-auto { position: relative; }
+
+/* Favoritos y lista de deseados: marcado y latido al guardar. */
+.boton-guardar-icono { position: relative; display: grid; place-items: center; }
+.boton-guardar .marcado { display: none; color: var(--color-tierra-oscura); }
+.boton-guardar[aria-pressed="true"] { border-color: var(--color-tierra); font-weight: 700; }
+.boton-guardar[aria-pressed="true"] .marcado { display: block; }
+.boton-guardar[aria-pressed="true"] .sin-marcar { display: none; }
+.boton-guardar.latido .boton-guardar-icono { animation: latido .55s ease-out; }
+.boton-guardar.latido .boton-guardar-icono::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 999px;
+    border: 2px solid var(--color-tierra); animation: onda .55s ease-out forwards;
+}
+@keyframes latido { 30% { transform: scale(1.5); } 55% { transform: scale(.88); } 100% { transform: scale(1); } }
+@keyframes onda { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .boton-guardar.latido .boton-guardar-icono, .boton-guardar.latido .boton-guardar-icono::after { animation: none; }
+    .boton-guardar.latido .boton-guardar-icono::after { display: none; }
+}
+.aviso-flotante {
+    position: fixed; left: 50%; bottom: 1.25rem; z-index: 60; transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - 2rem); border-radius: .75rem; padding: .65rem 1rem;
+    background: #1f3a26; color: #fff; font-size: .875rem; box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+.aviso-flotante[hidden] { display: none; }

@@ -72,13 +72,13 @@ En cada paso, **✔** indica lo que debe ver.
 - [ ] Abra el enlace del correo **en la ventana B**.
 - [ ] Busque `faro` en el catálogo y abra la edición **física**.
 - [ ] **Guardar en favoritos**. ✔ Aparece en el icono del corazón y en Estantería.
-- [ ] **Avisarme cuando haya existencias**. ✔ Confirma que está en la lista de espera.
+- [ ] **Avisarme cuando haya existencias**. ✔ Confirma que está en la lista de deseados.
 
 ---
 
 ## Acto 3 · Reposición de inventario (ventana A)
 
-- [ ] **Favoritos y espera.** ✔ Están las dos solicitudes de su cliente.
+- [ ] **Favoritos y deseados.** ✔ Están las dos solicitudes de su cliente.
 - [ ] **Reposición** → entrada nueva:
 
 | Campo | Escriba |
@@ -114,7 +114,7 @@ En cada paso, **✔** indica lo que debe ver.
 - [ ] **Confirmar**. ✔ El libro baja de 10 a **8**.
 - [ ] **Emitir factura** con método **efectivo** y descuento `0`.
 - [ ] **Cobrar en efectivo** con `500`. ✔ Factura pagada y cambio de **L 40.00**.
-- [ ] En **Favoritos y espera**, ✔ las solicitudes de ese libro físico dicen que ya se compró.
+- [ ] En **Favoritos y deseados**, ✔ las solicitudes de ese libro físico dicen que ya se compró.
 - [ ] Vuelva a la orden: **Marcar enviada** y luego **Marcar entregada**.
 - [ ] Ventana B → **Pedidos**. ✔ El avance muestra «Entregada».
 

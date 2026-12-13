@@ -14,7 +14,7 @@
             @if ($codigo === EstadoReposicion::BORRADOR)
                 <a href="{{ route('reposiciones.edit', $entrada->reposicionInventarioId) }}" class="boton-secundario">Editar</a>
                 <form method="POST" action="{{ route('reposiciones.confirmar', $entrada->reposicionInventarioId) }}"
-                      data-confirmar="¿Confirmar la entrada? Se {{ $entrada->cantidadRecibida === 1 ? 'sumará 1 ejemplar' : 'sumarán '.$entrada->cantidadRecibida.' ejemplares' }} de «{{ $entrada->libro->titulo }}» y se avisará a la lista de espera.">
+                      data-confirmar="¿Confirmar la entrada? Se {{ $entrada->cantidadRecibida === 1 ? 'sumará 1 ejemplar' : 'sumarán '.$entrada->cantidadRecibida.' ejemplares' }} de «{{ $entrada->libro->titulo }}» y se avisará a la lista de deseados.">
                     @csrf
                     <button type="submit" class="boton-primario">Confirmar entrada</button>
                 </form>

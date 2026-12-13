@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Reglas de favoritos y lista de espera (web, API y reposición).
+ * Reglas de favoritos y lista de deseados (web, API y reposición).
  *
  * Un seguimiento por cliente, libro y tipo. FAVORITO admite cualquier libro;
  * EN_ESPERA solo libros físicos agotados. Nace PENDIENTE; pasa a NOTIFICADO
@@ -39,7 +39,7 @@ class SeguimientoService
 
             if ($seguimiento !== null && ! $seguimiento->trashed()) {
                 throw ValidationException::withMessages([
-                    'libroId' => 'El cliente ya tiene ese libro en '.($datos['tipo'] === TipoSeguimiento::FAVORITO ? 'favoritos.' : 'lista de espera.'),
+                    'libroId' => 'El cliente ya tiene ese libro en '.($datos['tipo'] === TipoSeguimiento::FAVORITO ? 'favoritos.' : 'lista de deseados.'),
                 ]);
             }
 
@@ -64,7 +64,7 @@ class SeguimientoService
     }
 
     /**
-     * Cambia el tipo (favorito <-> lista de espera); el aviso vuelve a PENDIENTE.
+     * Cambia el tipo (favorito <-> lista de deseados); el aviso vuelve a PENDIENTE.
      *
      * @param  array{tipo: string}  $datos
      */
@@ -93,13 +93,13 @@ class SeguimientoService
         });
     }
 
-    /** «Avisar ahora»: solo lista de espera PENDIENTE de un libro que ya tiene existencias. */
+    /** «Avisar ahora»: solo lista de deseados PENDIENTE de un libro que ya tiene existencias. */
     public function avisar(int $id): SeguimientoLibro
     {
         $seguimiento = DB::transaction(function () use ($id) {
             $seguimiento = SeguimientoLibro::with(['tipo', 'estadoNotificacion', 'libro', 'cliente'])->lockForUpdate()->findOrFail($id);
             if ($seguimiento->tipo->codigo !== TipoSeguimiento::EN_ESPERA || $seguimiento->estadoNotificacion->codigo !== EstadoNotificacion::PENDIENTE) {
-                throw ValidationException::withMessages(['estado' => 'Solo se avisa a una solicitud de lista de espera pendiente.']);
+                throw ValidationException::withMessages(['estado' => 'Solo se avisa a una solicitud de lista de deseados pendiente.']);
             }
             if ($seguimiento->libro->existenciasFisicas < 1) {
                 throw ValidationException::withMessages(['estado' => "«{$seguimiento->libro->titulo}» sigue agotado: se avisará al confirmar una reposición."]);
@@ -124,7 +124,7 @@ class SeguimientoService
     }
 
     /**
-     * Lista de espera PENDIENTE del libro, marcada como NOTIFICADO. Debe llamarse
+     * Lista de deseados PENDIENTE del libro, marcada como NOTIFICADO. Debe llamarse
      * dentro de la transacción que sumó las existencias; los correos se envían
      * después con enviarAvisos().
      */
@@ -175,7 +175,7 @@ class SeguimientoService
             throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» es solo digital: siempre está disponible, guárdelo como favorito."]);
         }
         if ($libro->existenciasFisicas > 0) {
-            throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» tiene {$libro->existenciasFisicas} ".($libro->existenciasFisicas === 1 ? 'ejemplar' : 'ejemplares').': no hace falta lista de espera.']);
+            throw ValidationException::withMessages(['tipo' => "«{$libro->titulo}» tiene {$libro->existenciasFisicas} ".($libro->existenciasFisicas === 1 ? 'ejemplar' : 'ejemplares').': no hace falta lista de deseados.']);
         }
     }
 

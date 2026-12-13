@@ -8,7 +8,7 @@
 @else
     <div class="tarjeta overflow-x-auto">
         <table class="min-w-full divide-y divide-stone-200 text-sm">
-            <caption class="sr-only">Favoritos y lista de espera</caption>
+            <caption class="sr-only">Favoritos y lista de deseados</caption>
             <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-stone-600">
                 <tr>
                     <th scope="col" class="px-4 py-3">Solicitud</th>

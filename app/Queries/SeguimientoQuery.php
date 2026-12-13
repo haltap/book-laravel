@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** Listado de favoritos y lista de espera compartido por la web y la API. */
+/** Listado de favoritos y lista de deseados compartido por la web y la API. */
 class SeguimientoQuery
 {
     /** Criterios de orden: clave => etiqueta (la pantalla y la validación leen estas claves). */
@@ -64,7 +64,7 @@ class SeguimientoQuery
     }
 
     /**
-     * Ranking de demanda de la lista de espera: por libro, clientes PENDIENTES y NOTIFICADOS, la
+     * Ranking de demanda de la lista de deseados: por libro, clientes PENDIENTES y NOTIFICADOS, la
      * solicitud más antigua y si ya hay una entrada de reposición en borrador.
      *
      * @return Collection<int, array{libro: Libro, pendientes: int, notificados: int, masAntigua: Carbon, reposicionId: ?int}>

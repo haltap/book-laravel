@@ -81,7 +81,7 @@ class ReposicionController extends Controller
         [$entrada, $avisados] = $this->servicio->confirmar($reposicion);
         $mensaje = "Entrada {$entrada->numeroEntrada} confirmada: «{$entrada->libro->titulo}» ahora tiene {$entrada->libro->existenciasFisicas} ".($entrada->libro->existenciasFisicas === 1 ? 'ejemplar.' : 'ejemplares.');
         if ($avisados > 0) {
-            $mensaje .= " Se avisó por correo a {$avisados} ".($avisados === 1 ? 'cliente' : 'clientes').' en lista de espera.';
+            $mensaje .= " Se avisó por correo a {$avisados} ".($avisados === 1 ? 'cliente' : 'clientes').' en lista de deseados.';
         }
 
         return redirect()->route('reposiciones.show', $entrada->reposicionInventarioId)->with('status', $mensaje);

@@ -30,6 +30,7 @@
     </div>
 @else
     <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+    @php $guardados = \App\Support\Guardados::de(auth()->user()); @endphp
         @foreach ($libros as $libro)
             @php
                 $hayFisico = $libro->formato->permiteFisico && $libro->existenciasFisicas > 0;
@@ -81,18 +82,10 @@
                             <a href="{{ route('estanteria.titulo', $licenciaId) }}" class="boton-primario">Leer ahora<span class="sr-only"> {{ $libro->titulo }}</span></a>
                         @endif
                         @if ($comprador)
-                            <form method="POST" action="{{ route('estanteria.guardar') }}">
-                                @csrf
-                                <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                                <input type="hidden" name="tipo" value="{{ $agotadoFisico && ! $rapida ? 'EN_ESPERA' : 'FAVORITO' }}">
-                                <button type="submit" class="boton-icono border border-stone-300">
-                                    @if ($agotadoFisico && ! $rapida)
-                                        <x-heroicon-o-bell class="size-5" aria-hidden="true" /><span class="sr-only">Avisarme cuando haya existencias de {{ $libro->titulo }}</span>
-                                    @else
-                                        <x-heroicon-o-heart class="size-5" aria-hidden="true" /><span class="sr-only">Guardar {{ $libro->titulo }} en favoritos</span>
-                                    @endif
-                                </button>
-                            </form>
+                            <x-boton-guardar :libro="$libro" compacto dinamico :activo="in_array($libro->libroId, $guardados['favoritos'])" />
+                            @if ($agotadoFisico)
+                                <x-boton-guardar :libro="$libro" tipo="EN_ESPERA" compacto dinamico :activo="in_array($libro->libroId, $guardados['deseados'])" />
+                            @endif
                         @endif
                         @if ($rapida && ! $usuario?->esAdmin())
                             <form method="POST" action="{{ route('carrito.agregar') }}" @if ($comprador) data-carrito @endif>

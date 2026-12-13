@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
-/** API de favoritos y lista de espera (Bearer de Sanctum). */
+/** API de favoritos y lista de deseados (Bearer de Sanctum). */
 class SeguimientoController extends Controller
 {
     public function __construct(private SeguimientoService $servicio) {}

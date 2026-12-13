@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * 16 entradas de inventario creadas con ReposicionService: confirmadas (suman
  * existencias), borradores y anuladas. «Centroamérica en el siglo XIX» queda
  * agotado con una entrada en borrador, lista para confirmarla en vivo y ver el
- * aviso a la lista de espera. Determinista.
+ * aviso a la lista de deseados. Determinista.
  */
 class ReposicionesSeeder extends Seeder
 {

@@ -17,7 +17,7 @@ use App\Support\Listado;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-/** Pantallas Blade de favoritos y lista de espera. */
+/** Pantallas Blade de favoritos y lista de deseados. */
 class SeguimientoController extends Controller
 {
     public function __construct(private SeguimientoService $servicio) {}
@@ -100,6 +100,6 @@ class SeguimientoController extends Controller
 
     private function destino(SeguimientoLibro $seguimiento): string
     {
-        return $seguimiento->tipo->codigo === TipoSeguimiento::FAVORITO ? 'favoritos' : 'la lista de espera';
+        return $seguimiento->tipo->codigo === TipoSeguimiento::FAVORITO ? 'favoritos' : 'la lista de deseados';
     }
 }

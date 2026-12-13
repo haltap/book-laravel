@@ -123,22 +123,16 @@
                         @endif
                     @endforelse
                 </div>
+                @php $guardados = \App\Support\Guardados::de(auth()->user()); @endphp
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <form method="POST" action="{{ route('estanteria.guardar') }}">
-                        @csrf
-                        <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                        <input type="hidden" name="tipo" value="FAVORITO">
-                        <button type="submit" class="boton-secundario"><x-heroicon-o-heart class="size-5" aria-hidden="true" />Guardar en favoritos</button>
-                    </form>
+                    <x-boton-guardar :libro="$libro" :dinamico="(bool) $comprador" :activo="in_array($libro->libroId, $guardados['favoritos'])" />
                     @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
-                        <form method="POST" action="{{ route('estanteria.guardar') }}">
-                            @csrf
-                            <input type="hidden" name="libroId" value="{{ $libro->libroId }}">
-                            <input type="hidden" name="tipo" value="EN_ESPERA">
-                            <button type="submit" class="boton-secundario"><x-heroicon-o-bell class="size-5" aria-hidden="true" />Avisarme cuando haya existencias</button>
-                        </form>
+                        <x-boton-guardar :libro="$libro" tipo="EN_ESPERA" :dinamico="(bool) $comprador" :activo="in_array($libro->libroId, $guardados['deseados'])" />
                     @endif
                 </div>
+                @if ($libro->formato->permiteFisico && $libro->existenciasFisicas === 0)
+                    <p class="mt-2 text-xs text-stone-600">Está agotado: añádalo a su lista de deseados y le enviaremos un correo cuando vuelva a haber existencias.</p>
+                @endif
                 @error('tipo')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
                 @error('libroId')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
                 @error('cantidad')<p role="alert" class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror

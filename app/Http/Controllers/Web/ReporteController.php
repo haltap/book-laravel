@@ -22,7 +22,7 @@ class ReporteController extends Controller
         'ventas' => ['titulo' => 'Reporte de ventas e ingresos', 'descripcion' => 'Ingresos por período, físico frente a digital, facturas y evolución mensual.', 'secciones' => ['ventas']],
         'libros' => ['titulo' => 'Libros y géneros más vendidos', 'descripcion' => 'Ranking de títulos y categorías con unidades e ingresos.', 'secciones' => ['libros']],
         'autores' => ['titulo' => 'Autores más vendidos y más leídos', 'descripcion' => 'Ventas por autor y avance de lectura digital.', 'secciones' => ['autores']],
-        'inventario' => ['titulo' => 'Inventario, agotados y lista de espera', 'descripcion' => 'Stock actual, agotados y la demanda para guiar compras a proveedores.', 'secciones' => ['inventario']],
+        'inventario' => ['titulo' => 'Inventario, agotados y lista de deseados', 'descripcion' => 'Stock actual, agotados y la demanda para guiar compras a proveedores.', 'secciones' => ['inventario']],
         'ejecutivo' => ['titulo' => 'Reporte ejecutivo completo', 'descripcion' => 'Los cuatro bloques anteriores consolidados en un solo documento.', 'secciones' => ['ventas', 'libros', 'autores', 'inventario']],
     ];
 

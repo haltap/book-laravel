@@ -8,6 +8,9 @@ import { iniciarBuscadores } from './buscador-opciones';
 import { iniciarCuenta } from './cuenta-formularios';
 import { iniciarFechas } from './fechas-calendario';
 import { iniciarRangos } from './rango-doble';
+import { iniciarGuardar } from './guardar';
+
+iniciarGuardar();
 
 document.querySelectorAll('form[data-list-form]').forEach(iniciarListado);
 document.querySelectorAll('[data-lineas]').forEach(iniciarLineas);
@@ -52,7 +55,7 @@ document.addEventListener('click', event => {
 // confirmación para no bloquear nada si el usuario la cancela.
 document.addEventListener('submit', event => {
     const form = event.target;
-    if (event.defaultPrevented || form.method !== 'post') return;
+    if (event.defaultPrevented || form.method !== 'post' || form.hasAttribute('data-guardar')) return;
     if (form.dataset.enviando) {
         event.preventDefault();
         return;

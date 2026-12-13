@@ -1,7 +1,7 @@
 # B.O.O.K. — Biblioteca Online de Obras y Kiosco Digital
 
 Sistema web de venta y facturación de libros físicos y digitales, reposición de inventario,
-lectura virtual protegida y lista de espera con aviso por correo. Proyecto final de ISC-305
+lectura virtual protegida y lista de deseados con aviso por correo. Proyecto final de ISC-305
 Programación Web (UNAH Campus Choluteca).
 
 ## Problema que resuelve
@@ -16,10 +16,10 @@ suele llevarse por separado y a mano:
 - **Clientes interesados:** avisar a quien espera un libro agotado cuando vuelve a haber ejemplares.
 
 B.O.O.K. reúne esos procesos: cada venta descuenta existencias, cada pago activa su licencia de
-lectura y cada reposición avisa a la lista de espera.
+lectura y cada reposición avisa a la lista de deseados.
 
 Los **cinco módulos** principales son: órdenes de venta, facturación, reposición de inventario,
-licencias de lectura, y favoritos y lista de espera. Los complementan los catálogos de libros,
+licencias de lectura, y favoritos y lista de deseados. Los complementan los catálogos de libros,
 categorías, autores, clientes y proveedores.
 
 ## Requisitos
@@ -72,7 +72,7 @@ Cada cliente con el correo confirmado ve solo lo suyo:
 
 - **Libros digitales** pagados, con lector protegido y avance de lectura.
 - **Facturas**, que puede imprimir o guardar como PDF desde el navegador.
-- **Favoritos y lista de espera:** se agregan desde la ficha del libro («Avisarme cuando haya
+- **Favoritos y lista de deseados:** se agregan desde la ficha del libro («Avisarme cuando haya
   existencias» aparece si está agotado).
 
 ### Cuenta del cliente
@@ -192,7 +192,7 @@ Facturas fiscales con ISV del 15 %.
   El impuesto y el total los calcula la base de datos; el descuento no puede superar el subtotal.
 - **Registrar pago** (EMITIDA → PAGADA): activa una licencia de lectura por cada libro digital
   (`LIC-00000001`; si el cliente ya la tuvo, se reactiva) y marca como comprados sus favoritos y
-  lista de espera de esos libros.
+  lista de deseados de esos libros.
 - **Anular** (EMITIDA o PAGADA → ANULADA): exige motivo, revoca las licencias, cancela la orden
   y devuelve las existencias.
 - **Corregir:** solo método de pago y RTN, y solo con la factura EMITIDA; los montos nunca se editan.
@@ -210,7 +210,7 @@ Entradas de ejemplares físicos recibidos de un proveedor.
   número `REP-00000001`; el costo total lo calcula la base de datos. Un mismo documento del
   proveedor no puede registrar dos veces el mismo libro.
 - **Confirmar** (BORRADOR → CONFIRMADA): suma las existencias del libro y envía un correo
-  («ya está disponible») a cada cliente en **lista de espera** de ese libro, que pasa a NOTIFICADO.
+  («ya está disponible») a cada cliente en **lista de deseados** de ese libro, que pasa a NOTIFICADO.
   Los correos salen después de guardar; si el servidor de correo falla, queda registrado en el log.
 - **Anular:** un borrador sin efecto; una entrada confirmada resta lo que sumó, salvo que esos
   ejemplares ya se hayan vendido.
@@ -241,12 +241,12 @@ Acceso de cada cliente a los libros digitales que compró. Una licencia por clie
   (aparece en «Nueva licencia»). El seeder genera un PDF de muestra por libro digital
   (`app/Support/PdfMuestra.php`).
 
-### 5. Favoritos y lista de espera (`/seguimientos`, `/api/seguimientos`)
+### 5. Favoritos y lista de deseados (`/seguimientos`, `/api/seguimientos`)
 
-Libros que cada cliente guarda (favorito) o espera (lista de espera). Una solicitud por cliente,
+Libros que cada cliente guarda (favorito) o espera (lista de deseados). Una solicitud por cliente,
 libro y tipo, numerada `SOL-00000001`.
 
-- **Favorito:** cualquier libro. **Lista de espera:** solo libros físicos agotados (422 si hay
+- **Favorito:** cualquier libro. **Lista de deseados:** solo libros físicos agotados (422 si hay
   existencias o si es solo digital).
 - **Aviso por correo:** al confirmar una reposición del libro, cada solicitud en espera PENDIENTE
   recibe «ya está disponible» y pasa a NOTIFICADO (`SeguimientoService`, usado también por la

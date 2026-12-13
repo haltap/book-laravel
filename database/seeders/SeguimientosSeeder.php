@@ -16,9 +16,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Favoritos y lista de espera creados con SeguimientoService:
+ * Favoritos y lista de deseados creados con SeguimientoService:
  *  - favoritos repartidos entre clientes (dos ya comprados: COMPRADO);
- *  - lista de espera de los libros físicos agotados;
+ *  - lista de deseados de los libros físicos agotados;
  *  - «Introducción a la ciberseguridad» se repone y se confirma aquí mismo, así
  *    sus clientes en espera quedan NOTIFICADO por el camino real (correo al log).
  * «Centroamérica en el siglo XIX» queda con clientes esperando y su reposición en
@@ -48,7 +48,7 @@ class SeguimientosSeeder extends Seeder
                     ->update(['estadoNotificacionId' => EstadoNotificacion::idDe(EstadoNotificacion::COMPRADO)]);
             });
 
-        // Lista de espera de los agotados, más clientes en los más pedidos.
+        // Lista de deseados de los agotados, más clientes en los más pedidos.
         $agotados = Libro::whereHas('formato', fn ($q) => $q->where('permiteFisico', true))
             ->where('existenciasFisicas', 0)->orderBy('libroId')->get();
         foreach ($agotados as $i => $libro) {
@@ -62,7 +62,7 @@ class SeguimientosSeeder extends Seeder
             }
         }
 
-        // Reposición confirmada: avisa a la lista de espera de ese libro.
+        // Reposición confirmada: avisa a la lista de deseados de ese libro.
         $repuesto = Libro::where('titulo', self::LIBRO_REPUESTO)->firstOrFail();
         $entrada = $reposiciones->crear([
             'proveedorId' => Proveedor::orderBy('proveedorId')->value('proveedorId'),

@@ -74,16 +74,15 @@ class EstanteriaTest extends TestCase
         $agotado = Libro::where('existenciasFisicas', 0)->whereHas('formato', fn ($q) => $q->where('permiteFisico', true))->firstOrFail();
         $datos = ['libroId' => $agotado->libroId, 'tipo' => 'EN_ESPERA'];
 
-        $this->get("/tienda/{$agotado->libroId}")->assertSee('Avisarme cuando haya existencias');
+        $this->get("/tienda/{$agotado->libroId}")->assertSee('Añadir a deseados');
         $this->post('/guardados', $datos)->assertRedirect('/login');
 
         $usuario = User::where('email', 'cliente@book.test')->firstOrFail();
         $this->actingAs($usuario)->post('/guardados', $datos)->assertSessionHasNoErrors();
         $this->post('/guardados', ['tipo' => 'FAVORITO'] + $datos)->assertSessionHasNoErrors();
-        $this->post('/guardados', $datos)->assertSessionHasErrors('libroId');
         $this->get('/mi-estanteria')->assertSee($agotado->titulo);
 
-        $guardado = SeguimientoLibro::where('clienteId', $usuario->clienteId)->firstOrFail();
+        $guardado = SeguimientoLibro::where('clienteId', $usuario->clienteId)->latest('seguimientoLibroId')->firstOrFail();
         $this->delete("/guardados/{$guardado->seguimientoLibroId}")->assertRedirect(route('estanteria.index'));
         $this->assertSoftDeleted($guardado);
     }

@@ -98,7 +98,7 @@ class PedidosEstanteriaTest extends TestCase
     public function test_la_barra_del_cliente_muestra_contadores_y_accesos(): void
     {
         $this->get('/mis-pedidos')->assertOk()
-            ->assertSee('Favoritos y lista de espera', false)->assertSee('data-menu-boton', false)->assertSee('aria-current="page"', false)
+            ->assertSee('#t-favoritos', false)->assertSee('#t-deseados', false)->assertSee('data-menu-boton', false)->assertSee('aria-current="page"', false)
             ->assertDontSee('por pagar</span></span>', false);
 
         $this->pedidoPendiente();

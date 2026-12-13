@@ -6,8 +6,8 @@
 
 @section('content')
 <div class="catalogo mx-auto max-w-6xl">
-    <x-form-cabecera :volver="\App\Support\Listado::url('seguimientos')" rotulo="Favoritos y lista de espera" :titulo="$editando ? 'Editar solicitud '.$seguimiento->codigoSolicitud : 'Nueva solicitud'" icono="heart">
-        Guarde un libro como favorito o anote al cliente en la lista de espera.
+    <x-form-cabecera :volver="\App\Support\Listado::url('seguimientos')" rotulo="Favoritos y lista de deseados" :titulo="$editando ? 'Editar solicitud '.$seguimiento->codigoSolicitud : 'Nueva solicitud'" icono="heart">
+        Guarde un libro como favorito o anote al cliente en la lista de deseados.
     </x-form-cabecera>
 
     @if ($errors->any())
@@ -51,11 +51,11 @@
                     </div>
                 @endif
             </x-form-seccion>
-            <x-form-seccion numero="2" titulo="Tipo de solicitud" ayuda="La lista de espera solo aplica a impresos agotados.">
+            <x-form-seccion numero="2" titulo="Tipo de solicitud" ayuda="La lista de deseados solo aplica a impresos agotados.">
                 <fieldset class="sm:col-span-2">
                     <legend class="etiqueta">Tipo de solicitud <span class="text-red-700">*</span></legend>
                     <div class="mt-1 flex flex-wrap gap-3">
-                        @foreach (['FAVORITO' => 'Favorito', 'EN_ESPERA' => 'Lista de espera (avisar por correo)'] as $codigo => $texto)
+                        @foreach (['FAVORITO' => 'Favorito', 'EN_ESPERA' => 'Lista de deseados (avisar por correo)'] as $codigo => $texto)
                             <label class="flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 px-3 py-2 text-sm has-checked:border-bosque-600 has-checked:bg-bosque-50">
                                 <input type="radio" name="tipo" value="{{ $codigo }}" @checked($tipoActual === $codigo) class="accent-bosque-700">
                                 {{ $texto }}
@@ -71,7 +71,7 @@
             <h2 id="t-lateral" class="flex items-center gap-2 font-semibold"><x-heroicon-o-light-bulb class="size-5 text-bosque-600" aria-hidden="true" />Cómo funciona</h2>
             <ul class="mt-3 space-y-2 text-stone-600">
                 <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>Favorito guarda cualquier libro.</span></li>
-                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>La lista de espera es para libros impresos agotados.</span></li>
+                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>La lista de deseados es para libros impresos agotados.</span></li>
                 <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>El aviso llega por correo al confirmar una reposición.</span></li>
             </ul>
             <div class="mt-4 grid gap-2">

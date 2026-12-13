@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
  * Reglas de las entradas de inventario (web y API).
  *
  *   BORRADOR   -> CONFIRMADA: suma las existencias físicas del libro y avisa por
- *                 correo a los clientes en lista de espera (EN_ESPERA, PENDIENTE).
+ *                 correo a los clientes en lista de deseados (EN_ESPERA, PENDIENTE).
  *   BORRADOR   -> ANULADA: sin efecto en existencias.
  *   CONFIRMADA -> ANULADA: resta lo que sumó, si todavía hay esas existencias.
  * Solo se edita un BORRADOR y solo se eliminan BORRADOR o ANULADA.
@@ -76,7 +76,7 @@ class ReposicionService
             $entrada->fechaConfirmacion = now();
             $entrada->save();
 
-            // Lista de espera pendiente de ese libro: se marca como notificada.
+            // Lista de deseados pendiente de ese libro: se marca como notificada.
             return $this->seguimientos->prepararAvisos($libro->libroId);
         });
 

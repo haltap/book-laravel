@@ -259,7 +259,7 @@
             </ul>
         </section>
         <section class="tarjeta p-4" aria-labelledby="t-es">
-            <h2 id="t-es" class="text-lg font-semibold">Más esperados en lista de espera</h2>
+            <h2 id="t-es" class="text-lg font-semibold">Más esperados en lista de deseados</h2>
             <ul class="mt-2 divide-y divide-stone-100 text-sm">
                 @forelse ($datos['esperados'] as $e)<li class="flex justify-between gap-2 py-1.5"><span class="font-medium">{{ $e['titulo'] }}</span><span class="text-stone-600">{{ $e['esperan'] }} esperan</span></li>@empty<li class="py-1.5 text-stone-600">Nadie en espera.</li>@endforelse
             </ul>

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
+use App\Support\ResumenNavegacion;
+use App\Models\Catalogos\EstadoNotificacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Licencia\AvanceLicenciaRequest;
 use App\Models\Catalogos\EstadoOrden;
@@ -163,17 +167,44 @@ class EstanteriaController extends Controller
         ]);
     }
 
-    public function guardar(Request $request): RedirectResponse
+    /** Marca o desmarca un libro como favorito o deseado. */
+    public function guardar(Request $request): RedirectResponse|JsonResponse
     {
         $datos = $request->validate([
             'libroId' => ['required', 'integer', Rule::exists('libros', 'libroId')->whereNull('fechaEliminacion')],
             'tipo' => ['required', Rule::in([TipoSeguimiento::FAVORITO, TipoSeguimiento::EN_ESPERA])],
         ]);
-        $this->seguimientos->crear($datos + ['clienteId' => $this->cliente($request)->clienteId]);
+        $clienteId = $this->cliente($request)->clienteId;
+        $favorito = $datos['tipo'] === TipoSeguimiento::FAVORITO;
+        $actual = SeguimientoLibro::with('estadoNotificacion')->where('clienteId', $clienteId)->where('libroId', $datos['libroId'])
+            ->where('tipoSeguimientoId', TipoSeguimiento::idDe($datos['tipo']))->first();
+        // Un deseado ya avisado se vuelve a activar en lugar de quitarse.
+        $quitar = $actual && ($favorito || $actual->estadoNotificacion->codigo === EstadoNotificacion::PENDIENTE);
 
-        return redirect()->route('tienda.show', $datos['libroId'])->with('status', $datos['tipo'] === TipoSeguimiento::FAVORITO
-            ? 'Guardado en sus favoritos.'
-            : 'Le avisaremos por correo cuando vuelva a haber existencias.');
+        // Juntas: si el alta se rechaza, lo anterior no se pierde.
+        DB::transaction(function () use ($actual, $quitar, $datos, $clienteId) {
+            if ($actual) {
+                $this->seguimientos->eliminar($actual->seguimientoLibroId);
+            }
+            if (! $quitar) {
+                $this->seguimientos->crear($datos + ['clienteId' => $clienteId]);
+            }
+        });
+
+        $mensaje = match (true) {
+            $quitar => $favorito ? 'Se quitó de sus favoritos.' : 'Se quitó de su lista de deseados.',
+            $favorito => 'Guardado en sus favoritos.',
+            default => 'Está en su lista de deseados: le avisaremos por correo cuando vuelva a haber existencias.',
+        };
+
+        if ($request->expectsJson()) {
+            $resumen = ResumenNavegacion::de($request->user()->fresh());
+
+            return response()->json(['guardado' => ! $quitar, 'mensaje' => $mensaje,
+                'favoritos' => $resumen['favoritos'], 'deseados' => $resumen['deseados']]);
+        }
+
+        return redirect()->route('tienda.show', $datos['libroId'])->with('status', $mensaje);
     }
 
     public function quitar(Request $request, int $guardado): RedirectResponse

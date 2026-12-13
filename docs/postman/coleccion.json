@@ -1080,7 +1080,7 @@
         },
         {
             "name": "Facturación",
-            "description": "Módulo 2. Facturas con ISV del 15 % calculado por la base de datos.\n\nEmitir: desde una orden CONFIRMADA sin factura vigente; copia cliente, RTN y libros y pasa la orden a FACTURADA. Número 000-001-01-########.\nEMITIDA → PAGADA: crea licencias de lectura de los libros digitales y marca como comprados los favoritos y la lista de espera del cliente.\nEMITIDA o PAGADA → ANULADA: exige motivo, revoca licencias, cancela la orden y devuelve existencias.\nLos montos no se editan; solo se corrigen método de pago y RTN mientras está EMITIDA. Solo se eliminan (borrado suave) facturas ANULADAS.\n\nmetodoPagoId: 1 = efectivo, 2 = tarjeta, 3 = transferencia.",
+            "description": "Módulo 2. Facturas con ISV del 15 % calculado por la base de datos.\n\nEmitir: desde una orden CONFIRMADA sin factura vigente; copia cliente, RTN y libros y pasa la orden a FACTURADA. Número 000-001-01-########.\nEMITIDA → PAGADA: crea licencias de lectura de los libros digitales y marca como comprados los favoritos y la lista de deseados del cliente.\nEMITIDA o PAGADA → ANULADA: exige motivo, revoca licencias, cancela la orden y devuelve existencias.\nLos montos no se editan; solo se corrigen método de pago y RTN mientras está EMITIDA. Solo se eliminan (borrado suave) facturas ANULADAS.\n\nmetodoPagoId: 1 = efectivo, 2 = tarjeta, 3 = transferencia.",
             "item": [
                 {
                     "name": "Listar facturas",
@@ -1880,7 +1880,7 @@
         },
         {
             "name": "Reposición de inventario",
-            "description": "Módulo 3. Entradas de ejemplares físicos recibidos de proveedores.\n\nBORRADOR → CONFIRMADA: suma las existencias del libro y envía un correo a los clientes en lista de espera (EN_ESPERA, PENDIENTE), que pasan a NOTIFICADO. clientesAvisados indica cuántos.\nBORRADOR → ANULADA sin efecto; CONFIRMADA → ANULADA resta lo sumado si todavía hay esas existencias.\nSolo se edita un BORRADOR; solo se eliminan (borrado suave) BORRADOR o ANULADA. costoTotal lo calcula la base de datos.\nEl mismo documento de un proveedor no puede registrar dos veces el mismo libro; los libros solo digitales no se reponen.",
+            "description": "Módulo 3. Entradas de ejemplares físicos recibidos de proveedores.\n\nBORRADOR → CONFIRMADA: suma las existencias del libro y envía un correo a los clientes en lista de deseados (EN_ESPERA, PENDIENTE), que pasan a NOTIFICADO. clientesAvisados indica cuántos.\nBORRADOR → ANULADA sin efecto; CONFIRMADA → ANULADA resta lo sumado si todavía hay esas existencias.\nSolo se edita un BORRADOR; solo se eliminan (borrado suave) BORRADOR o ANULADA. costoTotal lo calcula la base de datos.\nEl mismo documento de un proveedor no puede registrar dos veces el mismo libro; los libros solo digitales no se reponen.",
             "item": [
                 {
                     "name": "Listar entradas",
@@ -2406,7 +2406,7 @@
                                 "confirmar"
                             ]
                         },
-                        "description": "Suma las existencias y avisa por correo a la lista de espera del libro. 422 si no está en BORRADOR."
+                        "description": "Suma las existencias y avisa por correo a la lista de deseados del libro. 422 si no está en BORRADOR."
                     },
                     "response": [
                         {
@@ -3416,7 +3416,7 @@
             ]
         },
         {
-            "name": "Favoritos y lista de espera",
+            "name": "Favoritos y lista de deseados",
             "description": "Módulo 5. Libros que el cliente guarda (FAVORITO) o espera (EN_ESPERA).\n\nUna solicitud por cliente, libro y tipo (SOL-########); si se eliminó y se vuelve a agregar, se restaura con su mismo código. EN_ESPERA solo admite libros físicos agotados.\nEstado del aviso: PENDIENTE → NOTIFICADO al confirmar una reposición del libro (correo automático) o con «avisar» si ya hay existencias; COMPRADO cuando el cliente paga ese libro.\nEditar cambia el tipo y reinicia el aviso. Eliminar es borrado suave.",
             "item": [
                 {
@@ -3626,7 +3626,7 @@
                                 "seguimientos"
                             ]
                         },
-                        "description": "Agrega el libro a favoritos o a la lista de espera del cliente. 201 al crear; 422 si ya existe o si pide lista de espera de un libro con existencias o solo digital. El script guarda seguimientoLibroId.",
+                        "description": "Agrega el libro a favoritos o a la lista de deseados del cliente. 201 al crear; 422 si ya existe o si pide lista de deseados de un libro con existencias o solo digital. El script guarda seguimientoLibroId.",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"clienteId\": 1,\n    \"libroId\": 10,\n    \"tipo\": \"FAVORITO\"\n}"
@@ -3707,7 +3707,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"El cliente ya tiene ese libro en lista de espera.\",\n    \"errors\": {\n        \"libroId\": [\n            \"El cliente ya tiene ese libro en lista de espera.\"\n        ]\n    }\n}"
+                            "body": "{\n    \"message\": \"El cliente ya tiene ese libro en lista de deseados.\",\n    \"errors\": {\n        \"libroId\": [\n            \"El cliente ya tiene ese libro en lista de deseados.\"\n        ]\n    }\n}"
                         },
                         {
                             "name": "422 Libro con existencias",
@@ -3745,7 +3745,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"«El vampiro» tiene 6 ejemplares: no hace falta lista de espera.\",\n    \"errors\": {\n        \"tipo\": [\n            \"«El vampiro» tiene 6 ejemplares: no hace falta lista de espera.\"\n        ]\n    }\n}"
+                            "body": "{\n    \"message\": \"«El vampiro» tiene 6 ejemplares: no hace falta lista de deseados.\",\n    \"errors\": {\n        \"tipo\": [\n            \"«El vampiro» tiene 6 ejemplares: no hace falta lista de deseados.\"\n        ]\n    }\n}"
                         }
                     ],
                     "event": [
@@ -4032,7 +4032,7 @@
                                 "{{seguimientoLibroId}}"
                             ]
                         },
-                        "description": "Quita el libro de favoritos o de la lista de espera (borrado suave). 204 sin cuerpo."
+                        "description": "Quita el libro de favoritos o de la lista de deseados (borrado suave). 204 sin cuerpo."
                     },
                     "response": [
                         {

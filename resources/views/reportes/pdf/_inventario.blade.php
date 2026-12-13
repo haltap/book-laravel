@@ -23,9 +23,9 @@
     @endif
 @endforeach
 
-<h2>Demanda en lista de espera <small>qué reponer primero</small></h2>
+<h2>Demanda en lista de deseados <small>qué reponer primero</small></h2>
 @if ($espera->isEmpty())
-    <p class="vacio">No hay clientes en lista de espera.</p>
+    <p class="vacio">No hay clientes en lista de deseados.</p>
 @else
     <table class="datos">
         <tr><th class="centro" style="width:5%">#</th><th>Título</th><th class="der">Pendientes</th><th class="der">Notificados</th><th class="der">Existencias</th><th>Desde</th><th>Reposición</th></tr>

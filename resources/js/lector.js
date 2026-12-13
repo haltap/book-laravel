@@ -357,7 +357,7 @@ async function lector(raiz) {
     window.addEventListener('pagehide', guardar);
 
     // Sin elección propia en el lector, sigue el tema del sitio.
-    const sitio = localStorage.getItem('book-tema') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const sitio = localStorage.getItem('book-tema') ?? 'light';
     tema(localStorage.getItem('lector-tema') || (sitio === 'dark' ? 'oscuro' : 'claro'));
     ajuste(completa);
     $('zoom').textContent = `${Math.round(zoom * 100)} %`;

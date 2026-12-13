@@ -40,7 +40,7 @@ class ReposicionController extends Controller
         return new ReposicionResource($this->servicio->actualizar($reposicion, $request->validated()));
     }
 
-    /** POST /api/reposiciones/{id}/confirmar: suma existencias y avisa a la lista de espera. */
+    /** POST /api/reposiciones/{id}/confirmar: suma existencias y avisa a la lista de deseados. */
     public function confirmar(int $reposicion): ReposicionResource
     {
         [$entrada, $avisados] = $this->servicio->confirmar($reposicion);

@@ -8,7 +8,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Reportes en PDF (solo ADMIN) y panel de demanda de favoritos / lista de espera. */
+/** Reportes en PDF (solo ADMIN) y panel de demanda de favoritos / lista de deseados. */
 class ReportesPdfYDemandaTest extends TestCase
 {
     use RefreshDatabase;

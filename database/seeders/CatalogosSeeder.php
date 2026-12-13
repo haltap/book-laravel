@@ -79,7 +79,7 @@ class CatalogosSeeder extends Seeder
 
         $this->cargar(TipoSeguimiento::class, [
             ['FAVORITO', 'Favorito', 'Libro guardado por interés'],
-            ['EN_ESPERA', 'En espera de existencias', 'Avisar por correo cuando haya existencias'],
+            ['EN_ESPERA', 'Lista de deseados', 'Avisar por correo cuando haya existencias'],
         ]);
 
         $this->cargar(EstadoNotificacion::class, [

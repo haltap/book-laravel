@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Crear (cliente, libro y tipo) o editar (solo el tipo) un seguimiento. Que la
- * lista de espera sea de un libro físico agotado lo valida SeguimientoService.
+ * lista de deseados sea de un libro físico agotado lo valida SeguimientoService.
  */
 class GuardarSeguimientoRequest extends FormRequest
 {
