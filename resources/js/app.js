@@ -135,7 +135,7 @@ document.querySelectorAll('[data-depende-de]').forEach(grupo => {
     actualizar();
 });
 
-// «Generar» en el formulario de libros: pide al servidor el siguiente ISBN interno libre.
+// «Generar» (ISBN de un libro, código de proveedor): pide al servidor el siguiente valor libre.
 document.querySelectorAll('[data-generar]').forEach(boton => {
     const campo = document.getElementById(boton.dataset.generarDestino);
     const aviso = document.createElement('p');
@@ -148,11 +148,12 @@ document.querySelectorAll('[data-generar]').forEach(boton => {
             const respuesta = await fetch(boton.dataset.generar, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             if (!respuesta.ok) throw new Error();
             aviso.textContent = '';
-            campo.value = (await respuesta.json()).isbn;
+            const datos = await respuesta.json();
+            campo.value = datos.valor ?? datos.isbn;
             campo.dispatchEvent(new Event('input', { bubbles: true }));
             campo.focus();
         } catch {
-            aviso.textContent = 'No se pudo generar el ISBN. Intente de nuevo.';
+            aviso.textContent = 'No se pudo generar. Intente de nuevo.';
         } finally {
             boton.disabled = false;
         }

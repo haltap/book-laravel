@@ -1,6 +1,7 @@
 <?php
 
 use App\Catalogos\Catalogo;
+use App\Http\Controllers\Web\CodigoProveedorController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarritoController;
 use App\Http\Controllers\Web\CatalogoController;
@@ -114,6 +115,7 @@ Route::middleware(['auth', SoloAdmin::class, RecordarListado::class])->group(fun
     Route::get('/clientes/{cliente}/foto', FotoClienteController::class)->whereNumber('cliente')->name('clientes.foto');
 
     Route::get('/libros/isbn-nuevo', IsbnNuevoController::class)->name('libros.isbn-nuevo');
+    Route::get('/proveedores/codigo-nuevo', CodigoProveedorController::class)->name('proveedores.codigo-nuevo');
 
     // Catálogos de datos maestros: un controlador común, definido por app/Catalogos.
     foreach (array_keys(Catalogo::TODOS) as $c) {

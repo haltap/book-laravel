@@ -82,7 +82,8 @@ class CatalogoProveedores extends Catalogo
     public function campos(?Model $registro): array
     {
         return [
-            ['nombre' => 'codigo', 'etiqueta' => 'Código', 'tipo' => 'text', 'requerido' => true],
+            ['nombre' => 'codigo', 'etiqueta' => 'Código', 'tipo' => 'text', 'requerido' => true]
+                + ($registro ? [] : ['generar' => route('proveedores.codigo-nuevo'), 'ayuda' => 'Escríbalo o pulse «Generar» para usar el siguiente libre.']),
             ['nombre' => 'razonSocial', 'etiqueta' => 'Nombre o razón social', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'rtn', 'etiqueta' => 'RTN', 'tipo' => 'text', 'requerido' => true, 'ayuda' => '14 dígitos.'],
             ['nombre' => 'nombreContacto', 'etiqueta' => 'Persona de contacto', 'tipo' => 'text', 'max' => 150],

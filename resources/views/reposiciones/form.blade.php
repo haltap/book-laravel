@@ -42,7 +42,7 @@
             </x-form-seccion>
             <x-form-seccion numero="2" titulo="Libro recibido" ayuda="Solo aparecen los libros con edición impresa.">
                 <div class="sm:col-span-2">
-                    <label for="libroId" class="etiqueta">Libro (físico o híbrido) <span class="text-red-700">*</span></label>
+                    <label for="libroId" class="etiqueta">Libro <span class="text-red-700">*</span></label>
                     <select id="libroId" data-buscable="Buscar libro por título o ISBN…" name="libroId" required class="campo">
                         <option value="">Seleccione…</option>
                         @foreach ($libros as $libro)
