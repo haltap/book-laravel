@@ -409,6 +409,11 @@ button[aria-busy='true'] { cursor: progress; opacity: 0.7; }
 .lector-area { flex: 1; overflow: auto; padding: 0.75rem; }
 .lector-herramientas { order: 1; display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.25rem; }
 @media (min-width: 768px) { .lector-herramientas { order: 0; width: auto; } }
+@media (max-width: 639px) { .lector-herramientas { flex-wrap: wrap; } .lector-herramientas .lector-selector { flex: 1 0 100%; max-width: none; } }
+.lector-hoja { position: relative; margin: 0 auto 0.75rem; overflow: hidden; background: #fff; box-shadow: 0 10px 25px -10px rgb(0 0 0 / .35); }
+.lector-hoja canvas { display: block; }
+.lector[data-tema='oscuro'] .lector-hoja { filter: brightness(0.86) sepia(0.12); }
+.lector-area:focus { outline: none; }
 .lector-boton { display: inline-flex; min-width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.5rem; }
 .lector-volver { padding: 0 0.625rem; border: 1px solid var(--lector-borde); font-size: 0.875rem; font-weight: 600; }
 .lector-boton:hover { background: rgb(106 153 78 / 0.2); }

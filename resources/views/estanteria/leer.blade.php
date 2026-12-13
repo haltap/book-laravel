@@ -29,16 +29,23 @@
                     <button type="button" data-menos class="lector-boton"><x-heroicon-o-magnifying-glass-minus class="size-5" aria-hidden="true" /><span class="sr-only">Alejar (tecla menos)</span></button>
                     <span data-zoom class="min-w-12 text-center text-sm tabular-nums" aria-live="polite"></span>
                     <button type="button" data-mas class="lector-boton"><x-heroicon-o-magnifying-glass-plus class="size-5" aria-hidden="true" /><span class="sr-only">Acercar (tecla más)</span></button>
-                    <button type="button" data-ajuste aria-pressed="false" class="lector-boton"><x-heroicon-o-arrows-pointing-in class="size-5" aria-hidden="true" /><span class="sr-only">Ver la página completa</span></button>
+                    <button type="button" data-ajuste aria-pressed="false" title="Ver la página completa" class="lector-boton"><x-heroicon-o-document class="size-5" aria-hidden="true" /><span class="sr-only">Ver la página completa</span></button>
+                    <button type="button" data-vertical aria-pressed="false" title="Lectura vertical (V)" class="lector-boton"><x-heroicon-o-arrows-up-down class="size-5" aria-hidden="true" /><span class="sr-only">Lectura vertical, todas las páginas seguidas</span></button>
+                    <button type="button" data-pantalla aria-pressed="false" title="Pantalla completa (F)" class="lector-boton" hidden>
+                        <span data-icono-ampliar><x-heroicon-o-arrows-pointing-out class="size-5" aria-hidden="true" /></span>
+                        <span data-icono-reducir hidden><x-heroicon-o-arrows-pointing-in class="size-5" aria-hidden="true" /></span>
+                        <span class="sr-only">Pantalla completa</span>
+                    </button>
                 </div>
             @endif
         </header>
 
-        <main class="lector-area" data-area>
+        <main class="lector-area" data-area tabindex="-1">
             @if ($hayArchivo)
                 <p data-cargando role="status" class="py-16 text-center">Abriendo el libro…</p>
                 <p data-error hidden role="alert" class="py-16 text-center">No se pudo abrir el libro. Recargue la página.</p>
                 <canvas data-hoja role="img" class="mx-auto block rounded-sm bg-white shadow-xl"></canvas>
+                <div data-columna hidden></div>
                 <noscript>
                     <iframe src="{{ route('estanteria.archivo', $licencia->licenciaLecturaId) }}" title="{{ $licencia->libro->titulo }}" class="h-[80vh] w-full bg-white"></iframe>
                 </noscript>
@@ -58,7 +65,7 @@
                         <p class="text-center text-sm"><span data-contador aria-live="polite" class="font-semibold tabular-nums"></span><span data-porciento class="lector-suave ml-2 tabular-nums"></span><span data-guardado role="status" class="lector-suave block text-xs"></span></p>
                         <button type="button" data-siguiente class="boton-primario"><span class="sr-only sm:not-sr-only">Siguiente</span><x-heroicon-o-chevron-right class="size-5" aria-hidden="true" /></button>
                     </div>
-                    <p class="lector-suave mt-1 hidden text-center text-xs lg:block">Teclado: ← → pasan la página · + − cambian el tamaño · Inicio y Fin · Esc vuelve a la ficha</p>
+                    <p class="lector-suave mt-1 hidden text-center text-xs lg:block">Teclado: ← → pasan la página · + − cambian el tamaño · V lectura vertical · F pantalla completa · Esc vuelve a la ficha</p>
                 </div>
             </footer>
         @endif

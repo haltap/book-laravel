@@ -93,6 +93,11 @@ async function lector(raiz) {
     let espera;
     let pendiente = false;
     let completa = localStorage.getItem('lector-ajuste') === 'pagina';
+    let vertical = localStorage.getItem('lector-modo') === 'vertical';
+    const area = $('area');
+    const columna = $('columna');
+    const hojas = []; // lectura vertical: un hueco por página, que se dibuja al acercarse
+    let observador;
     const deslizador = $('deslizador');
     deslizador.max = doc.numPages;
 
@@ -111,23 +116,83 @@ async function lector(raiz) {
             .catch(() => { $('guardado').textContent = 'Sin conexión: el avance no se guardó'; });
     }
 
+    /** Ancho en pantalla de una página según el espacio, el ajuste y el zoom. */
+    function anchoPara(pagina) {
+        let ancho = Math.min(760, area.clientWidth - 24);
+        if (completa) {
+            // La página entera cabe en el alto disponible: no hace falta desplazarse.
+            const hoja = pagina.getViewport({ scale: 1 });
+            ancho = Math.min(ancho, (area.clientHeight - 24) * (hoja.width / hoja.height));
+        }
+        return Math.max(160, ancho) * zoom;
+    }
+
     async function mostrar() {
         const actual = ++turno;
         tarea?.cancel();
         const pagina = await doc.getPage(numero);
         if (actual !== turno) return;
-        let ancho = Math.min(760, $('area').clientWidth - 24);
-        if (completa) {
-            // La página entera cabe en el alto disponible: no hace falta desplazarse.
-            const hoja = pagina.getViewport({ scale: 1 });
-            ancho = Math.min(ancho, ($('area').clientHeight - 24) * (hoja.width / hoja.height));
-        }
-        tarea = dibujar(pagina, canvas, Math.max(160, ancho) * zoom);
+        tarea = dibujar(pagina, canvas, anchoPara(pagina));
         tarea.promise.catch(() => {}); // se cancela al pasar de página deprisa
     }
 
-    function ir(destino) {
-        numero = Math.min(doc.numPages, Math.max(1, destino));
+    function soltar(hoja) {
+        hoja.tarea?.cancel();
+        hoja.dibujada = false;
+        const lienzo = hoja.caja.firstElementChild;
+        if (lienzo) lienzo.width = lienzo.height = 0; // libera la memoria de las páginas lejanas
+        hoja.caja.replaceChildren();
+    }
+
+    async function pintar(hoja, n) {
+        if (hoja.dibujada) return;
+        hoja.dibujada = true;
+        const pagina = await doc.getPage(n);
+        if (!hoja.dibujada) return;
+        const lienzo = document.createElement('canvas');
+        lienzo.setAttribute('role', 'img');
+        lienzo.setAttribute('aria-label', `Página ${n} de ${doc.numPages}`);
+        const tareaHoja = dibujar(pagina, lienzo, anchoPara(pagina));
+        hoja.tarea = tareaHoja;
+        hoja.caja.style.width = lienzo.style.width;
+        const vista = pagina.getViewport({ scale: 1 });
+        hoja.caja.style.aspectRatio = `${vista.width} / ${vista.height}`;
+        hoja.caja.replaceChildren(lienzo);
+        tareaHoja.promise.catch(() => {});
+    }
+
+    async function armarColumna() {
+        observador?.disconnect();
+        hojas.forEach(soltar);
+        const primera = await doc.getPage(1);
+        const vista = primera.getViewport({ scale: 1 });
+        const ancho = anchoPara(primera);
+        if (!hojas.length) {
+            for (let n = 1; n <= doc.numPages; n++) {
+                const caja = document.createElement('div');
+                caja.className = 'lector-hoja';
+                caja.dataset.n = n;
+                columna.append(caja);
+                hojas.push({ caja, dibujada: false });
+            }
+        }
+        hojas.forEach(({ caja }) => {
+            caja.style.width = `${ancho}px`;
+            caja.style.aspectRatio = `${vista.width} / ${vista.height}`;
+        });
+        observador = new IntersectionObserver((entradas) => entradas.forEach(({ isIntersecting, target }) => {
+            const n = Number(target.dataset.n);
+            if (isIntersecting) pintar(hojas[n - 1], n);
+            else soltar(hojas[n - 1]);
+        }), { root: area, rootMargin: '900px 0px' });
+        hojas.forEach(({ caja }) => observador.observe(caja));
+        desplazar();
+    }
+
+    const desplazar = () => { area.scrollTop = hojas[numero - 1] ? hojas[numero - 1].caja.offsetTop - columna.offsetTop : 0; };
+
+    /** Controles, avance y guardado de la página actual (sin moverla). */
+    function actualizar() {
         const parte = [...secciones].reverse().find((p) => p.inicio <= numero);
         selector.value = parte.inicio;
         $('parte').textContent = parte.titulo;
@@ -141,18 +206,69 @@ async function lector(raiz) {
         $('anterior').disabled = numero === 1;
         $('siguiente').disabled = numero === doc.numPages;
         history.replaceState(null, '', `?pagina=${numero}`);
-        $('area').scrollTo(0, 0);
-        mostrar();
         pendiente = true;
         clearTimeout(espera);
         espera = setTimeout(guardar, 800);
+    }
+
+    function ir(destino) {
+        numero = Math.min(doc.numPages, Math.max(1, destino));
+        actualizar();
+        if (vertical) {
+            desplazar();
+        } else {
+            area.scrollTo(0, 0);
+            mostrar();
+        }
+    }
+
+    const redibujar = () => (vertical ? armarColumna() : mostrar());
+
+    function modo(valor) {
+        vertical = valor;
+        localStorage.setItem('lector-modo', valor ? 'vertical' : 'pagina');
+        $('vertical').setAttribute('aria-pressed', String(valor));
+        canvas.hidden = valor;
+        columna.hidden = !valor;
+        if (!valor) {
+            observador?.disconnect();
+            hojas.forEach(soltar);
+        }
+        redibujar();
+    }
+
+    // En lectura vertical, la página actual es la que cruza la mitad de la pantalla.
+    let cuadro;
+    area.addEventListener('scroll', () => {
+        if (!vertical || cuadro) return;
+        cuadro = requestAnimationFrame(() => {
+            cuadro = null;
+            const medio = area.getBoundingClientRect().top + area.clientHeight / 2;
+            const alFinal = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+            let vista = alFinal ? doc.numPages : 1;
+            if (!alFinal) {
+                for (const { caja } of hojas) {
+                    if (caja.getBoundingClientRect().top > medio) break;
+                    vista = Number(caja.dataset.n);
+                }
+            }
+            if (vista !== numero) {
+                numero = vista;
+                actualizar();
+            }
+        });
+    }, { passive: true });
+
+    function pantalla() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => { $('guardado').textContent = 'El navegador no permitió la pantalla completa'; });
     }
 
     function acercar(paso) {
         zoom = Math.min(2.4, Math.max(0.6, Math.round((zoom + paso) * 10) / 10));
         localStorage.setItem('lector-zoom', zoom);
         $('zoom').textContent = `${Math.round(zoom * 100)} %`;
-        mostrar();
+        redibujar();
     }
 
     function ajuste(valor) {
@@ -178,7 +294,23 @@ async function lector(raiz) {
         localStorage.setItem('lector-tema', nombre);
         tema(nombre);
     });
-    $('ajuste').addEventListener('click', () => { ajuste(!completa); mostrar(); });
+    $('ajuste').addEventListener('click', () => {
+        ajuste(!completa);
+        // «Página completa» parte del 100 %: con otro zoom la página no cabría.
+        if (completa) zoom = 1;
+        acercar(0);
+    });
+    $('vertical').addEventListener('click', () => modo(!vertical));
+    if (document.fullscreenEnabled) {
+        $('pantalla').hidden = false;
+        $('pantalla').addEventListener('click', pantalla);
+        document.addEventListener('fullscreenchange', () => {
+            const activa = Boolean(document.fullscreenElement);
+            $('pantalla').setAttribute('aria-pressed', String(activa));
+            $('icono-ampliar').hidden = activa;
+            $('icono-reducir').hidden = !activa;
+        });
+    }
     deslizador.addEventListener('change', () => ir(Number(deslizador.value)));
     deslizador.addEventListener('input', () => { $('contador').textContent = `Página ${deslizador.value} de ${doc.numPages}`; });
 
@@ -186,24 +318,27 @@ async function lector(raiz) {
     let toque;
     $('area').addEventListener('touchstart', (e) => { toque = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
     $('area').addEventListener('touchend', (e) => {
-        if (!toque || $('area').scrollWidth > $('area').clientWidth) return;
+        if (vertical || !toque || $('area').scrollWidth > $('area').clientWidth) return;
         const dx = e.changedTouches[0].clientX - toque.clientX;
         const dy = e.changedTouches[0].clientY - toque.clientY;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) ir(numero + (dx < 0 ? 1 : -1));
     }, { passive: true });
     document.addEventListener('keydown', (event) => {
         if (event.target.matches('select, input') || event.ctrlKey || event.metaKey) return;
-        if (event.key === 'ArrowRight' || event.key === 'PageDown') ir(numero + 1);
-        if (event.key === 'ArrowLeft' || event.key === 'PageUp') ir(numero - 1);
+        // En vertical, AvPág y RePág desplazan como en cualquier documento.
+        if (event.key === 'ArrowRight' || (!vertical && event.key === 'PageDown')) ir(numero + 1);
+        if (event.key === 'ArrowLeft' || (!vertical && event.key === 'PageUp')) ir(numero - 1);
+        if (event.key.toLowerCase() === 'v') modo(!vertical);
+        if (event.key.toLowerCase() === 'f' && document.fullscreenEnabled) pantalla();
         if (event.key === 'Home') ir(1);
         if (event.key === 'End') ir(doc.numPages);
         if (event.key === '+' || event.key === '=') acercar(0.2);
         if (event.key === '-') acercar(-0.2);
         // Escape vuelve a la ficha del título (el avance ya se guarda al salir).
-        if (event.key === 'Escape') $('volver').click();
+        if (event.key === 'Escape' && !document.fullscreenElement) $('volver').click();
     });
     let redimension;
-    window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(mostrar, 200); });
+    window.addEventListener('resize', () => { clearTimeout(redimension); redimension = setTimeout(redibujar, 200); });
     window.addEventListener('pagehide', guardar);
 
     // Sin elección propia en el lector, sigue el tema del sitio.
@@ -212,7 +347,9 @@ async function lector(raiz) {
     ajuste(completa);
     $('zoom').textContent = `${Math.round(zoom * 100)} %`;
     $('cargando').remove();
-    ir(numero);
+    actualizar();
+    modo(vertical);
+    area.focus({ preventScroll: true });
 }
 
 for (const [selector, iniciar] of [['[data-ficha]', ficha], ['[data-lector]', lector]]) {
