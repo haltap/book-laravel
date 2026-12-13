@@ -8,11 +8,14 @@ use App\Models\Catalogos\EstadoRegistro;
 use App\Models\Factura;
 use App\Models\Cliente;
 use App\Models\SecuenciaDocumento;
+use App\Models\User;
 use App\Services\NumeracionService;
 use App\Support\Busqueda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CatalogoClientes extends Catalogo
 {
@@ -154,13 +157,13 @@ class CatalogoClientes extends Catalogo
             ['Clientes', Cliente::count(), 'users', 'Cuentas registradas'],
             ['Activos', Cliente::whereHas('estado', fn ($q) => $q->where('codigo', EstadoRegistro::ACTIVO))->count(), 'check-circle', 'Pueden comprar'],
             ['Con pedidos', Cliente::has('ordenes')->count(), 'shopping-bag', 'Han comprado o pedido'],
-            ['Retirados', Cliente::onlyTrashed()->count(), 'archive-box', 'Conservan sus libros digitales'],
+            ['Retirados', Cliente::onlyTrashed()->count(), 'archive-box', 'Quedan como historial'],
         ];
     }
 
     public function avisoRetiro(): string
     {
-        return 'Conserva sus facturas y libros digitales, pero no podrá hacer compras nuevas.';
+        return 'Se borra su cuenta de acceso: no podrá entrar ni leer sus libros, y el correo quedará libre. Sus facturas quedan como historial.';
     }
 
     public function consejos(): array
@@ -172,12 +175,40 @@ class CatalogoClientes extends Catalogo
         ];
     }
 
-    /** Sus favoritos y listas de espera salen con él: ya no habrá a quién avisar. */
+    /**
+     * Sus favoritos y listas de espera salen con él y su cuenta de acceso se borra, así que
+     * el correo queda libre para registrarse de cero. La ficha, los pedidos y las facturas
+     * permanecen como historial (borrado suave).
+     */
     public function eliminar(Model $registro): void
     {
         DB::transaction(function () use ($registro) {
             parent::eliminar($registro);
             $registro->seguimientos()->get()->each->delete();
+            $this->borrarCuentas($registro);
         });
+    }
+
+    /** Las cuentas de administrador nunca se tocan. */
+    private function borrarCuentas(Cliente $cliente): void
+    {
+        $cuentas = User::where(fn (Builder $q) => $q->where('clienteId', $cliente->clienteId)->orWhere('email', $cliente->correo))
+            ->get()->reject(fn (User $u) => $u->esAdmin());
+        if ($cuentas->isEmpty() && User::where('email', $cliente->correo)->exists()) {
+            return; // el correo es de un administrador: la ficha lo conserva
+        }
+
+        foreach ($cuentas as $cuenta) {
+            $cuenta->tokens()->delete();
+            DB::table('password_reset_tokens')->where('email', $cuenta->email)->delete();
+            if ($foto = $cuenta->foto) {
+                DB::afterCommit(fn () => Storage::disk('local')->delete($foto));
+            }
+            $cuenta->delete();
+        }
+
+        // El correo es único entre fichas: la retirada lo marca para que pueda volver a usarse.
+        $cliente->correo = Str::limit("retirado{$cliente->clienteId}.{$cliente->correo}", 150, '');
+        $cliente->save();
     }
 }
