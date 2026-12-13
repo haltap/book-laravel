@@ -5,6 +5,11 @@
 @section('title', "Factura {$factura->numeroFactura}")
 
 @section('content')
+    {{-- Las licencias de lectura son solo de lo digital; las existencias, solo de lo impreso. --}}
+    @php
+        $conDigital = $factura->detalles->contains(fn ($d) => $d->modalidad->codigo === \App\Models\Catalogos\ModalidadLibro::DIGITAL);
+        $conFisico = $factura->detalles->contains(fn ($d) => $d->modalidad->codigo === \App\Models\Catalogos\ModalidadLibro::FISICA);
+    @endphp
     @php $esEfectivo = $factura->metodoPago->codigo === 'EFECTIVO'; @endphp
     <nav class="text-sm text-stone-600"><a href="{{ \App\Support\Listado::url('facturas') }}" class="hover:underline">Facturación</a> /</nav>
     <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
@@ -16,7 +21,7 @@
                 <a href="{{ route('facturas.edit', $factura->facturaId) }}" class="boton-secundario">Corregir</a>
                 @unless ($esEfectivo)
                     <form method="POST" action="{{ route('facturas.pagar', $factura->facturaId) }}"
-                          data-confirmar="¿Registrar el pago de L {{ number_format($factura->total, 2) }}? Se activarán las licencias de los libros digitales.">
+                          data-confirmar="¿Registrar el pago de L {{ number_format($factura->total, 2) }}?{{ $conDigital ? ' Se activarán las licencias de los libros digitales.' : '' }}">
                         @csrf
                         <button type="submit" class="boton-primario">Registrar pago</button>
                     </form>
@@ -122,7 +127,7 @@
     @if (in_array($factura->estado->codigo, [EstadoFactura::EMITIDA, EstadoFactura::PAGADA], true))
         <section class="tarjeta mt-6 border-red-200 p-5">
             <h2 class="font-semibold text-red-800">Anular factura</h2>
-            <p class="mt-1 text-sm text-stone-600">La orden quedará cancelada, se devolverán las existencias y se revocarán las licencias de lectura.</p>
+            <p class="mt-1 text-sm text-stone-600">La orden quedará cancelada{{ $conFisico ? ', se devolverán las existencias' : '' }}{{ $conDigital ? ' y se revocarán las licencias de lectura' : '' }}.</p>
             <form method="POST" action="{{ route('facturas.anular', $factura->facturaId) }}" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start"
                   data-confirmar="¿Anular la factura {{ $factura->numeroFactura }}? Esta acción no se puede deshacer." novalidate>
                 @csrf
