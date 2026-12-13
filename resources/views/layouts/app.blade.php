@@ -81,7 +81,8 @@
             $enCarrito = $usuario ? app(\App\Services\CarritoService::class)->cantidad() : 0;
             $resumen = \App\Support\ResumenNavegacion::de($usuario);
             $secciones = [['tienda.index', 'tienda.*', 'Catálogo', 'book-open', 0, '']];
-            if ($usuario) {
+            // Sus secciones aparecen cuando confirma el correo; antes solo el catálogo.
+            if ($usuario?->hasVerifiedEmail()) {
                 $secciones[] = ['estanteria.biblioteca', ['estanteria.biblioteca', 'estanteria.titulo'], 'Biblioteca', 'building-library', 0, ''];
                 $secciones[] = ['pedidos.index', 'pedidos.*', 'Pedidos', 'clipboard-document-list', $resumen['porPagar'], 'por pagar'];
                 $secciones[] = ['estanteria.index', ['estanteria.index', 'estanteria.factura'], 'Estantería', 'bookmark', 0, ''];

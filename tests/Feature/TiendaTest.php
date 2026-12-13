@@ -170,6 +170,23 @@ class TiendaTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_sus_secciones_aparecen_en_el_menu_solo_con_el_correo_confirmado(): void
+    {
+        $enlaces = ['href="'.route('estanteria.biblioteca').'"', 'href="'.route('pedidos.index').'"', 'href="'.route('estanteria.index').'" '];
+        $usuario = User::factory()->cliente()->unverified()->create();
+
+        $pagina = $this->actingAs($usuario)->get('/')->assertOk()->assertSee('Catálogo');
+        foreach ($enlaces as $enlace) {
+            $pagina->assertDontSee($enlace, false);
+        }
+
+        $usuario->markEmailAsVerified();
+        $pagina = $this->actingAs($usuario->fresh())->get('/')->assertOk();
+        foreach ($enlaces as $enlace) {
+            $pagina->assertSee($enlace, false);
+        }
+    }
+
     public function test_confirmar_enlaza_la_ficha_que_ya_tenia_el_cliente(): void
     {
         $existente = Cliente::orderBy('clienteId')->firstOrFail();
