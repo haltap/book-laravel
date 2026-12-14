@@ -54,7 +54,10 @@ class CatalogoService
         $datos = Validator::make(
             $entrada,
             $catalogo->reglas($registro, $entrada), // algunos catálogos exigen según lo enviado
-            ['unique' => 'Ya existe un registro con ese valor en :attribute (puede ser uno eliminado).'],
+            [
+                'numeroTomo.unique' => 'Esa saga ya tiene ese tomo en este formato.',
+                'unique' => 'Ya existe un registro con ese valor en :attribute (puede ser uno eliminado).',
+            ],
             collect($catalogo->campos($registro))->mapWithKeys(fn ($c) => [$c['nombre'] => mb_strtolower($c['etiqueta'])])->all(),
         )->validate();
 

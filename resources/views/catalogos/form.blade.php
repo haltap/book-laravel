@@ -88,7 +88,11 @@
                               @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>{{ $valor }}</textarea>
                 @elseif ($tipo === 'file' && ($campo['vista'] ?? false))
                     {{-- Selector de imagen con vista previa inmediata, validación en el navegador y opción de quitar. --}}
-                    @php $actual = $registro && ! old($campo['quitar']) ? $catalogo->imagen($registro) : null; @endphp
+                    @php
+                        $pendiente = \App\Support\ArchivosPendientes::de($nombre);
+                        $actual = $pendiente ? \App\Support\ArchivosPendientes::vistaPrevia($pendiente)
+                            : ($registro && ! old($campo['quitar']) ? $catalogo->imagen($registro) : null);
+                    @endphp
                     <div data-vista class="mt-1 flex flex-wrap items-start gap-4">
                         <div class="relative grid aspect-[2/3] w-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-bosque-300 bg-bosque-100 text-center text-xs text-bosque-800">
                             <img data-vista-img alt="Vista previa de la imagen elegida" @if ($actual) src="{{ $actual }}" data-actual="1" @else hidden @endif class="size-full object-cover">
@@ -97,6 +101,10 @@
                         <div class="grid min-w-52 flex-1 gap-2">
                             <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] }}" class="campo" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                             <input type="hidden" name="{{ $campo['quitar'] }}" value="0" data-vista-quitar-valor>
+                            @if ($pendiente)
+                                <input type="hidden" name="{{ $nombre }}Pendiente" value="{{ $pendiente['clave'] }}">
+                                <p class="text-xs font-medium text-bosque-800">Se conservó «{{ $pendiente['nombre'] }}»: no necesita elegirla otra vez.</p>
+                            @endif
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" data-vista-quitar class="boton-secundario" @if (! $actual) hidden @endif><x-heroicon-o-trash class="size-4" aria-hidden="true" />Quitar imagen</button>
                             </div>
@@ -104,6 +112,10 @@
                         </div>
                     </div>
                 @elseif ($tipo === 'file')
+                    @if ($pendiente = \App\Support\ArchivosPendientes::de($nombre))
+                        <input type="hidden" name="{{ $nombre }}Pendiente" value="{{ $pendiente['clave'] }}">
+                        <p class="mb-1 text-sm font-medium text-bosque-800">Se conservó «{{ $pendiente['nombre'] }}»: no necesita elegirlo otra vez.</p>
+                    @endif
                     <input id="{{ $nombre }}" name="{{ $nombre }}" type="file" accept="{{ $campo['acepta'] ?? 'application/pdf' }}" class="campo" @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                 @elseif ($tipo !== 'checkbox')
                     @isset($campo['generar'])

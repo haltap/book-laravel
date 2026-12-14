@@ -193,7 +193,7 @@ class CatalogoLibros extends Catalogo
                 'opciones' => Libro::whereNotNull('saga')->distinct()->orderBy('saga')->pluck('saga', 'saga')->all(),
                 'ayuda' => 'Elija «No aplica» si es una obra independiente. Escriba en la barra para buscar.'],
             ['nombre' => 'sagaNueva', 'etiqueta' => '¿Es una saga nueva? Escriba su nombre', 'tipo' => 'text', 'max' => 120, 'ayuda' => 'Opcional. Reemplaza a la saga elegida arriba; use el mismo nombre en todos los tomos.'],
-            ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'requerido' => true, 'dependeDe' => ['saga', 'sagaNueva'], 'ayuda' => 'Posición dentro de la saga (1 a 99); no se repite en la misma saga.'],
+            ['nombre' => 'numeroTomo', 'etiqueta' => 'Número de tomo', 'tipo' => 'number', 'min' => 1, 'requerido' => true, 'dependeDe' => ['saga', 'sagaNueva'], 'ayuda' => 'Posición dentro de la saga (1 a 99). No se repite en la misma saga y formato: la edición impresa y la digital pueden usar el mismo número.'],
             ['nombre' => 'formatoLibroId', 'etiqueta' => 'Formato', 'tipo' => 'select', 'requerido' => true, 'opciones' => $formatos->pluck('nombre', 'formatoLibroId')->all(),
                 'ayuda' => 'Para ofrecer la edición impresa y la digital, registre cada una y vincúlelas más abajo.',
                 'formatos' => $formatos->mapWithKeys(fn (FormatoLibro $f) => [$f->formatoLibroId => ['fisico' => $f->permiteFisico, 'digital' => $f->permiteDigital]])->all()],
@@ -248,6 +248,14 @@ class CatalogoLibros extends Catalogo
             ->all();
     }
 
+    /** @return array<int, int> formatos que comparten soporte con este (un híbrido comparte con los dos). */
+    private function formatosQueChocan(FormatoLibro $formato): array
+    {
+        return FormatoLibro::all()
+            ->filter(fn (FormatoLibro $f) => ($f->permiteFisico && $formato->permiteFisico) || ($f->permiteDigital && $formato->permiteDigital))
+            ->pluck('formatoLibroId')->all();
+    }
+
     /** Lo físico pide existencias; lo digital, el archivo del libro; el híbrido, ambos. */
     public function reglas(?Model $registro, array $entrada = []): array
     {
@@ -266,7 +274,9 @@ class CatalogoLibros extends Catalogo
             'etiquetasNuevas' => ['nullable', 'string', 'max:200'],
             'saga' => ['nullable', 'string', 'max:120', 'required_with:numeroTomo'],
             'numeroTomo' => ['nullable', 'integer', 'between:1,99', 'required_with:saga',
-                Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', $entrada['saga'] ?? null))
+                // La edición impresa y la digital llevan su propia numeración: el tomo 1 puede existir en ambas.
+                Rule::unique('libros', 'numeroTomo')->where(fn ($q) => $q->where('saga', $entrada['saga'] ?? null)
+                    ->when($formato, fn ($w) => $w->whereIn('formatoLibroId', $this->formatosQueChocan($formato))))
                     ->ignore($registro?->getKey(), 'libroId')->whereNull('fechaEliminacion')],
             'formatoLibroId' => ['required', 'integer', Rule::in($this->formatosElegibles($registro)->pluck('formatoLibroId')->all())],
             'precioVenta' => ['required', 'numeric', 'min:0', 'max:999999.99'],

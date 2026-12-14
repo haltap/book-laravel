@@ -127,8 +127,14 @@ class TiendaController extends Controller
             return collect();
         }
 
-        return Libro::with(['formato', 'autores'])->where('saga', $libro->saga)
+        $tomos = Libro::with(['formato', 'autores'])->where('saga', $libro->saga)
             ->orderBy('numeroTomo', $descendente ? 'desc' : 'asc')->orderBy('titulo')->get();
+
+        // Un tomo con edición impresa y digital sale una sola vez: en el formato que se está viendo.
+        return $tomos->groupBy(fn (Libro $t) => $t->numeroTomo ?? "libro-{$t->libroId}")
+            ->map(fn (Collection $g) => $g->firstWhere('libroId', $libro->libroId)
+                ?? $g->firstWhere('formatoLibroId', $libro->formatoLibroId) ?? $g->first())
+            ->values();
     }
 
     /** Hasta 6 libros distintos al actual: primero del mismo autor, luego de la categoría y, si faltan, los más recientes. */
