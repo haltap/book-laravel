@@ -87,9 +87,14 @@ class CatalogoAutores extends Catalogo
         ];
     }
 
+    public function valor(Model $registro, string $campo): mixed
+    {
+        return $campo === 'fechaNacimiento' ? $registro->fechaNacimiento?->format('Y-m-d') : parent::valor($registro, $campo);
+    }
+
     public function columnas(Model $registro): array
     {
-        return ['Nombre' => $registro->nombreCompleto, 'Nacionalidad' => $registro->nacionalidad, 'Nacimiento' => $registro->anioNacimiento, 'Libros' => $registro->libros_count, 'Estado' => $registro->activo ? 'Activo' : 'Inactivo'];
+        return ['Nombre' => $registro->nombreCompleto, 'Nacionalidad' => $registro->nacionalidad, 'Nacimiento' => $registro->fechaNacimiento?->format('d/m/Y') ?? $registro->anioNacimiento, 'Libros' => $registro->libros_count, 'Estado' => $registro->activo ? 'Activo' : 'Inactivo'];
     }
 
     public function detalle(Model $registro): array
@@ -102,7 +107,8 @@ class CatalogoAutores extends Catalogo
         return [
             ['nombre' => 'nombreCompleto', 'etiqueta' => 'Nombre completo', 'tipo' => 'text', 'requerido' => true, 'max' => 150],
             ['nombre' => 'nacionalidad', 'etiqueta' => 'País o nacionalidad', 'tipo' => 'select', 'opciones' => Listas::opciones(Listas::PAISES, Autor::whereNotNull('nacionalidad')->distinct()->pluck('nacionalidad')->push($registro?->nacionalidad)), 'ayuda' => 'Opcional. Escriba en la barra para buscar en la lista.'],
-            ['nombre' => 'anioNacimiento', 'etiqueta' => 'Año de nacimiento', 'tipo' => 'number', 'min' => 1000, 'ayuda' => 'Opcional.'],
+            ['nombre' => 'fechaNacimiento', 'etiqueta' => 'Fecha de nacimiento', 'tipo' => 'date', 'desde' => '1000-01-01', 'hasta' => date('Y-m-d'),
+                'ayuda' => $registro?->anioNacimiento && ! $registro->fechaNacimiento ? 'Registrado solo el año: '.$registro->anioNacimiento.'. Elija la fecha completa si la conoce.' : 'Opcional.'],
             ['nombre' => 'biografia', 'etiqueta' => 'Biografía o reseña editorial', 'tipo' => 'textarea', 'filas' => 5, 'max' => 2000, 'ayuda' => 'Opcional. Máximo 2000 caracteres.'],
             ['nombre' => 'foto', 'etiqueta' => 'Retrato (JPG, PNG o WebP)', 'tipo' => 'file', 'vista' => true, 'quitar' => 'quitarFoto', 'acepta' => 'image/jpeg,image/png,image/webp', 'ayuda' => 'Opcional, hasta 5 MB.'],
             ['nombre' => 'activo', 'etiqueta' => 'Autor activo (aparece al registrar libros)', 'tipo' => 'checkbox', 'porDefecto' => true],
@@ -115,6 +121,7 @@ class CatalogoAutores extends Catalogo
             'nombreCompleto' => ['required', 'string', 'max:150', $this->unico('nombreCompleto', $registro)],
             'nacionalidad' => ['nullable', 'string', 'max:80'],
             'anioNacimiento' => ['nullable', 'integer', 'between:1000,'.date('Y')],
+            'fechaNacimiento' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:today'],
             'biografia' => ['nullable', 'string', 'max:2000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'quitarFoto' => ['nullable', 'boolean'],
@@ -126,7 +133,14 @@ class CatalogoAutores extends Catalogo
     {
         return DB::transaction(function () use ($registro, $datos) {
             $autor = $registro ?? new Autor;
+            $teniaFecha = $autor->fechaNacimiento !== null;
             $autor->fill($datos);
+            // El año acompaña a la fecha. Sin fecha, se conserva el año que ya se conocía.
+            if ($autor->fechaNacimiento) {
+                $autor->anioNacimiento = $autor->fechaNacimiento->year;
+            } elseif ($teniaFecha) {
+                $autor->anioNacimiento = null;
+            }
             $quitar = filter_var($datos['quitarFoto'] ?? false, FILTER_VALIDATE_BOOLEAN);
             if (($datos['foto'] ?? null) instanceof UploadedFile) {
                 $autor->rutaFoto && Storage::disk('local')->delete($autor->rutaFoto);

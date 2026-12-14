@@ -74,7 +74,8 @@ class CatalogoCategorias extends Catalogo
     public function campos(?Model $registro): array
     {
         return [
-            ['nombre' => 'codigo', 'etiqueta' => 'Código', 'tipo' => 'text', 'requerido' => true],
+            ['nombre' => 'codigo', 'etiqueta' => 'Código', 'tipo' => 'text', 'requerido' => true]
+                + ($registro ? [] : ['generar' => route('categorias.codigo-nuevo'), 'generarCon' => 'nombre', 'ayuda' => 'Escríbalo o pulse «Generar»; si ya puso el nombre, usa sus primeras letras.']),
             ['nombre' => 'nombre', 'etiqueta' => 'Nombre', 'tipo' => 'text', 'requerido' => true],
             ['nombre' => 'seccionTienda', 'etiqueta' => 'Sección o pasillo', 'tipo' => 'text'],
             $this->campoEstado(),

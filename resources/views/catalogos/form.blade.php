@@ -111,9 +111,10 @@
                     @endisset
                     <input id="{{ $nombre }}" name="{{ $nombre }}" type="{{ $tipo }}" value="{{ ($campo['bloqueado'] ?? false) ? $catalogo->valor($registro, $nombre) : $valor }}" @class(['campo', 'cursor-not-allowed bg-stone-100 text-stone-600' => $campo['bloqueado'] ?? false]) @if ($campo['bloqueado'] ?? false) readonly aria-readonly="true" @endif @isset($campo['max']) maxlength="{{ $campo['max'] }}" @endisset
                            @if ($tipo === 'number') min="{{ $campo['min'] ?? 0 }}" step="{{ $campo['paso'] ?? '1' }}" @endif
+                           @if ($tipo === 'date') min="{{ $campo['desde'] ?? '' }}" max="{{ $campo['hasta'] ?? '' }}" @endif
                            @if ($error) aria-invalid="true" aria-describedby="error-{{ $nombre }}" @endif>
                     @isset($campo['generar'])
-                            <button type="button" class="boton-secundario shrink-0" data-generar="{{ $campo['generar'] }}" data-generar-destino="{{ $nombre }}"><x-heroicon-o-sparkles class="size-4" aria-hidden="true" />Generar</button>
+                            <button type="button" class="boton-secundario shrink-0" data-generar="{{ $campo['generar'] }}" data-generar-destino="{{ $nombre }}" @isset($campo['generarCon']) data-generar-con="{{ $campo['generarCon'] }}" @endisset><x-heroicon-o-sparkles class="size-4" aria-hidden="true" />Generar</button>
                         </div>
                     @endisset
                 @endif

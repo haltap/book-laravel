@@ -135,7 +135,7 @@ document.querySelectorAll('[data-depende-de]').forEach(grupo => {
     actualizar();
 });
 
-// «Generar» (ISBN de un libro, código de proveedor): pide al servidor el siguiente valor libre.
+// «Generar» (ISBN, códigos de proveedor y de categoría): pide al servidor el siguiente valor libre.
 document.querySelectorAll('[data-generar]').forEach(boton => {
     const campo = document.getElementById(boton.dataset.generarDestino);
     const aviso = document.createElement('p');
@@ -145,7 +145,11 @@ document.querySelectorAll('[data-generar]').forEach(boton => {
     boton.addEventListener('click', async () => {
         boton.disabled = true;
         try {
-            const respuesta = await fetch(boton.dataset.generar, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            const direccion = new URL(boton.dataset.generar, window.location.origin);
+            // Algunos códigos salen de otro campo (la categoría usa las letras de su nombre).
+            const origen = boton.dataset.generarCon;
+            if (origen) direccion.searchParams.set(origen, document.getElementById(origen)?.value ?? '');
+            const respuesta = await fetch(direccion, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             if (!respuesta.ok) throw new Error();
             aviso.textContent = '';
             const datos = await respuesta.json();
