@@ -1280,3 +1280,4 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
 .eliminar-fila { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-left: .35rem; vertical-align: middle; border: 1px solid #e7c3bb; border-radius: .6rem; color: #a3392a; cursor: pointer; transition: background-color .15s, color .15s; }
 .eliminar-fila:hover, .eliminar-fila:focus-visible { background: #a3392a; color: #fff; }
 @media screen { html.dark .eliminar-fila { border-color: #7a453d; color: #f0a99c; } html.dark .eliminar-fila:hover, html.dark .eliminar-fila:focus-visible { background: #a3392a; color: #fff; } }
+.eliminar-fila:disabled { opacity: .5; cursor: progress; }

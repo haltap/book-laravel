@@ -67,7 +67,9 @@ document.addEventListener('submit', event => {
     setTimeout(() => {
         boton.dataset.texto = boton.innerHTML;
         // Los botones de solo icono (salir) no tienen sitio para el texto: basta con atenuarlos.
-        if (boton.textContent.trim() !== '') boton.textContent = 'Procesando…';
+        // El texto oculto para lectores de pantalla (.sr-only) no cuenta: es un botón de solo icono.
+        const conTexto = [...boton.childNodes].some(n => !n.classList?.contains('sr-only') && n.textContent.trim() !== '');
+        if (conTexto) boton.textContent = 'Procesando…';
         boton.setAttribute('aria-busy', 'true');
         boton.disabled = true;
     });
