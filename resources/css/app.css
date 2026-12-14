@@ -582,8 +582,10 @@ html:has(.confirmar[open]) { overflow: hidden; }
     html.dark .menu-desplegable-panel { background: #4A4242; border-color: #6E5B5B; }
 }
 
-/* Entre 1280 y 1535 px la fila no cabe con iconos: se muestran solo en pantallas más anchas (el desplegable los conserva). */
-@media (min-width: 1280px) and (max-width: 1535px) {
+/* Entre 1280 y 1699 px la fila no cabe con iconos: se muestran solo en pantallas más anchas (el desplegable los conserva). */
+@media (min-width: 1280px) and (max-width: 1699px) {
+    .menu-principal, .menu-principal.abierto { margin-left: .25rem; }
+    .menu-principal .menu-enlace { padding-inline: .55rem; }
     .menu-principal > .menu-enlace > svg:first-child, .menu-principal > .menu-desplegable > summary > svg:first-child { display: none; }
 }
 

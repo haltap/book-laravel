@@ -31,8 +31,8 @@
             $enCatalogos = collect(array_keys($catalogos))->contains(fn ($c) => request()->routeIs("{$c}.*"));
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
-            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
-                <a href="{{ route('inicio') }}" class="font-display text-2xl font-bold text-tinta"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+            <div class="mx-auto flex max-w-[105rem] items-center gap-3 px-4 py-2.5">
+                <a href="{{ route('inicio') }}" class="shrink-0 whitespace-nowrap font-display text-2xl font-bold text-tinta"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Módulos" class="menu-principal" data-menu-panel>
                     @foreach ($menu as $item)
@@ -61,7 +61,7 @@
 
                 <div class="ml-auto flex items-center gap-2 text-sm">
                     <a href="{{ route('tienda.index') }}" class="boton-secundario hidden gap-1.5 whitespace-nowrap py-1.5 sm:inline-flex"><x-heroicon-o-shopping-bag class="size-4" aria-hidden="true" />Ver tienda</a>
-                    <span class="hidden max-w-[9rem] truncate text-stone-600 2xl:inline" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</span>
+                    <span class="hidden max-w-[9rem] truncate text-stone-600 min-[1700px]:inline" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</span>
                     <x-selector-tema />
                     <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
                         @csrf
@@ -90,7 +90,7 @@
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
             <div class="mx-auto flex {{ request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl' }} items-center gap-3 px-4 py-2">
-                <a href="{{ route('tienda.index') }}" class="py-1 font-display text-2xl font-bold text-tinta md:mr-4"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+                <a href="{{ route('tienda.index') }}" class="shrink-0 whitespace-nowrap py-1 font-display text-2xl font-bold text-tinta md:mr-4"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Tienda" class="nav-cliente" data-menu-panel>
                     @foreach ($secciones as [$ruta, $patron, $texto, $icono, $cuenta, $cuentaTexto])
