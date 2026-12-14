@@ -1307,3 +1307,17 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
     html.dark .guia-cuenta dt { color: #D9B48F; }
     html.dark .guia-estante { background: #3B3536; border-color: #7C6A5E; }
 }
+
+/* Barra de progreso de la subida de un PDF. */
+.subida { grid-column: 1 / -1; padding: .8rem 1rem; border: 1px solid #C9B98F; border-radius: .7rem; background: #FBF6E6; }
+.subida-texto { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; }
+.subida-texto span { min-width: 0; overflow-wrap: anywhere; }
+.subida-texto strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.subida-riel { height: .75rem; margin-top: .5rem; overflow: hidden; border-radius: 99px; background: #E8DFC6; }
+.subida-riel > span { display: block; width: 0; height: 100%; border-radius: inherit; background: #3A6541; transition: width .2s linear; }
+.subida.es-guardando .subida-riel > span { animation: subida-pulso 1.2s ease-in-out infinite; }
+.subida.es-error { border-color: #B85C3E; }
+.subida.es-error .subida-riel > span { background: #B85C3E; }
+@keyframes subida-pulso { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .subida-riel > span { transition: none; animation: none !important; } }
+@media screen { html.dark .subida { background: #3B3536; border-color: #7C6A5E; } html.dark .subida-riel { background: #5A4F50; } html.dark .subida-riel > span { background: #E0B96A; } html.dark .subida.es-error .subida-riel > span { background: #EE9C88; } }

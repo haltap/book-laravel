@@ -3,6 +3,7 @@ import { iniciarLineas } from './lineas-documento';
 import { iniciarSplash } from './splash';
 import { iniciarMinicarrito } from './minicarrito';
 import { iniciarConfirmacion } from './confirmacion';
+import { iniciarSubidas } from './subida';
 import { iniciarTema } from './tema';
 import { iniciarBuscadores } from './buscador-opciones';
 import { iniciarCuenta } from './cuenta-formularios';
@@ -27,6 +28,7 @@ document.addEventListener('click', event => {
 
 // Confirmación con modal propio antes de acciones destructivas (data-confirmar) y cierre de avisos.
 iniciarConfirmacion();
+iniciarSubidas();
 iniciarTema();
 iniciarBuscadores();
 iniciarCuenta();
