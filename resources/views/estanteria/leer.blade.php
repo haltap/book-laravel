@@ -23,8 +23,8 @@
             <a href="{{ route('estanteria.biblioteca') }}" class="lector-boton"><x-heroicon-o-building-library class="size-5" aria-hidden="true" /><span class="sr-only">Ir a mi biblioteca</span></a>
             @if ($hayArchivo)
                 <button type="button" data-cambiar-tema aria-pressed="false" class="lector-boton"><x-heroicon-o-moon class="size-5" aria-hidden="true" /><span class="sr-only">Tema oscuro</span></button>
-                <div class="lector-herramientas" role="group" aria-label="Capítulo y tamaño de la página">
-                    <label for="parte" class="sr-only">Capítulo o parte</label>
+                <div class="lector-herramientas" role="group" aria-label="Páginas y tamaño">
+                    <label for="parte" class="sr-only">Ir a un grupo de páginas</label>
                     <select id="parte" data-selector class="lector-selector"></select>
                     <button type="button" data-menos class="lector-boton"><x-heroicon-o-magnifying-glass-minus class="size-5" aria-hidden="true" /><span class="sr-only">Alejar (tecla menos)</span></button>
                     <span data-zoom class="min-w-12 text-center text-sm tabular-nums" aria-live="polite"></span>

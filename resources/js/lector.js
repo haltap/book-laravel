@@ -1,4 +1,4 @@
-// Ficha del título digital (lista de capítulos o páginas) y lector. PDF.js dibuja
+// Ficha del título digital (lista de páginas) y lector. PDF.js dibuja
 // el PDF protegido: llega por la misma ruta con sesión que ya verifica la licencia.
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import worker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
@@ -8,22 +8,14 @@ pdfjs.GlobalWorkerOptions.workerSrc = worker;
 // Sin descarga completa por adelantado: solo los rangos que se van mostrando.
 const abrir = (url) => pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true }).promise;
 
-/** Capítulos de los marcadores del PDF; sin ellos, sus páginas (en bloques si es largo). */
-async function partes(doc) {
-    const marcadores = [];
-    for (const item of (await doc.getOutline()) ?? []) {
-        const destino = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest;
-        if (destino) marcadores.push({ titulo: item.title, inicio: (await doc.getPageIndex(destino[0])) + 1 });
-    }
-    marcadores.sort((a, b) => a.inicio - b.inicio);
-    if (marcadores.length) {
-        if (marcadores[0].inicio > 1) marcadores.unshift({ titulo: 'Preliminares', inicio: 1 });
-        return marcadores.map((p, i) => ({ ...p, fin: (marcadores[i + 1]?.inicio ?? doc.numPages + 1) - 1 }));
-    }
-    const bloque = doc.numPages > 30 ? 10 : 1;
-    return Array.from({ length: Math.ceil(doc.numPages / bloque) }, (_, i) => {
-        const inicio = i * bloque + 1;
-        const fin = Math.min(doc.numPages, inicio + bloque - 1);
+/**
+ * Grupos de 10 páginas, iguales para todos los libros: los marcadores que traiga el PDF
+ * suelen ser nombres de archivo sueltos, distintos en cada subida.
+ */
+function partes(doc) {
+    return Array.from({ length: Math.ceil(doc.numPages / 10) }, (_, i) => {
+        const inicio = i * 10 + 1;
+        const fin = Math.min(doc.numPages, inicio + 9);
         return { titulo: inicio === fin ? `Página ${inicio}` : `Páginas ${inicio} a ${fin}`, inicio, fin };
     });
 }
@@ -52,7 +44,7 @@ async function ficha(raiz) {
         dibujar(await doc.getPage(Number(target.dataset.paginaMiniatura)), target, 64);
     }), { rootMargin: '200px' });
 
-    const secciones = await partes(doc);
+    const secciones = partes(doc);
     secciones.forEach((parte, i) => {
         const fila = plantilla.content.firstElementChild.cloneNode(true);
         fila.querySelector('[data-numero]').textContent = `Parte ${i + 1}`;
@@ -83,7 +75,7 @@ async function lector(raiz) {
     const canvas = $('hoja');
     const selector = $('selector');
     const doc = await abrir(raiz.dataset.archivo);
-    const secciones = await partes(doc);
+    const secciones = partes(doc);
     const pedida = Number(new URLSearchParams(window.location.search).get('pagina')) || Number(raiz.dataset.pagina) || 1;
     let numero = Math.min(doc.numPages, Math.max(1, pedida));
     let maximo = Number(raiz.dataset.porcentaje) || 0;
