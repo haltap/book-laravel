@@ -340,7 +340,17 @@ document.querySelectorAll('form[data-efectivo]').forEach(form => {
         cambio.textContent = falta ? `Faltan ${dinero(total - recibido)}` : dinero(Math.max(recibido - total, 0));
         cambio.classList.toggle('text-red-700', falta);
     };
-    campo.addEventListener('input', actualizar);
+    // Solo números: dígitos, un punto y hasta dos decimales. Lo demás no llega a escribirse.
+    const limpiar = () => {
+        const [entero, ...resto] = campo.value.replace(/[^0-9.]/g, '').split('.');
+        const limpio = entero.slice(0, 8) + (resto.length ? '.' + resto.join('').slice(0, 2) : '');
+        if (limpio === campo.value) return;
+        const cursor = Math.max(0, campo.selectionStart - (campo.value.length - limpio.length));
+        campo.value = limpio;
+        campo.setSelectionRange(cursor, cursor);
+    };
+    campo.addEventListener('input', () => { limpiar(); actualizar(); });
+    limpiar();
     form.addEventListener('submit', e => {
         const recibido = Number(campo.value.replace(/[^0-9.]/g, ''));
         if (campo.value.trim() === '' || recibido < total) { e.preventDefault(); campo.setAttribute('aria-invalid', 'true'); campo.focus(); actualizar(); }
