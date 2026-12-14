@@ -19,8 +19,10 @@ B.O.O.K. reúne esos procesos: cada venta descuenta existencias, cada pago activ
 lectura y cada reposición avisa a la lista de deseados.
 
 Los **cinco módulos** principales son: órdenes de venta, facturación, reposición de inventario,
-licencias de lectura, y favoritos y lista de deseados. Los complementan los catálogos de libros,
-categorías, autores, clientes y proveedores.
+licencias de lectura, y favoritos y lista de deseados. Los complementan seis catálogos: libros,
+categorías, autores, etiquetas, clientes y proveedores.
+
+**Sitio publicado:** <https://mibookhaltap.duckdns.org>
 
 ## Requisitos
 
@@ -84,6 +86,9 @@ Cada cliente con el correo confirmado ve solo lo suyo:
 
 ### Carrito desplegable
 
+La página `/carrito` muestra cada libro sobre una repisa, con su etiqueta de precio, y el pedido
+dentro de la bolsa de la librería con el detalle y el total.
+
 El icono de la bolsa abre un panel lateral sin salir de la página: cantidades, eliminar,
 subtotal, «Finalizar compra» e «Ir al carrito completo». Sin JavaScript, los mismos botones
 llevan a `/carrito`. Las cantidades se validan en el servidor contra las existencias.
@@ -91,9 +96,9 @@ llevan a `/carrito`. Las cantidades se validan en el servidor contra las existen
 ### Biblioteca digital y lector
 
 - **Biblioteca** (`/mi-biblioteca`): los libros digitales pagados y, aparte, los pedidos que esperan pago.
-- **Ficha del título:** portada, sinopsis, avance y contenido (marcadores del PDF o, si no tiene,
-  sus páginas).
-- **Lector:** PDF.js con páginas, zoom, tema claro u oscuro y avance que se guarda solo.
+- **Ficha del título:** portada, sinopsis, avance y contenido en grupos de 10 páginas.
+- **Lector:** PDF.js con páginas, zoom, tema claro u oscuro y avance que se guarda solo. La lista
+  para saltar va siempre de 10 en 10 (**Páginas 1 a 10**, **11 a 20**…), sin depender del PDF.
 - **Una licencia por libro:** lo digital se compra de a uno, y no se puede pedir dos veces ni
   volver a comprar lo que ya está en la biblioteca.
 - La sinopsis se escribe en Catálogos → Libros.
@@ -110,6 +115,12 @@ En **Catálogos → Libros → Agregar**, el formulario pide datos según el for
 - **Híbrido:** ambos.
 
 La **portada** (JPG, PNG o WebP, hasta 5 MB) es opcional; sin imagen se muestra una ilustrada.
+
+- **Sagas:** la edición impresa y la digital numeran sus tomos por separado, así el tomo 1 puede
+  existir en ambas y vincularse entre sí. La ficha lista cada tomo una sola vez.
+- **Errores del formulario:** la portada y el PDF ya elegidos se conservan; basta corregir el dato
+  y guardar.
+- **Barra de progreso:** al guardar con un PDF se muestra el avance de la subida.
 
 Para subir archivos grandes, PHP necesita `upload_max_filesize=700M` y `post_max_size=720M`.
 Con Apache (XAMPP) ya van en `public/.htaccess`.
@@ -177,10 +188,12 @@ Pedidos de libros en modalidad física o digital.
 - **Ciclo:** PENDIENTE → CONFIRMADA → FACTURADA → ENVIADA → ENTREGADA; PENDIENTE o CONFIRMADA → CANCELADA.
 - **Confirmar** descuenta existencias físicas (se rechaza si no alcanzan); **cancelar** las devuelve.
 - La modalidad debe ser compatible con el formato del libro; los digitales llevan cantidad 1.
-- Solo se edita una orden PENDIENTE; solo se eliminan (borrado suave) las PENDIENTES o CANCELADAS.
+- Solo se edita una orden PENDIENTE. **Eliminar** (borrado suave) se permite en cualquier estado: borra
+  también sus facturas, devuelve los ejemplares al inventario y quita el acceso a lo digital.
 - Número correlativo `ORD-00000001`; el total lo suma la base de datos desde las líneas.
 - **Búsqueda:** número de orden, cliente o título del libro. **Filtros:** estado, modalidad y rango de fechas.
 - Reglas en `app/Services/OrdenVentaService.php`; listado en `app/Queries/OrdenVentaQuery.php`.
+- El detalle muestra el recorrido del pedido, los libros del paquete y la guía de envío.
 - Demostración: 40 órdenes (`OrdenesVentaSeeder`) creadas con el mismo servicio.
 
 ### 2. Facturación (`/facturas`, `/api/facturas`)
@@ -196,7 +209,8 @@ Facturas fiscales con ISV del 15 %.
 - **Anular** (EMITIDA o PAGADA → ANULADA): exige motivo, revoca las licencias, cancela la orden
   y devuelve las existencias.
 - **Corregir:** solo método de pago y RTN, y solo con la factura EMITIDA; los montos nunca se editan.
-- **Eliminar:** borrado suave, solo de facturas anuladas.
+- **Eliminar:** borrado suave en cualquier estado; si no estaba anulada, primero se anula (devuelve
+  existencias y revoca licencias).
 - **Búsqueda:** número de factura, cliente, RTN o número de orden. **Filtros:** estado, método de pago y fechas de emisión.
 - Reglas en `app/Services/FacturaService.php`; listado en `app/Queries/FacturaQuery.php`.
 - Demostración: 10 facturas (`FacturasSeeder`): pagadas, emitidas y una anulada, con órdenes enviadas y entregadas.
@@ -262,8 +276,8 @@ libro y tipo, numerada `SOL-00000001`.
 
 ## Catálogos de datos maestros
 
-Libros (`/libros`), categorías (`/categorias`), autores (`/autores`), clientes (`/clientes`) y
-proveedores (`/proveedores`), con crear, mostrar, actualizar, eliminar, búsqueda, filtros y paginación.
+Libros (`/libros`), categorías (`/categorias`), autores (`/autores`), etiquetas (`/etiquetas`),
+clientes (`/clientes`) y proveedores (`/proveedores`), con crear, mostrar, actualizar, eliminar, búsqueda, filtros y paginación.
 Solo para el personal. La API usa las mismas rutas bajo `/api` y la colección de Postman trae una
 carpeta por catálogo.
 
@@ -272,6 +286,7 @@ carpeta por catálogo.
 | GET | `/api/libros?q=&categoria=&formato=&anio=&disponibilidad=&page=&per_page=` | 200 lista paginada |
 | GET | `/api/categorias?q=&estado=&page=&per_page=` | 200 lista paginada |
 | GET | `/api/autores?q=&estado=&nacionalidad=&page=&per_page=` | 200 lista paginada |
+| GET | `/api/etiquetas?q=&page=&per_page=` | 200 lista paginada |
 | GET | `/api/clientes?q=&estado=&page=&per_page=` | 200 lista paginada |
 | GET | `/api/proveedores?q=&estado=&page=&per_page=` | 200 lista paginada |
 | POST | `/api/{catalogo}` | 201 creado, 422 validación |
@@ -279,7 +294,7 @@ carpeta por catálogo.
 | PUT | `/api/{catalogo}/{id}` | 200, 422 validación |
 | DELETE | `/api/{catalogo}/{id}` | 204, 422 si tiene operaciones a medias |
 
-`{catalogo}` es `libros`, `categorias`, `autores`, `clientes` o `proveedores`.
+`{catalogo}` es `libros`, `categorias`, `autores`, `etiquetas`, `clientes` o `proveedores`.
 
 Valores de los filtros: `estado` es `ACTIVO` o `INACTIVO` (en autores, `1` o `0`); `formato` es
 `FISICO`, `DIGITAL` o `HIBRIDO`; `disponibilidad` es `DISPONIBLE` o `AGOTADO`; `categoria` es el id.
@@ -394,14 +409,14 @@ Cada petición tiene descripción y ejemplos de respuesta reales, incluidos los 
 | GET | `/api/ordenes/{id}` | 200, 404 |
 | PUT | `/api/ordenes/{id}` | 200, 422 si no está pendiente |
 | PATCH | `/api/ordenes/{id}/estado` | 200, 422 transición o existencias |
-| DELETE | `/api/ordenes/{id}` | 204, 422 si no es pendiente/cancelada |
+| DELETE | `/api/ordenes/{id}` | 204, también elimina sus facturas |
 | GET | `/api/facturas?q=&estado=&metodo_pago=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
 | POST | `/api/facturas` | 201 emitida, 422 orden no confirmada o ya facturada |
 | GET | `/api/facturas/{id}` | 200, 404 |
 | PUT | `/api/facturas/{id}` | 200, 422 si no está emitida |
 | POST | `/api/facturas/{id}/pagar` | 200, 422 si no está emitida |
 | POST | `/api/facturas/{id}/anular` | 200, 422 sin motivo o ya anulada |
-| DELETE | `/api/facturas/{id}` | 204, 422 si no está anulada |
+| DELETE | `/api/facturas/{id}` | 204, la anula antes si hace falta |
 | GET | `/api/reposiciones?q=&estado=&proveedor=&fecha_desde=&fecha_hasta=&page=&per_page=` | 200 lista paginada |
 | POST | `/api/reposiciones` | 201 borrador, 422 validación, documento repetido o libro digital |
 | GET | `/api/reposiciones/{id}` | 200, 404 |
