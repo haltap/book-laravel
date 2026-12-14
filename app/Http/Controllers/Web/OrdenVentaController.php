@@ -56,7 +56,7 @@ class OrdenVentaController extends Controller
 
     public function show(int $orden): View
     {
-        $orden = OrdenVenta::with(['cliente', 'estado', 'detalles.libro', 'detalles.modalidad', 'facturas.estado'])
+        $orden = OrdenVenta::with(['cliente', 'estado', 'detalles.libro.autores', 'detalles.libro.formato', 'detalles.modalidad', 'facturas.estado'])
             ->findOrFail($orden);
 
         return view('ordenes.show', [

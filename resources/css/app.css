@@ -1405,3 +1405,70 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
     html.dark .bolsa .etiqueta { color: #F3E8D6; }
     html.dark .boleta { background: #EFE6D2; color: #2B2620; }
 }
+
+/* Orden de venta: recorrido de entrega, contenido del paquete y guía de envío. */
+.recorrido { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1.5rem; }
+.recorrido li { position: relative; display: grid; justify-items: center; gap: .4rem; font-size: .8rem; font-weight: 600; text-align: center; color: #78716c; }
+.recorrido li + li::before { content: ''; position: absolute; top: 1.35rem; right: calc(50% + 1.7rem); width: calc(100% - 3.4rem); border-top: 2px dashed #C9B98F; }
+.recorrido li.hecho + li::before { border-top: 2px solid #386641; }
+.recorrido-sello { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px dashed #C9B98F; background: #FFF; }
+.recorrido li.hecho { color: #2F5638; }
+.recorrido li.hecho .recorrido-sello { border: 2px solid #386641; background: #386641; color: #FFF; }
+.recorrido li.actual { color: #8A4B1F; }
+.recorrido li.actual .recorrido-sello { border: 2px solid #9A6B45; background: #F3EBD2; box-shadow: 0 0 0 4px rgb(154 107 69 / .18); transform: rotate(-8deg); }
+.recorrido-anulado { display: flex; align-items: center; gap: .5rem; width: fit-content; margin-top: 1.5rem; padding: .6rem 1rem; border: 2px solid #B3261E; border-radius: .4rem; color: #B3261E; font-weight: 700; transform: rotate(-.6deg); }
+.paquete-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; padding-bottom: .4rem; border-bottom: 3px double #C9B98F; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: #1F3A26; }
+.paquete-titulo small { font-size: .85rem; font-style: italic; font-weight: 400; color: #7C5A42; }
+.pieza { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.25rem .25rem; border-bottom: 1px dashed #D8CBA4; }
+.pieza-pila { position: relative; isolation: isolate; }
+.pieza-pila-varias::before, .pieza-pila-muchas::after { content: ''; position: absolute; inset: 0; z-index: -1; border: 1px solid #C9B98F; border-radius: .35rem; background: #EFE6CF; transform: translate(5px, -3px) rotate(3deg); }
+.pieza-pila-muchas::after { z-index: -2; transform: translate(10px, -5px) rotate(7deg); }
+.pieza-cantidad { position: absolute; right: -.7rem; bottom: -.6rem; display: grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 .35rem; border-radius: 99px; background: #9A6B45; color: #FFF; font-size: .8rem; font-weight: 700; }
+.pieza-titulo { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
+.pieza-autor { font-size: .85rem; color: #57534e; }
+.pieza-isbn { font-family: var(--font-mono, monospace); font-size: .72rem; color: #78716c; }
+.pieza-modalidad { display: inline-block; margin-top: .4rem; padding: .1rem .55rem; border: 1px solid #9A6B45; border-radius: .25rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8A4B1F; }
+.pieza-importe { display: grid; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pieza-importe > span { font-size: .8rem; color: #78716c; }
+.pieza-importe b { font-family: var(--font-display); font-size: 1.15rem; }
+.paquete-total { display: flex; align-items: baseline; justify-content: flex-end; gap: 1rem; padding-top: .9rem; font-weight: 600; }
+.paquete-total b { font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.talon { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem .75rem; padding: .75rem 1rem; border: 1px solid #D8CBA4; border-left: 4px dashed #9A6B45; border-radius: .4rem; background: #FFFDF6; }
+.talon b { grid-column: 1 / -1; font-family: var(--font-display); font-size: 1.15rem; }
+/* Guía de envío: etiqueta de paquete, con ojal y código de barras. */
+.envio { position: relative; padding: 1.25rem 1.25rem 1rem; border: 1px solid #C9B98F; border-radius: .6rem; background: #FFFDF6; color: #2B2620; box-shadow: 0 16px 26px -18px rgb(80 50 20 / .55); transform: rotate(.6deg); }
+.envio::before { content: ''; position: absolute; top: -.6rem; left: 50%; width: 5.5rem; height: 1.2rem; margin-left: -2.75rem; background: rgb(214 190 140 / .85); transform: rotate(-3deg); }
+.envio-remite { display: flex; justify-content: space-between; gap: .5rem; padding-bottom: .6rem; border-bottom: 2px solid #2B2620; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.envio dl > div { padding: .65rem 0; border-bottom: 1px dashed #C9B98F; }
+.envio dt { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8A6B48; }
+.envio dd { overflow-wrap: anywhere; }
+.envio-nombre { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
+.envio-barras { display: flex; justify-content: center; gap: 2px; height: 2.6rem; margin-top: .9rem; overflow: hidden; }
+.envio-barras i { flex: none; background: #2B2620; }
+.envio-numero { text-align: center; font-family: var(--font-mono, monospace); font-size: .75rem; letter-spacing: .18em; }
+@media (max-width: 639px) {
+    .recorrido li { font-size: .65rem; }
+    .recorrido-sello { width: 2.25rem; height: 2.25rem; }
+    .recorrido li + li::before { top: 1.1rem; right: calc(50% + 1.35rem); width: calc(100% - 2.7rem); }
+    .pieza { grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem 1.25rem; }
+    .pieza-importe { grid-column: 2; justify-items: start; }
+}
+@media screen {
+    html.dark .recorrido li { color: #B8AA9C; }
+    html.dark .recorrido li + li::before { border-color: #7C6A5E; }
+    html.dark .recorrido li.hecho + li::before { border-top-color: #E4D5B7; }
+    html.dark .recorrido-sello { background: #3F3A3A; border-color: #7C6A5E; }
+    html.dark .recorrido li.hecho { color: #E4D5B7; }
+    html.dark .recorrido li.hecho .recorrido-sello { background: #E4D5B7; border-color: #E4D5B7; color: #3F3A3A; }
+    html.dark .recorrido li.actual { color: #F0D999; }
+    html.dark .recorrido li.actual .recorrido-sello { background: #6E5B5B; border-color: #E8C877; }
+    html.dark .recorrido-anulado { border-color: #EE9C88; color: #EE9C88; }
+    html.dark .paquete-titulo { color: #F0D999; border-color: #7C6A5E; }
+    html.dark .paquete-titulo small, html.dark .pieza-autor, html.dark .pieza-isbn, html.dark .pieza-importe > span { color: #CDBFB0; }
+    html.dark .pieza { border-color: #6E5B5B; }
+    html.dark .pieza-pila-varias::before, html.dark .pieza-pila-muchas::after { background: #6E5B5B; border-color: #8A7468; }
+    html.dark .pieza-modalidad { border-color: #E0B96A; color: #E0B96A; }
+    html.dark .talon { background: #4A4242; border-color: #7C6A5E; border-left-color: #E0B96A; }
+    html.dark .envio { background: #EFE6D2; border-color: #B8A67C; }
+}
+@media screen { html.dark main .recorrido li.hecho svg[class*="size-"] { color: inherit; } }
