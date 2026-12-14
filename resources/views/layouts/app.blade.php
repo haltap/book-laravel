@@ -89,8 +89,8 @@
             }
         @endphp
         <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden" data-cabecera>
-            <div class="mx-auto flex {{ request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl' }} items-center gap-3 px-4 py-2">
-                <a href="{{ route('tienda.index') }}" class="shrink-0 whitespace-nowrap py-1 font-display text-2xl font-bold text-tinta md:mr-4"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-2 inline-block size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
+            <div class="mx-auto flex {{ request()->routeIs('tienda.index') ? 'max-w-[92rem]' : 'max-w-6xl' }} items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
+                <a href="{{ route('tienda.index') }}" class="shrink-0 whitespace-nowrap py-1 font-display text-xl sm:text-2xl font-bold text-tinta md:mr-4"><img src="{{ asset('img/logo.png') }}" alt="" width="32" height="32" class="mr-1.5 inline-block size-7 sm:mr-2 sm:size-8 rounded-lg align-[-0.35rem]"><span aria-hidden="true">B<span class="text-tierra">.</span>O<span class="text-tierra">.</span>O<span class="text-tierra">.</span>K<span class="text-tierra">.</span></span><span class="sr-only">{{ config('app.name') }}</span></a>
 
                 <nav id="menu-principal" aria-label="Tienda" class="nav-cliente" data-menu-panel>
                     @foreach ($secciones as [$ruta, $patron, $texto, $icono, $cuenta, $cuentaTexto])
@@ -108,7 +108,7 @@
                     @endauth
                 </nav>
 
-                <div class="ml-auto flex items-center gap-1">
+                <div class="ml-auto flex items-center gap-0 sm:gap-1">
                     <x-selector-tema />
                     @auth
                         @foreach ([['favoritos', 'heart', 'Favoritos'], ['deseados', 'bell', 'Lista de deseados']] as [$clave, $icono, $rotulo])
