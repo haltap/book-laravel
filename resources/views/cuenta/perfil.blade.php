@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-7xl">
         <x-encabezado-modulo titulo="Mi cuenta" rotulo="Carné de lector" icono="identification" nota="Actualice sus datos de envío, su imagen y su contraseña." />
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-[18rem_minmax(0,1fr)_minmax(0,1fr)]">
+        <div class="mt-6 grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-[18rem_minmax(0,1fr)_minmax(0,1fr)]">
             {{-- Resumen: llena el ancho con lo que el cliente suele venir a buscar. --}}
             <aside class="grid content-start gap-6 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:flex xl:flex-col xl:gap-4" aria-label="Resumen de su cuenta">
                 <section class="carne" aria-labelledby="t-actividad">
@@ -40,14 +40,14 @@
                 <section class="atril" aria-labelledby="t-lectura">
                     <h2 id="t-lectura" class="carne-titulo">{{ $enLectura ? 'Continúe leyendo' : 'Su próxima lectura' }}</h2>
                     @if ($enLectura)
-                        <div class="my-3 flex flex-1 flex-col items-center justify-center gap-3 text-center">
-                            <div class="atril-libro">
+                        <div class="my-3 flex items-center gap-3">
+                            <div class="atril-libro atril-libro-chico shrink-0">
                                 <span class="separador-cinta" aria-hidden="true"></span>
-                                <x-portada :libro="$enLectura->libro" class="w-24" />
+                                <x-portada :libro="$enLectura->libro" class="w-16" />
                             </div>
-                            <p class="obra-titulo line-clamp-3 leading-snug">{{ $enLectura->libro->titulo }}</p>
-                            <x-avance-lectura :porcentaje="$enLectura->porcentajeAvance" class="w-full" />
+                            <p class="obra-titulo line-clamp-4 min-w-0 leading-snug">{{ $enLectura->libro->titulo }}</p>
                         </div>
+                        <x-avance-lectura :porcentaje="$enLectura->porcentajeAvance" class="mb-3" />
                         <a href="{{ route('estanteria.leer', $enLectura->licenciaLecturaId) }}" class="boton-primario w-full justify-center py-2.5">
                             <x-heroicon-o-book-open class="size-4" aria-hidden="true" />Seguir en la página {{ max(1, $enLectura->paginaActual) }}
                         </a>

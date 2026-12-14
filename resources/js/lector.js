@@ -55,7 +55,7 @@ async function ficha(raiz) {
     const secciones = await partes(doc);
     secciones.forEach((parte, i) => {
         const fila = plantilla.content.firstElementChild.cloneNode(true);
-        fila.querySelector('[data-numero]').textContent = `#${String(i + 1).padStart(3, '0')}`;
+        fila.querySelector('[data-numero]').textContent = `Parte ${i + 1}`;
         fila.querySelector('[data-titulo]').textContent = parte.titulo;
         const marca = fila.querySelector('[data-marca]');
         const aqui = actual >= parte.inicio && actual <= parte.fin;

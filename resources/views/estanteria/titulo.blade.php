@@ -32,22 +32,25 @@
         </div>
 
         <div class="min-w-0">
+            <p class="rotulo-modulo">Ejemplar de su biblioteca</p>
             <h1 class="text-3xl font-semibold sm:text-4xl">{{ $libro->titulo }}</h1>
-            <p class="mt-1 text-lg text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
-            <ul class="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
-                <li class="rounded-full border border-bosque-200 bg-white px-3 py-1">{{ $libro->categoria->nombre }}</li>
-                <li class="rounded-full border border-tierra bg-white px-3 py-1 text-tierra-oscura">Edición digital · 1 licencia</li>
-                <li class="rounded-full bg-bosque-100 px-3 py-1 text-bosque-700">{{ $etapa }}</li>
-            </ul>
+            <p class="mt-1 text-lg italic text-stone-600">{{ $libro->autores->pluck('nombreCompleto')->join(', ') }}</p>
+            <dl class="signatura">
+                <div><dt>Estante</dt><dd>{{ $libro->categoria->nombre }}</dd></div>
+                <div><dt>Edición</dt><dd>Edición digital · 1 licencia</dd></div>
+                <div><dt>Lectura</dt><dd><span class="estampilla">{{ $etapa }}</span></dd></div>
+            </dl>
 
             @if ($libro->sinopsis)
-                <h2 class="mt-8 flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-document-text class="size-6 text-tierra" aria-hidden="true" />Resumen</h2>
-                <p class="mt-2 max-w-prose whitespace-pre-line leading-relaxed text-stone-800">{{ $libro->sinopsis }}</p>
+                <section class="hoja-resumen" aria-labelledby="titulo-resumen">
+                    <h2 id="titulo-resumen" class="titulo-capitulo">Resumen</h2>
+                    <p @class(['capitular' => mb_strlen($libro->sinopsis) > 160, 'max-w-prose whitespace-pre-line leading-relaxed text-stone-800'])>{{ $libro->sinopsis }}</p>
+                </section>
             @endif
 
             @if ($hayArchivo)
                 <section class="mt-8" aria-labelledby="titulo-contenido">
-                    <h2 id="titulo-contenido" class="flex items-center gap-2 text-2xl font-semibold"><x-heroicon-o-list-bullet class="size-6 text-tierra" aria-hidden="true" />Contenido</h2>
+                    <h2 id="titulo-contenido" class="titulo-capitulo">Contenido</h2>
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-sm font-semibold" data-partes-estado role="status">Preparando el contenido…</p>
                         <div class="flex rounded-full border border-bosque-500 bg-white p-1 text-sm font-semibold">
@@ -56,14 +59,17 @@
                         </div>
                     </div>
                     <p data-error hidden role="alert" class="mt-3 text-sm text-red-700">No se pudo cargar el contenido. Puede abrir el libro con el botón «Leer».</p>
-                    <ol class="mt-3 grid gap-3" data-partes></ol>
+                    <ol class="indice" data-partes></ol>
                     <template>
                         <li>
-                            <a class="tarjeta flex items-center gap-4 p-3 transition duration-200 hover:border-bosque-300 hover:bg-bosque-50 hover:shadow-md">
-                                <canvas width="64" height="86" aria-hidden="true" class="h-auto w-16 shrink-0 rounded border border-bosque-200 bg-white"></canvas>
+                            <a class="entrada-indice">
+                                <canvas width="64" height="86" aria-hidden="true" class="pagina-mini"></canvas>
                                 <span class="min-w-0 flex-1">
-                                    <span data-numero class="block text-sm font-semibold text-tierra-oscura"></span>
-                                    <span data-titulo class="block truncate font-semibold"></span>
+                                    <span data-numero class="rotulo-modulo block"></span>
+                                    <span class="linea-indice">
+                                        <span data-titulo class="obra-titulo truncate"></span>
+                                        <span class="puntos" aria-hidden="true"></span>
+                                    </span>
                                     <span data-marca class="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold"></span>
                                 </span>
                                 <x-heroicon-o-chevron-right class="size-5 shrink-0 text-bosque-600" aria-hidden="true" />

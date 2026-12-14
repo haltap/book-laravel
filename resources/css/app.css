@@ -1211,7 +1211,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
 .carne-datos dt { color: #57534e; }
 .estampilla { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem; border: 2px solid #4F7A3A; border-radius: .3rem; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #3D6330; transform: rotate(-4deg); }
 
-.atril { display: flex; flex: 1; flex-direction: column; padding: 1.1rem; background: #fff; border: 1px solid #E8DFC6; border-radius: 1rem; }
+.atril { display: flex; flex-direction: column; padding: 1.1rem; background: #fff; border: 1px solid #E8DFC6; border-radius: 1rem; }
 .atril-libro { position: relative; padding: 0 1.4rem; border-bottom: 8px solid #B08968; box-shadow: 0 4px 0 #7C5A42; }
 .separador-cinta { position: absolute; z-index: 1; top: -.35rem; right: 1.9rem; width: .75rem; height: 2.6rem; background: #B85C3E; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 
@@ -1236,3 +1236,42 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
     html.dark .foto-lector { background: #3F3A3A; border-color: #4A4242; outline-color: #E8C877; color: #E8C877; }
 }
 .ficha-cuenta-cabeza .obra-titulo { font-size: 1.45rem; line-height: 1.2; }
+.atril-libro-chico { padding: 0 .5rem; }
+.atril-libro-chico .separador-cinta { right: .9rem; width: .55rem; height: 1.9rem; }
+
+/* Ficha de un libro digital: signatura de biblioteca, hoja de resumen e índice. */
+.signatura { display: flex; flex-wrap: wrap; margin-top: 1rem; border-block: 3px double #C9B98F; }
+.signatura > div { padding: .55rem 1.25rem .6rem 0; margin-right: 1.25rem; }
+.signatura > div:not(:last-child) { border-right: 1px dotted #B08968; }
+.signatura dt { font-size: .62rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8A5A3C; }
+.signatura dd { margin-top: .15rem; font-weight: 600; }
+.titulo-capitulo { display: flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
+.titulo-capitulo::before, .titulo-capitulo::after { content: ''; height: 1px; background: #B08968; }
+.titulo-capitulo::before { width: 1.5rem; }
+.titulo-capitulo::after { flex: 1; }
+.hoja-resumen { margin-top: 2rem; }
+.hoja-resumen p { margin-top: .75rem; }
+.capitular::first-letter { float: left; margin: .1rem .5rem 0 0; font-family: var(--font-display); font-size: 3.1rem; font-weight: 700; line-height: .95; color: #B85C3E; }
+.indice { margin-top: .75rem; padding: .25rem 1.1rem; background: #FFFDF6; border: 1px solid #C9B98F; border-radius: .35rem .9rem .9rem .35rem; box-shadow: 4px 4px 0 #EFE6CC; }
+.indice:empty { display: none; }
+.indice > li + li { border-top: 1px dashed #C9B98F; }
+.entrada-indice { display: flex; align-items: center; gap: 1rem; padding: .8rem 0; }
+.entrada-indice:hover .obra-titulo { text-decoration: underline; }
+.entrada-indice:hover .pagina-mini { transform: rotate(-4deg) scale(1.06); }
+.entrada-indice > svg { transition: transform .2s ease; }
+.entrada-indice:hover > svg { transform: translateX(4px); }
+.pagina-mini { flex-shrink: 0; width: 3.5rem; height: auto; background: #fff; border: 1px solid #C9B98F; box-shadow: 2px 2px 0 #EFE6CC; transition: transform .2s ease; }
+.linea-indice { display: flex; align-items: baseline; gap: .6rem; }
+.linea-indice .obra-titulo { font-size: 1.1rem; }
+.puntos { flex: 1; min-width: 1rem; border-bottom: 2px dotted #C9B98F; }
+@media (prefers-reduced-motion: reduce) { .pagina-mini, .entrada-indice > svg { transition: none; } }
+@media screen {
+    html.dark .indice { background: #4A4242; border-color: #6E5B5B; box-shadow: none; }
+    html.dark .signatura, html.dark .signatura > div { border-color: #A78A7F; }
+    html.dark .signatura dt { color: #E8C877; }
+    html.dark .indice > li + li { border-color: #6E5B5B; }
+    html.dark .puntos { border-color: #6E5B5B; }
+    html.dark .pagina-mini { box-shadow: none; }
+    html.dark .capitular::first-letter { color: #fca5a5; }
+}
+@media (max-width: 40rem) { .signatura > div { border-right: 0 !important; } }
