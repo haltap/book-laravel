@@ -68,18 +68,14 @@
             </x-form-seccion>
         </div>
 
-        <aside class="tarjeta p-5 text-sm lg:sticky lg:top-24" aria-labelledby="t-lateral">
-            <h2 id="t-lateral" class="flex items-center gap-2 font-semibold"><x-heroicon-o-light-bulb class="size-5 text-bosque-600" aria-hidden="true" />Antes de emitir</h2>
-            <ul class="mt-3 space-y-2 text-stone-600">
-                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>El cliente, su RTN y los libros se copian de la orden.</span></li>
-                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>El ISV ({{ number_format($tasa, 0) }} %) lo calcula el sistema.</span></li>
-                <li class="flex gap-2"><x-heroicon-o-check-circle class="size-4 shrink-0 text-bosque-600" aria-hidden="true" /><span>Los montos no se editan: si hay un error, se anula.</span></li>
-            </ul>
-            <div class="mt-4 grid gap-2">
-                <button type="submit" class="boton-primario w-full"><x-heroicon-o-check class="size-4" aria-hidden="true" />Emitir factura</button>
-                <a href="{{ \App\Support\Listado::url('facturas') }}" class="boton-secundario w-full">Cancelar</a>
-            </div>
-        </aside>
+        <x-separador titulo="Antes de emitir" icono="document-text" :consejos="[
+            'El cliente, su RTN y los libros se copian de la orden.',
+            'El ISV ('.number_format($tasa, 0).' %) lo calcula el sistema.',
+            'Los montos no se editan: si hay un error, se anula.',
+        ]">
+            <button type="submit" class="boton-primario w-full"><x-heroicon-o-check class="size-4" aria-hidden="true" />Emitir factura</button>
+            <a href="{{ \App\Support\Listado::url('facturas') }}" class="boton-secundario w-full">Cancelar</a>
+        </x-separador>
     </form>
     @endif
 </div>

@@ -1321,3 +1321,30 @@ input[type='checkbox'], input[type='radio'] { accent-color: #386641; }
 @keyframes subida-pulso { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .subida-riel > span { transition: none; animation: none !important; } }
 @media screen { html.dark .subida { background: #3B3536; border-color: #7C6A5E; } html.dark .subida-riel { background: #5A4F50; } html.dark .subida-riel > span { background: #E0B96A; } html.dark .subida.es-error .subida-riel > span { background: #EE9C88; } }
+
+/* Separador de libro: los consejos de cada formulario. */
+.separador { position: relative; padding: 2.6rem 1.35rem 2.9rem; background: linear-gradient(#FBF6E6, #F3EBD2); border-radius: .9rem .9rem 0 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.6rem), 0 100%); }
+.separador::before { content: ''; position: absolute; inset: .55rem .55rem 2.2rem; border: 1.5px dashed #C9B98F; border-radius: .6rem; pointer-events: none; }
+/* El ojal y el cordón por donde se sujeta. */
+.separador-cordon { position: absolute; top: .95rem; left: 50%; width: .9rem; height: .9rem; margin-left: -.45rem; border-radius: 50%; background: #FFF; box-shadow: 0 0 0 3px #A77B3F; }
+.separador-cordon::after { content: ''; position: absolute; left: 50%; bottom: 60%; width: 2px; height: 1.6rem; margin-left: -1px; background: #A77B3F; }
+.separador-cabeza { display: flex; align-items: center; gap: .75rem; margin-top: .35rem; padding-bottom: .85rem; border-bottom: 3px double #C9B98F; }
+.separador-sello { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 1.5px solid #3A6541; border-radius: 50%; color: #3A6541; transform: rotate(-8deg); }
+.separador-titulo { text-align: left; font-size: 1.3rem; font-weight: 700; line-height: 1.15; color: #1F3A26; }
+.separador-notas { counter-reset: nota; }
+.separador-notas li { counter-increment: nota; text-align: left; font-weight: 400; display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); align-items: baseline; padding: .8rem 0; font-size: .875rem; line-height: 1.5; color: #4F4A3B; }
+.separador-notas li + li { border-top: 1px solid #E0D4AE; }
+.separador-notas li::before { content: counter(nota, lower-roman) '.'; font-family: var(--font-display); font-style: italic; font-size: 1.15rem; font-weight: 700; color: #A77B3F; }
+@media screen {
+    html.dark .separador { background: linear-gradient(#554A4B, #463D3E); }
+    html.dark .separador::before { border-color: #8A7563; }
+    html.dark .separador-cordon { background: #3B3536; box-shadow: 0 0 0 3px #E0B96A; }
+    html.dark .separador-cordon::after { background: #E0B96A; }
+    html.dark .separador-cabeza { border-color: #8A7563; }
+    html.dark .separador-sello { border-color: #E0B96A; color: #E0B96A; }
+    html.dark .separador-titulo { color: #F0D999; }
+    html.dark .separador-notas li { color: #E4D9CB; }
+    html.dark .separador-notas li + li { border-color: #6E5B5B; }
+    html.dark .separador-notas li::before { color: #E0B96A; }
+}

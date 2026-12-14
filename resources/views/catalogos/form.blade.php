@@ -128,16 +128,8 @@
             <button type="submit" class="boton-primario justify-center sm:min-w-40" data-una-vez-texto="Guardando…"><x-heroicon-o-check class="size-4" aria-hidden="true" />Guardar</button>
         </div>
     </form>
-    <aside class="tarjeta p-5 lg:sticky lg:top-24" aria-labelledby="titulo-ayuda">
-        @php $iconos = ['libros' => 'book-open', 'categorias' => 'folder', 'etiquetas' => 'tag', 'autores' => 'pencil-square', 'clientes' => 'users', 'proveedores' => 'building-storefront']; @endphp
-        <span class="grid size-16 place-items-center rounded-2xl bg-bosque-100 text-bosque-700"><x-dynamic-component :component="'heroicon-o-'.($iconos[$catalogo->clave()] ?? 'squares-2x2')" class="size-9" aria-hidden="true" /></span>
-        <h2 id="titulo-ayuda" class="mt-3 text-lg font-semibold">Antes de guardar</h2>
-        <ul class="mt-2 space-y-3 text-sm text-stone-600">
-            @foreach ($catalogo->consejos() as $consejo)
-                <li class="flex gap-2"><x-heroicon-o-check-circle class="mt-0.5 size-4 shrink-0 text-bosque-700" aria-hidden="true" />{{ $consejo }}</li>
-            @endforeach
-        </ul>
-    </aside>
+    @php $iconos = ['libros' => 'book-open', 'categorias' => 'folder', 'etiquetas' => 'tag', 'autores' => 'pencil-square', 'clientes' => 'users', 'proveedores' => 'building-storefront']; @endphp
+    <x-separador titulo="Antes de guardar" id="titulo-ayuda" :icono="$iconos[$catalogo->clave()] ?? 'squares-2x2'" :consejos="$catalogo->consejos()" />
     </div>
     </div>
 @endsection
