@@ -6,6 +6,7 @@ use App\Models\Catalogos\EstadoFactura;
 use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\MetodoPago;
 use App\Models\Factura;
+use App\Models\Libro;
 use App\Models\OrdenVenta;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,6 +58,33 @@ class FacturaWebTest extends TestCase
         $this->assertSame(EstadoOrden::CANCELADA, $orden->fresh()->estado->codigo);
 
         $this->delete("/facturas/{$factura->facturaId}")->assertRedirect('/facturas');
+    }
+
+    public function test_eliminar_una_factura_pagada_o_la_orden_deshace_la_venta(): void
+    {
+        foreach (['factura', 'orden'] as $que) {
+            $orden = OrdenVenta::whereHas('estado', fn ($q) => $q->where('codigo', EstadoOrden::CONFIRMADA))->with('detalles.libro')->first()
+                ?? $this->fail('No queda ninguna orden confirmada de muestra.');
+            $existencias = $orden->detalles->mapWithKeys(fn ($d) => [$d->libroId => $d->libro->existenciasFisicas + ($d->libro->formato->permiteFisico ? $d->cantidad : 0)]);
+
+            $this->post('/facturas', ['ordenVentaId' => $orden->ordenVentaId, 'metodoPagoId' => MetodoPago::idDe(MetodoPago::EFECTIVO), 'descuento' => '0']);
+            $factura = Factura::latest('facturaId')->firstOrFail();
+            $this->post("/facturas/{$factura->facturaId}/pagar", ['montoRecibido' => '99999']);
+            $this->get('/facturas')->assertSee("Eliminar {$factura->numeroFactura}");
+
+            $this->delete($que === 'factura' ? "/facturas/{$factura->facturaId}" : "/ordenes/{$orden->ordenVentaId}")->assertSessionHasNoErrors();
+
+            $this->assertSoftDeleted('facturas', ['facturaId' => $factura->facturaId], deletedAtColumn: 'fechaEliminacion');
+            foreach ($existencias as $libroId => $cantidad) {
+                $this->assertSame($cantidad, Libro::find($libroId)->existenciasFisicas);
+            }
+            $this->get('/ordenes')->assertOk();
+            $this->get('/licencias')->assertOk();
+            if ($que === 'factura') {
+                $this->assertSame(EstadoOrden::CANCELADA, $orden->fresh()->estado->codigo);
+                break;
+            }
+        }
     }
 
     public function test_corregir_solo_facturas_emitidas(): void

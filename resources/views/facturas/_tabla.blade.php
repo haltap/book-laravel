@@ -36,6 +36,8 @@
                             <a href="{{ route('facturas.show', $factura->facturaId) }}" class="ver-ficha">
                                 Ver<span class="sr-only"> {{ $factura->numeroFactura }}</span><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                             </a>
+                            <x-eliminar-venta :ruta="route('facturas.destroy', $factura->facturaId)" :numero="$factura->numeroFactura" pregunta="Eliminar la factura"
+                :consecuencia="$factura->estado->codigo === 'ANULADA' ? 'Dejará de aparecer en el listado.' : 'Su orden quedará cancelada, los ejemplares vuelven al inventario y el cliente pierde el acceso a los libros digitales de esta compra.'" compacto />
                         </td>
                     </tr>
                 @endforeach

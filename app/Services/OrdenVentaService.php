@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Catalogos\EstadoFactura;
 use App\Models\Catalogos\EstadoOrden;
 use App\Models\Catalogos\ModalidadLibro;
+use App\Models\Factura;
 use App\Models\Cliente;
 use App\Models\Libro;
 use App\Models\OrdenVenta;
@@ -37,10 +38,7 @@ class OrdenVentaService
         EstadoOrden::CONFIRMADA, EstadoOrden::FACTURADA, EstadoOrden::ENVIADA, EstadoOrden::ENTREGADA,
     ];
 
-    /** Estados en los que se permite eliminar (borrado suave). */
-    private const ELIMINABLES = [EstadoOrden::PENDIENTE, EstadoOrden::CANCELADA];
-
-    public function __construct(private NumeracionService $numeracion) {}
+    public function __construct(private NumeracionService $numeracion, private LicenciaService $licencias) {}
 
     /**
      * @param  array{clienteId: int, direccionEnvio?: ?string, detalles: array<int, array<string, mixed>>}  $datos
@@ -105,17 +103,52 @@ class OrdenVentaService
         });
     }
 
-    /** Borrado suave: solo órdenes pendientes o canceladas. */
+    /**
+     * Borrado suave desde cualquier estado. Primero se deshace la venta: se anulan y
+     * eliminan sus facturas, se revocan las licencias y vuelven las existencias.
+     */
     public function eliminar(int $ordenVentaId): void
     {
         DB::transaction(function () use ($ordenVentaId) {
-            $orden = OrdenVenta::with('estado')->lockForUpdate()->findOrFail($ordenVentaId);
-            $this->exigirEstado($orden, self::ELIMINABLES, 'Solo se pueden eliminar órdenes pendientes o canceladas.');
+            $orden = OrdenVenta::with(['estado', 'detalles.modalidad'])->lockForUpdate()->findOrFail($ordenVentaId);
 
+            foreach ($orden->facturas()->with('estado')->lockForUpdate()->get() as $factura) {
+                $this->anularParaEliminar($factura, 'Eliminada junto con su orden.');
+                if ($factura->delete() === false) {
+                    throw new \RuntimeException('No se pudo eliminar la factura.');
+                }
+            }
+
+            $this->deshacer($orden);
             if ($orden->delete() === false) {
                 throw new \RuntimeException('No se pudo eliminar la orden.');
             }
         });
+    }
+
+    /** Devuelve las existencias y deja la orden cancelada. Debe llamarse dentro de una transacción. */
+    public function deshacer(OrdenVenta $orden): void
+    {
+        $orden->load(['estado', 'detalles.modalidad']);
+        if (in_array($orden->estado->codigo, self::CON_EXISTENCIAS_DESCONTADAS, true)) {
+            $this->devolverExistencias($orden);
+        }
+        $orden->estadoOrdenId = EstadoOrden::idDe(EstadoOrden::CANCELADA);
+        $orden->save();
+        $orden->unsetRelation('estado');
+    }
+
+    /** Anula (sin borrar) una factura que se va a eliminar y cierra el acceso a sus libros digitales. */
+    public function anularParaEliminar(Factura $factura, string $motivo): void
+    {
+        if ($factura->estado->codigo === EstadoFactura::ANULADA) {
+            return;
+        }
+        $this->licencias->revocarDeFactura($factura);
+        $factura->estadoFacturaId = EstadoFactura::idDe(EstadoFactura::ANULADA);
+        $factura->fechaAnulacion = now();
+        $factura->motivoAnulacion = $motivo;
+        $factura->save();
     }
 
     /** Cambia el estado aplicando la regla de existencias que corresponda. */

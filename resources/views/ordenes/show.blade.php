@@ -24,14 +24,8 @@
                     <button type="submit" class="{{ $estado === \App\Models\Catalogos\EstadoOrden::CANCELADA ? 'boton-peligro' : 'boton-primario' }}">{{ $texto }}</button>
                 </form>
             @endforeach
-            @if (in_array($orden->estado->codigo, [\App\Models\Catalogos\EstadoOrden::PENDIENTE, \App\Models\Catalogos\EstadoOrden::CANCELADA], true))
-                <form method="POST" action="{{ route('ordenes.destroy', $orden->ordenVentaId) }}"
-                      data-confirmar="¿Eliminar la orden {{ $orden->numeroOrden }}? Dejará de aparecer en el listado.">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="boton-peligro">Eliminar</button>
-                </form>
-            @endif
+            <x-eliminar-venta :ruta="route('ordenes.destroy', $orden->ordenVentaId)" :numero="$orden->numeroOrden" pregunta="Eliminar la orden"
+                consecuencia="Se eliminan también sus facturas, los ejemplares vuelven al inventario y el cliente pierde el acceso a los libros digitales de esta compra." />
         </div>
     </div>
 

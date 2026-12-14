@@ -47,7 +47,8 @@ class LicenciaLectura extends ModelBase
     /** N:1 — factura pagada que originó la licencia. */
     public function factura(): BelongsTo
     {
-        return $this->belongsTo(Factura::class, 'facturaId', 'facturaId');
+        // Con las eliminadas: una licencia revocada sigue mostrando de qué factura salió.
+        return $this->belongsTo(Factura::class, 'facturaId', 'facturaId')->withTrashed();
     }
 
     public function estado(): BelongsTo

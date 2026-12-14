@@ -182,12 +182,20 @@ class FacturaService
         });
     }
 
-    /** Borrado suave: solo facturas anuladas (las vigentes son documentos fiscales). */
+    /**
+     * Borrado suave desde cualquier estado. Si la factura seguía vigente, se anula antes:
+     * su orden queda cancelada, vuelven las existencias y se revocan las licencias.
+     */
     public function eliminar(int $facturaId): void
     {
         DB::transaction(function () use ($facturaId) {
             $factura = Factura::with('estado')->lockForUpdate()->findOrFail($facturaId);
-            $this->exigirEstado($factura, [EstadoFactura::ANULADA], 'Solo se pueden eliminar facturas anuladas.');
+
+            if ($factura->estado->codigo !== EstadoFactura::ANULADA) {
+                $orden = OrdenVenta::lockForUpdate()->findOrFail($factura->ordenVentaId);
+                $this->ordenes->deshacer($orden);
+                $this->ordenes->anularParaEliminar($factura, 'Anulada al eliminarla.');
+            }
 
             if ($factura->delete() === false) {
                 throw new \RuntimeException('No se pudo eliminar la factura.');

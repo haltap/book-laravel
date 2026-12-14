@@ -44,7 +44,7 @@ class Factura extends ModelBase
     /** N:1 — la orden facturada. */
     public function orden(): BelongsTo
     {
-        return $this->belongsTo(OrdenVenta::class, 'ordenVentaId', 'ordenVentaId');
+        return $this->belongsTo(OrdenVenta::class, 'ordenVentaId', 'ordenVentaId')->withTrashed();
     }
 
     public function estado(): BelongsTo

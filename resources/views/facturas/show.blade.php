@@ -30,14 +30,8 @@
                     <a href="#cobro-efectivo" class="boton-primario">Cobrar en efectivo</a>
                 @endunless
             @endif
-            @if ($factura->estado->codigo === EstadoFactura::ANULADA)
-                <form method="POST" action="{{ route('facturas.destroy', $factura->facturaId) }}"
-                      data-confirmar="¿Eliminar la factura anulada {{ $factura->numeroFactura }}? Dejará de aparecer en el listado.">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="boton-peligro">Eliminar</button>
-                </form>
-            @endif
+            <x-eliminar-venta :ruta="route('facturas.destroy', $factura->facturaId)" :numero="$factura->numeroFactura" pregunta="Eliminar la factura"
+                :consecuencia="$factura->estado->codigo === 'ANULADA' ? 'Dejará de aparecer en el listado.' : 'Su orden quedará cancelada, los ejemplares vuelven al inventario y el cliente pierde el acceso a los libros digitales de esta compra.'" />
         </div>
     </div>
 

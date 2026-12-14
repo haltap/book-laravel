@@ -87,13 +87,11 @@ class OrdenVentaWebTest extends TestCase
             ->assertRedirect("/ordenes/{$orden->ordenVentaId}");
         $this->assertSame($libro->existenciasFisicas - 1, $libro->fresh()->existenciasFisicas);
 
-        // Confirmada: ni editar ni eliminar.
+        // Confirmada: no se edita, pero sí se puede eliminar y devuelve lo que reservó.
         $this->get("/ordenes/{$orden->ordenVentaId}/edit")->assertRedirect("/ordenes/{$orden->ordenVentaId}");
-        $this->delete("/ordenes/{$orden->ordenVentaId}")->assertSessionHasErrors('estado');
-
-        $this->patch("/ordenes/{$orden->ordenVentaId}/estado", ['estado' => EstadoOrden::CANCELADA]);
         $this->delete("/ordenes/{$orden->ordenVentaId}")->assertRedirect('/ordenes');
         $this->assertSoftDeleted('ordenesVenta', ['ordenVentaId' => $orden->ordenVentaId], deletedAtColumn: 'fechaEliminacion');
+        $this->assertSame($libro->existenciasFisicas, $libro->fresh()->existenciasFisicas);
     }
 
     public function test_formulario_sin_libros_muestra_errores(): void

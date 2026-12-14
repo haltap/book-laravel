@@ -164,10 +164,10 @@ class OrdenVentaApiTest extends TestCase
         $this->deleteJson('/api/ordenes/999999')->assertNotFound();
     }
 
-    public function test_no_elimina_orden_confirmada(): void
+    public function test_elimina_una_orden_confirmada(): void
     {
         $id = OrdenVenta::whereHas('estado', fn ($q) => $q->where('codigo', EstadoOrden::CONFIRMADA))->firstOrFail()->ordenVentaId;
 
-        $this->deleteJson("/api/ordenes/{$id}")->assertUnprocessable()->assertJsonValidationErrors(['estado']);
+        $this->deleteJson("/api/ordenes/{$id}")->assertNoContent();
     }
 }

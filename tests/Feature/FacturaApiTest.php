@@ -201,14 +201,14 @@ class FacturaApiTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['estado']);
     }
 
-    public function test_solo_elimina_facturas_anuladas(): void
+    public function test_eliminar_una_factura_vigente_cancela_su_orden(): void
     {
-        $facturaId = $this->emitir($this->ordenConfirmada());
-        $this->deleteJson("/api/facturas/{$facturaId}")->assertUnprocessable();
+        $orden = $this->ordenConfirmada();
+        $facturaId = $this->emitir($orden);
 
-        $this->postJson("/api/facturas/{$facturaId}/anular", ['motivoAnulacion' => 'Error de digitación'])->assertOk();
         $this->deleteJson("/api/facturas/{$facturaId}")->assertNoContent();
         $this->getJson("/api/facturas/{$facturaId}")->assertNotFound();
         $this->assertSoftDeleted('facturas', ['facturaId' => $facturaId], deletedAtColumn: 'fechaEliminacion');
+        $this->assertSame('CANCELADA', \App\Models\Factura::withTrashed()->findOrFail($facturaId)->orden->estado->codigo);
     }
 }

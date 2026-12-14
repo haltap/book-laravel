@@ -34,6 +34,8 @@
                             <a href="{{ route('ordenes.show', $orden->ordenVentaId) }}" class="ver-ficha">
                                 Ver<span class="sr-only"> {{ $orden->numeroOrden }}</span><x-heroicon-o-arrow-right class="size-4" aria-hidden="true" />
                             </a>
+                            <x-eliminar-venta :ruta="route('ordenes.destroy', $orden->ordenVentaId)" :numero="$orden->numeroOrden" pregunta="Eliminar la orden"
+                consecuencia="Se eliminan también sus facturas, los ejemplares vuelven al inventario y el cliente pierde el acceso a los libros digitales de esta compra." compacto />
                         </td>
                     </tr>
                 @endforeach
