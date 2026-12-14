@@ -69,6 +69,10 @@
         {
             "key": "proveedorId",
             "value": ""
+        },
+        {
+            "key": "etiquetaId",
+            "value": ""
         }
     ],
     "item": [
@@ -1014,7 +1018,7 @@
                                 "{{ordenVentaId}}"
                             ]
                         },
-                        "description": "Borrado suave de una orden PENDIENTE o CANCELADA. 204 sin cuerpo; 422 en otro estado; 404 si no existe."
+                        "description": "Borrado suave en cualquier estado: elimina también sus facturas, devuelve las existencias y revoca las licencias. 204 sin cuerpo; 404 si no existe."
                     },
                     "response": [
                         {
@@ -1042,37 +1046,6 @@
                             "code": 204,
                             "header": [],
                             "body": ""
-                        },
-                        {
-                            "name": "422 Orden confirmada",
-                            "originalRequest": {
-                                "method": "DELETE",
-                                "header": [
-                                    {
-                                        "key": "Accept",
-                                        "value": "application/json"
-                                    }
-                                ],
-                                "url": {
-                                    "raw": "{{base_url}}/ordenes/45",
-                                    "host": [
-                                        "{{base_url}}"
-                                    ],
-                                    "path": [
-                                        "ordenes",
-                                        "45"
-                                    ]
-                                }
-                            },
-                            "status": "Unprocessable Content",
-                            "code": 422,
-                            "header": [
-                                {
-                                    "key": "Content-Type",
-                                    "value": "application/json"
-                                }
-                            ],
-                            "body": "{\n    \"message\": \"Solo se pueden eliminar órdenes pendientes o canceladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar órdenes pendientes o canceladas.\"\n        ]\n    }\n}"
                         }
                     ]
                 }
@@ -1814,7 +1787,7 @@
                                 "{{facturaId}}"
                             ]
                         },
-                        "description": "Borrado suave de una factura ANULADA. 204 sin cuerpo; 422 si está vigente."
+                        "description": "Borrado suave en cualquier estado. Si estaba vigente, su orden queda cancelada, vuelven las existencias y se revocan las licencias. 204 sin cuerpo; 404 si no existe."
                     },
                     "response": [
                         {
@@ -1842,37 +1815,6 @@
                             "code": 204,
                             "header": [],
                             "body": ""
-                        },
-                        {
-                            "name": "422 Factura vigente",
-                            "originalRequest": {
-                                "method": "DELETE",
-                                "header": [
-                                    {
-                                        "key": "Accept",
-                                        "value": "application/json"
-                                    }
-                                ],
-                                "url": {
-                                    "raw": "{{base_url}}/facturas/11",
-                                    "host": [
-                                        "{{base_url}}"
-                                    ],
-                                    "path": [
-                                        "facturas",
-                                        "11"
-                                    ]
-                                }
-                            },
-                            "status": "Unprocessable Content",
-                            "code": 422,
-                            "header": [
-                                {
-                                    "key": "Content-Type",
-                                    "value": "application/json"
-                                }
-                            ],
-                            "body": "{\n    \"message\": \"Solo se pueden eliminar facturas anuladas.\",\n    \"errors\": {\n        \"estado\": [\n            \"Solo se pueden eliminar facturas anuladas.\"\n        ]\n    }\n}"
                         }
                     ]
                 }
@@ -4221,7 +4163,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ],\n    \"editorial\": \"Editorial de Ejemplo\",\n    \"anioPublicacion\": 2026,\n    \"paginas\": 120\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -4434,7 +4376,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ]\n}",
+                            "raw": "{\n    \"isbn\": \"978-99926-99-99-9\",\n    \"titulo\": \"Libro de ejemplo\",\n    \"categoriaId\": 1,\n    \"formatoLibroId\": 1,\n    \"precioVenta\": 150.5,\n    \"existenciasFisicas\": 4,\n    \"autores\": [\n        1\n    ],\n    \"editorial\": \"Editorial de Ejemplo\",\n    \"anioPublicacion\": 2026,\n    \"paginas\": 120\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -5080,6 +5022,447 @@
             ]
         },
         {
+            "name": "Catálogo: Etiquetas",
+            "item": [
+                {
+                    "name": "Listar etiquetas",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/etiquetas?page=1&per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "etiquetas"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "uso",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Lista paginada. Parámetros: q (nombre), uso (CON_LIBROS, SIN_LIBROS), page, per_page (10, 15, 25, 50)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Lista paginada",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas?page=1&per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "uso",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1"
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "Lista paginada. Parámetros: q (nombre), uso (CON_LIBROS, SIN_LIBROS), page, per_page (10, 15, 25, 50)."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [],\n    \"links\": {\n        \"first\": \"http:\\/\\/localhost:8000\\/api\\/etiquetas?per_page=15&page=1\",\n        \"last\": \"http:\\/\\/localhost:8000\\/api\\/etiquetas?per_page=15&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": null,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Anterior\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http:\\/\\/localhost:8000\\/api\\/etiquetas?per_page=15&page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Siguiente &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http:\\/\\/localhost:8000\\/api\\/etiquetas\",\n        \"per_page\": 15,\n        \"to\": null,\n        \"total\": 0\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear etiqueta",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/etiquetas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "etiquetas"
+                            ]
+                        },
+                        "description": "Crea una etiqueta. Responde 201; 422 si la validación falla o el nombre ya existe.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Etiqueta de ejemplo\",\n    \"descripcion\": \"Creada desde Postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Creado",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas"
+                                    ]
+                                },
+                                "description": "Crea una etiqueta. Responde 201; 422 si la validación falla o el nombre ya existe.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombre\": \"Etiqueta de ejemplo\",\n    \"descripcion\": \"Creada desde Postman\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"etiquetaId\": 1,\n        \"nombre\": \"Etiqueta de ejemplo\",\n        \"descripcion\": \"Creada desde Postman\",\n        \"libros\": 0\n    }\n}"
+                        },
+                        {
+                            "name": "422 Nombre repetido",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas"
+                                    ]
+                                },
+                                "description": "Crea una etiqueta. Responde 201; 422 si la validación falla o el nombre ya existe.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombre\": \"Etiqueta de ejemplo\",\n    \"descripcion\": \"Creada desde Postman\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Ya existe un registro con ese valor en nombre (puede ser uno eliminado). (y 1 error más)\",\n    \"errors\": {\n        \"nombre\": [\n            \"Ya existe un registro con ese valor en nombre (puede ser uno eliminado).\",\n            \"Ya existe una etiqueta con ese nombre (puede ser una eliminada).\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    pm.collectionVariables.set('etiquetaId', pm.response.json().data.etiquetaId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ver etiqueta",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "etiquetas",
+                                "{{etiquetaId}}"
+                            ]
+                        },
+                        "description": "Devuelve la etiqueta; 404 si no existe."
+                    },
+                    "response": [
+                        {
+                            "name": "200 Detalle",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas",
+                                        "{{etiquetaId}}"
+                                    ]
+                                },
+                                "description": "Devuelve la etiqueta; 404 si no existe."
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"etiquetaId\": 1,\n        \"nombre\": \"Etiqueta de ejemplo\",\n        \"descripcion\": \"Creada desde Postman\",\n        \"libros\": 0\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar etiqueta",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "etiquetas",
+                                "{{etiquetaId}}"
+                            ]
+                        },
+                        "description": "Actualiza nombre y descripción. 422 si la validación falla.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Etiqueta actualizada\",\n    \"descripcion\": \"Editada desde Postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 Actualizado",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas",
+                                        "{{etiquetaId}}"
+                                    ]
+                                },
+                                "description": "Actualiza nombre y descripción. 422 si la validación falla.",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"nombre\": \"Etiqueta actualizada\",\n    \"descripcion\": \"Editada desde Postman\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"etiquetaId\": 1,\n        \"nombre\": \"Etiqueta actualizada\",\n        \"descripcion\": \"Editada desde Postman\",\n        \"libros\": 0\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar etiqueta",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "etiquetas",
+                                "{{etiquetaId}}"
+                            ]
+                        },
+                        "description": "Borrado suave. La quita de los libros que la tenían. 204 sin cuerpo."
+                    },
+                    "response": [
+                        {
+                            "name": "204 Eliminada",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/etiquetas/{{etiquetaId}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "etiquetas",
+                                        "{{etiquetaId}}"
+                                    ]
+                                },
+                                "description": "Borrado suave. La quita de los libros que la tenían. 204 sin cuerpo."
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Catálogo: Autores",
             "item": [
                 {
@@ -5215,7 +5598,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\",\n    \"fechaNacimiento\": \"1970-05-20\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -5428,7 +5811,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\"\n}",
+                            "raw": "{\n    \"nombreCompleto\": \"Autora de Ejemplo\",\n    \"nacionalidad\": \"Hondureña\",\n    \"fechaNacimiento\": \"1970-05-20\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
